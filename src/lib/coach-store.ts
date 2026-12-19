@@ -361,10 +361,19 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
     errors: 0,
   };
 
-  const delayHoursRaw = Number(process.env.COACH_REPLY_DELAY_HOURS ?? "2");
-  const delayHours =
-    Number.isFinite(delayHoursRaw) && delayHoursRaw >= 0 ? delayHoursRaw : 2;
-  const delayMs = delayHours * 3_600_000;
+  const minutesRaw = Number(process.env.COACH_REPLY_DELAY_MINUTES ?? "");
+  const hoursRaw = Number(process.env.COACH_REPLY_DELAY_HOURS ?? "");
+  const delayMinutes =
+    process.env.COACH_REPLY_DELAY_MINUTES !== undefined &&
+    Number.isFinite(minutesRaw) &&
+    minutesRaw >= 0
+      ? minutesRaw
+      : process.env.COACH_REPLY_DELAY_HOURS !== undefined &&
+          Number.isFinite(hoursRaw) &&
+          hoursRaw >= 0
+        ? hoursRaw * 60
+        : 30;
+  const delayMs = delayMinutes * 60_000;
 
   const checkInDaysRaw = Number(process.env.COACH_CHECKIN_INTERVAL_DAYS ?? "7");
   const checkInDays =

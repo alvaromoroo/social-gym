@@ -164,7 +164,7 @@ export const conversion = {
     coachCta: "Abrir mi Coach Online en Telegram",
     coachSteps: [
       "Pulsa el botón superior para abrir tu chat privado en Telegram y toca «Iniciar».",
-      "Cuéntanos tu objetivo, días disponibles y peso/altura; recibirás tus primeras pautas personalizadas en unas horas.",
+      "Cuéntanos tu objetivo, días disponibles y peso/altura; recibirás tus primeras pautas personalizadas en unos 30 minutos.",
     ],
     upsellEyebrow: "Oferta 7 días",
     upsellTitle:

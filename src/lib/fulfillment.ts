@@ -1,6 +1,11 @@
 import type Stripe from "stripe";
 
 import { getProduct } from "@/lib/catalog";
+import {
+  saveCoachToken,
+  triggerMonthlyPlanBySubscription,
+} from "@/lib/coach-store";
+import { createCoachToken } from "@/lib/coach-token";
 import { sendMetaEvent } from "@/lib/meta-capi";
 import { getStripe } from "@/lib/stripe";
 import { upsertVirtuagymMember } from "@/lib/virtuagym";
@@ -35,8 +40,9 @@ function splitName(name: string): { firstName?: string; lastName?: string } {
 }
 
 /**
- * Fulfils a paid Checkout Session: Virtuagym for gym products, Meta Purchase
- * for every product. Safe to call twice — Stripe metadata records completion.
+ * Fulfils a paid Checkout Session: Virtuagym for gym products, Telegram
+ * activation token for Coach Online, and Meta Purchase for every product.
+ * Safe to call twice — Stripe metadata records completion.
  */
 export async function fulfillCheckoutSession(
   session: Stripe.Checkout.Session,
@@ -56,22 +62,43 @@ export async function fulfillCheckoutSession(
   const eventId = meta(session, "eventId") || session.id;
   const value =
     typeof session.amount_total === "number" ? session.amount_total / 100 : 0;
+  const customerId =
+    typeof session.customer === "string"
+      ? session.customer
+      : (session.customer?.id ?? session.id);
 
   if (
     product !== undefined &&
     (product.type === "gym_pass" || product.type === "membership") &&
     email !== ""
   ) {
-    const customerId =
-      typeof session.customer === "string"
-        ? session.customer
-        : (session.customer?.id ?? session.id);
     await upsertVirtuagymMember({
       email,
       name,
       phone,
       externalId: customerId,
     });
+  }
+
+  if (product?.id === "coach-online") {
+    try {
+      const token = createCoachToken(session.id);
+      const subscriptionId =
+        typeof session.subscription === "string"
+          ? session.subscription
+          : (session.subscription?.id ?? "");
+      await saveCoachToken({
+        token,
+        sessionId: session.id,
+        customerId,
+        subscriptionId,
+        name,
+        email,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error("Failed storing coach token on fulfillment", error);
+    }
   }
 
   const names = splitName(name);
@@ -108,20 +135,33 @@ export async function fulfillInvoicePaid(
 
   const email = invoice.customer_email ?? "";
   const parentSubscription = invoice.parent?.subscription_details?.subscription;
+  const subscriptionMeta = invoice.parent?.subscription_details?.metadata;
   const subscriptionId =
     typeof parentSubscription === "string"
       ? parentSubscription
       : parentSubscription?.id;
 
-  if (email !== "") {
+  const isCoachSubscription =
+    subscriptionMeta?.["productId"] === "coach-online" ||
+    subscriptionMeta?.["productType"] === "coach";
+
+  const customerId =
+    typeof invoice.customer === "string"
+      ? invoice.customer
+      : (invoice.customer?.id ?? "");
+
+  if (isCoachSubscription) {
+    try {
+      await triggerMonthlyPlanBySubscription(subscriptionId ?? "", customerId);
+    } catch (error) {
+      console.error("Monthly coach plan renewal failed", error);
+    }
+  } else if (email !== "") {
     await upsertVirtuagymMember({
       email,
       name: invoice.customer_name ?? undefined,
       phone: invoice.customer_phone ?? undefined,
-      externalId:
-        typeof invoice.customer === "string"
-          ? invoice.customer
-          : (invoice.customer?.id ?? invoice.id),
+      externalId: customerId || invoice.id,
     });
   }
 

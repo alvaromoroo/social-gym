@@ -17,7 +17,11 @@ export const conversion = {
     hyroxMeta: "HYROX Training Club · Toda España",
     hyroxTitle: "Programas digitales HYROX",
     hyroxLead:
-      "Plan de 8 semanas, guía de estrategia y pack completo. Pagas y descargas al momento.",
+      "Plan de 8 semanas, alimentación HYROX, guía de estrategia y pack completo. Pagas y descargas al momento.",
+    onlineKicker: "Entrena desde cualquier punto de España",
+    onlineTitle: "Programas Online y Coach Privado",
+    onlineLead:
+      "Planes descargables en PDF para empezar hoy mismo o seguimiento privado mensual con tu Coach Online por Telegram.",
     hyroxMore: "Ver la tienda HYROX →",
   },
   trial: {
@@ -154,6 +158,14 @@ export const conversion = {
     digitalTitle: "Pago confirmado. Descarga ahora.",
     digitalLead:
       "Tus archivos están listos. Guárdalos en el móvil o en el ordenador. Si un enlace falla, escríbenos y te lo reenviamos.",
+    coachTitle: "Pago confirmado. Activa tu Coach Online.",
+    coachLead:
+      "Tu suscripción mensual a Coach Online Social Gym ya está activa. Abre Telegram para iniciar tu seguimiento privado.",
+    coachCta: "Abrir mi Coach Online en Telegram",
+    coachSteps: [
+      "Pulsa el botón superior para abrir tu chat privado en Telegram y toca «Iniciar».",
+      "Cuéntanos tu objetivo, días disponibles y peso/altura; recibirás tus primeras pautas personalizadas en unas horas.",
+    ],
     upsellEyebrow: "Oferta 7 días",
     upsellTitle:
       "Pasa a la Cuota Mensual y te descontamos lo que acabas de pagar.",

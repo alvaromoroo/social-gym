@@ -6,7 +6,7 @@
  * inline `price_data` so test mode works before any Price exists in Stripe.
  */
 
-export type ProductType = "gym_pass" | "membership" | "digital";
+export type ProductType = "gym_pass" | "membership" | "digital" | "coach";
 
 export type CatalogProductId =
   | "bono-1-dia"
@@ -19,7 +19,12 @@ export type CatalogProductId =
   | "anual"
   | "hyrox-plan-8-semanas"
   | "hyrox-guia-estrategia"
-  | "hyrox-pack-completo";
+  | "hyrox-alimentacion"
+  | "hyrox-pack-completo"
+  | "plan-fuerza-8-semanas"
+  | "plan-perdida-peso-8-semanas"
+  | "pack-completo-online"
+  | "coach-online";
 
 export interface CatalogProduct {
   id: CatalogProductId;
@@ -44,6 +49,54 @@ export interface DigitalDownload {
   label: string;
   filename: string;
 }
+
+const hyroxPlanDownloads: readonly DigitalDownload[] = [
+  {
+    id: "plan-open",
+    label: "Plan 8 semanas · Open",
+    filename: "hyrox-plan-8-semanas-open.pdf",
+  },
+  {
+    id: "plan-pro",
+    label: "Plan 8 semanas · Pro",
+    filename: "hyrox-plan-8-semanas-pro.pdf",
+  },
+  {
+    id: "plan-parejas",
+    label: "Plan 8 semanas · Parejas",
+    filename: "hyrox-plan-8-semanas-parejas.pdf",
+  },
+];
+
+const hyroxGuiaDownload: DigitalDownload = {
+  id: "guia",
+  label: "Guía de estrategia HYROX",
+  filename: "hyrox-guia-estrategia.pdf",
+};
+
+const hyroxSimulacroDownload: DigitalDownload = {
+  id: "simulacro",
+  label: "Simulacro HYROX",
+  filename: "hyrox-simulacro.pdf",
+};
+
+const hyroxAlimentacionDownload: DigitalDownload = {
+  id: "hyrox-alimentacion",
+  label: "Plan de Alimentación HYROX",
+  filename: "hyrox-alimentacion.pdf",
+};
+
+const fuerzaDownload: DigitalDownload = {
+  id: "plan-fuerza",
+  label: "Plan de Fuerza · 8 Semanas",
+  filename: "plan-fuerza-8-semanas.pdf",
+};
+
+const perdidaPesoDownload: DigitalDownload = {
+  id: "plan-perdida-peso",
+  label: "Plan Pérdida de Peso · 8 Semanas",
+  filename: "plan-perdida-peso-8-semanas.pdf",
+};
 
 export const catalog = [
   {
@@ -160,23 +213,7 @@ export const catalog = [
     mode: "payment",
     priceEnv: "STRIPE_PRICE_HYROX_PLAN_8_SEMANAS",
     collectPhone: false,
-    downloads: [
-      {
-        id: "plan-open",
-        label: "Plan 8 semanas · Open",
-        filename: "hyrox-plan-8-semanas-open.pdf",
-      },
-      {
-        id: "plan-pro",
-        label: "Plan 8 semanas · Pro",
-        filename: "hyrox-plan-8-semanas-pro.pdf",
-      },
-      {
-        id: "plan-parejas",
-        label: "Plan 8 semanas · Parejas",
-        filename: "hyrox-plan-8-semanas-parejas.pdf",
-      },
-    ],
+    downloads: hyroxPlanDownloads,
   },
   {
     id: "hyrox-guia-estrategia",
@@ -189,13 +226,20 @@ export const catalog = [
     mode: "payment",
     priceEnv: "STRIPE_PRICE_HYROX_GUIA_ESTRATEGIA",
     collectPhone: false,
-    downloads: [
-      {
-        id: "guia",
-        label: "Guía de estrategia HYROX",
-        filename: "hyrox-guia-estrategia.pdf",
-      },
-    ],
+    downloads: [hyroxGuiaDownload],
+  },
+  {
+    id: "hyrox-alimentacion",
+    name: "Plan de Alimentación HYROX",
+    description:
+      "Macros por peso, carga 72h, protocolo de carrera, hidratación y 7 días de menús en España.",
+    amountCents: 1900,
+    currency: "eur",
+    type: "digital",
+    mode: "payment",
+    priceEnv: "STRIPE_PRICE_HYROX_ALIMENTACION",
+    collectPhone: false,
+    downloads: [hyroxAlimentacionDownload],
   },
   {
     id: "hyrox-pack-completo",
@@ -209,31 +253,77 @@ export const catalog = [
     priceEnv: "STRIPE_PRICE_HYROX_PACK_COMPLETO",
     collectPhone: false,
     downloads: [
-      {
-        id: "plan-open",
-        label: "Plan 8 semanas · Open",
-        filename: "hyrox-plan-8-semanas-open.pdf",
-      },
-      {
-        id: "plan-pro",
-        label: "Plan 8 semanas · Pro",
-        filename: "hyrox-plan-8-semanas-pro.pdf",
-      },
-      {
-        id: "plan-parejas",
-        label: "Plan 8 semanas · Parejas",
-        filename: "hyrox-plan-8-semanas-parejas.pdf",
-      },
-      {
-        id: "guia",
-        label: "Guía de estrategia HYROX",
-        filename: "hyrox-guia-estrategia.pdf",
-      },
-      {
-        id: "simulacro",
-        label: "Simulacro HYROX",
-        filename: "hyrox-simulacro.pdf",
-      },
+      ...hyroxPlanDownloads,
+      hyroxGuiaDownload,
+      hyroxSimulacroDownload,
+    ],
+  },
+  {
+    id: "plan-fuerza-8-semanas",
+    name: "Plan de Fuerza · 8 Semanas",
+    description:
+      "Periodización en 2 bloques, rutinas de 3 y 4 días, RIR/RPE y registro de marcas en PDF.",
+    amountCents: 2400,
+    currency: "eur",
+    type: "digital",
+    mode: "payment",
+    priceEnv: "STRIPE_PRICE_PLAN_FUERZA_8_SEMANAS",
+    collectPhone: false,
+    downloads: [fuerzaDownload],
+  },
+  {
+    id: "plan-perdida-peso-8-semanas",
+    name: "Plan Pérdida de Peso · 8 Semanas",
+    description:
+      "Entreno fuerza + metabólico 4 días, déficit sostenible, menú de 7 días y lista de compra.",
+    amountCents: 2400,
+    currency: "eur",
+    type: "digital",
+    mode: "payment",
+    priceEnv: "STRIPE_PRICE_PLAN_PERDIDA_PESO_8_SEMANAS",
+    collectPhone: false,
+    downloads: [perdidaPesoDownload],
+  },
+  {
+    id: "pack-completo-online",
+    name: "Pack Completo Social Gym + HYROX",
+    description:
+      "Todos los programas en PDF: Alimentación HYROX, Fuerza, Pérdida de Peso, Open/Pro/Parejas, Guía y Simulacro.",
+    amountCents: 4900,
+    currency: "eur",
+    type: "digital",
+    mode: "payment",
+    priceEnv: "STRIPE_PRICE_PACK_COMPLETO_ONLINE",
+    collectPhone: false,
+    downloads: [
+      hyroxAlimentacionDownload,
+      fuerzaDownload,
+      perdidaPesoDownload,
+      ...hyroxPlanDownloads,
+      hyroxGuiaDownload,
+      hyroxSimulacroDownload,
+    ],
+  },
+  {
+    id: "coach-online",
+    name: "Coach Online Social Gym",
+    description:
+      "Todos los planes PDF incluidos desde el día 1 (valorados en 49 €), plan actualizado cada mes, seguimiento semanal y soporte privado diario por Telegram. Sin permanencia.",
+    amountCents: 2900,
+    currency: "eur",
+    type: "coach",
+    mode: "subscription",
+    interval: "month",
+    intervalCount: 1,
+    priceEnv: "STRIPE_PRICE_COACH_ONLINE",
+    collectPhone: false,
+    downloads: [
+      hyroxAlimentacionDownload,
+      fuerzaDownload,
+      perdidaPesoDownload,
+      ...hyroxPlanDownloads,
+      hyroxGuiaDownload,
+      hyroxSimulacroDownload,
     ],
   },
 ] as const satisfies readonly CatalogProduct[];

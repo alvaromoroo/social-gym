@@ -12,7 +12,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 const seo = pageSeo["/hyrox-programas"];
 const copy = conversion.hyrox;
-const products = catalog.filter((product) => product.type === "digital");
+const products = catalog.filter((product) => product.id.startsWith("hyrox-"));
 
 export const metadata: Metadata = buildMetadata(seo);
 

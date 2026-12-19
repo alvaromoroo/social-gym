@@ -16,6 +16,7 @@
     "analyze": "next build --experimental-analyze"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "@next/third-parties": "^16.3.0",
     "clsx": "^2.1.1",
     "gsap": "^3.15.0",
@@ -30,6 +31,7 @@
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@netlify/functions": "^7.1.1",
     "@netlify/plugin-nextjs": "^5.15.13",
     "@next/bundle-analyzer": "^16.3.0",
     "@tailwindcss/postcss": "^4",

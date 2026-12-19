@@ -15,7 +15,7 @@
 # is prerendered, so `existingImage` resolves during the build, and the only
 # dynamic segment sets `dynamicParams = false`.
 [functions]
-  included_files = ["!public/**"]
+  included_files = ["!public/**", "private/digital/**"]
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

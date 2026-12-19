@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getProduct } from "@/lib/catalog";
-import { buildPlaceholderPdf, findDownload } from "@/lib/digital-files";
+import { findDownload, readDigitalPdf } from "@/lib/digital-files";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -36,7 +36,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     const productId = session.metadata?.["productId"] ?? "";
     const product = getProduct(productId);
-    if (product?.type !== "digital") {
+    if (product?.downloads === undefined || product.downloads.length === 0) {
       return NextResponse.json({ error: "Sin descargas" }, { status: 403 });
     }
 
@@ -48,11 +48,12 @@ export async function GET(request: Request): Promise<NextResponse> {
       );
     }
 
-    const pdf = buildPlaceholderPdf(file.label, product.name);
-    return new NextResponse(Buffer.from(pdf), {
+    const pdf = await readDigitalPdf(file.filename);
+    return new NextResponse(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${file.filename}"`,
+        "Content-Length": String(pdf.byteLength),
         "Cache-Control": "private, no-store",
       },
     });

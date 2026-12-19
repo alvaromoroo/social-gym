@@ -6,7 +6,7 @@ import { catalog } from "@/lib/catalog";
 
 import styles from "./Membresias.module.css";
 
-const products = catalog.filter((product) => product.type === "digital");
+const products = catalog.filter((product) => product.id.startsWith("hyrox-"));
 
 export function HyroxStore(): ReactElement {
   return (

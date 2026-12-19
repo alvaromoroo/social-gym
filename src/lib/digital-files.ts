@@ -1,63 +1,27 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { getProduct, type DigitalDownload } from "@/lib/catalog";
 
+const DIGITAL_DIR = path.join(process.cwd(), "private", "digital");
+
 /**
- * Placeholder PDFs until the definitive HYROX resources are dropped in.
- * Each file is a one-page PDF generated at request time so the download
- * route works without committing binary assets.
+ * Reads the real commercial PDF from `private/digital/`.
+ * Validates the filename to prevent path traversal.
  */
-
-function pdfEscape(text: string): string {
-  return text
-    .replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)");
-}
-
-export function buildPlaceholderPdf(title: string, body: string): Uint8Array {
-  const lines = [
-    "BT",
-    "/F1 18 Tf",
-    "50 780 Td",
-    `(${pdfEscape(title)}) Tj`,
-    "0 -28 Td",
-    "/F1 11 Tf",
-    `(${pdfEscape(body)}) Tj`,
-    "0 -18 Td",
-    "(Social Gym - Centro Oficial HYROX Training Club) Tj",
-    "0 -18 Td",
-    "(Este archivo es un marcador. El PDF definitivo se enlazara aqui.) Tj",
-    "ET",
-  ];
-  const stream = lines.join("\n");
-  const objects = [
-    "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
-    "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
-    "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
-    `4 0 obj << /Length ${String(stream.length)} >> stream\n${stream}\nendstream endobj\n`,
-    "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
-  ];
-
-  let offset = 9; // "%PDF-1.1\n"
-  const offsets = [0];
-  let bodyPdf = "%PDF-1.1\n";
-  for (const object of objects) {
-    offsets.push(offset);
-    bodyPdf += object;
-    offset += object.length;
+export async function readDigitalPdf(filename: string): Promise<Buffer> {
+  const safeName = path.basename(filename);
+  if (safeName !== filename || !safeName.endsWith(".pdf")) {
+    throw new Error(`Invalid digital filename: ${filename}`);
   }
-  const xrefStart = offset;
-  let xref = `xref\n0 6\n0000000000 65535 f \n`;
-  for (let i = 1; i <= 5; i += 1) {
-    xref += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-  }
-  const trailer = `trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${String(xrefStart)}\n%%EOF\n`;
-  return new TextEncoder().encode(bodyPdf + xref + trailer);
+  const fullPath = path.join(DIGITAL_DIR, safeName);
+  return readFile(fullPath);
 }
 
 export function downloadsForProduct(productId: string): DigitalDownload[] {
   const product = getProduct(productId);
-  if (product?.type !== "digital") return [];
-  return [...(product.downloads ?? [])];
+  if (product?.downloads === undefined) return [];
+  return [...product.downloads];
 }
 
 export function findDownload(

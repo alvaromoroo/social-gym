@@ -17,6 +17,7 @@ const homePasses = dayPasses.filter(
 
 const hyroxOrder = [
   "hyrox-plan-8-semanas",
+  "hyrox-alimentacion",
   "hyrox-guia-estrategia",
   "hyrox-pack-completo",
 ] as const;
@@ -24,6 +25,27 @@ const hyroxOrder = [
 const hyroxProducts = hyroxOrder
   .map((id) => catalog.find((product) => product.id === id))
   .filter((product) => product !== undefined);
+
+const onlineOrder = [
+  "plan-fuerza-8-semanas",
+  "plan-perdida-peso-8-semanas",
+  "pack-completo-online",
+] as const;
+
+const onlineProducts = onlineOrder
+  .map((id) => catalog.find((product) => product.id === id))
+  .filter((product) => product !== undefined);
+
+const coachProduct = catalog.find((product) => product.id === "coach-online");
+
+const coachHighlights = [
+  "Todos los planes PDF incluidos desde el día 1 (valorados en 49 €)",
+  "Plan actualizado cada mes según tu evolución y resultados",
+  "Seguimiento semanal para ver cómo vas y si estás a gusto",
+  "Resolución de dudas diarias en chat privado por Telegram",
+  "Entreno y alimentación adaptados a tu objetivo y horario",
+  "Sin permanencia: menos de 1 €/día, cancela en 1 clic",
+];
 
 export function HomePay(): ReactElement {
   const copy = conversion.home;
@@ -81,6 +103,7 @@ export function HomePay(): ReactElement {
                 <article key={product.id} className={styles.hyroxCard}>
                   <p className={styles.hyroxIndex}>HYROX // DIGITAL</p>
                   <h3>{product.name}</h3>
+                  <p className={styles.hyroxDesc}>{product.description}</p>
                   <p className={styles.hyroxPrice}>{`${String(euros)} €`}</p>
                   <CheckoutButton
                     productId={product.id}
@@ -97,6 +120,78 @@ export function HomePay(): ReactElement {
           <Link className={styles.hyroxMore} href="/hyrox-programas">
             {copy.hyroxMore}
           </Link>
+        </div>
+
+        <div className={styles.online} id="programas-online">
+          <p className={styles.kicker}>{copy.onlineKicker}</p>
+          <h2 className={styles.onlineTitle}>{copy.onlineTitle}</h2>
+          <p className={styles.onlineLead}>{copy.onlineLead}</p>
+
+          <div className={styles.onlineGrid}>
+            {onlineProducts.map((product) => {
+              const euros = product.amountCents / 100;
+              const isPack = product.id === "pack-completo-online";
+              return (
+                <article
+                  key={product.id}
+                  className={
+                    isPack
+                      ? `${styles.onlineCard} ${styles.onlineCardFeatured}`
+                      : styles.onlineCard
+                  }
+                >
+                  <p className={styles.onlineBadge}>
+                    {isPack
+                      ? "Todos los PDFs · Mejor precio"
+                      : "Descarga PDF inmediata"}
+                  </p>
+                  <h3>{product.name}</h3>
+                  <p className={styles.onlinePrice}>{`${String(euros)} €`}</p>
+                  <p className={styles.onlineDesc}>{product.description}</p>
+                  <CheckoutButton
+                    productId={product.id}
+                    label={`Comprar · ${String(euros)} €`}
+                    className={styles.cardCta}
+                    value={euros}
+                    contentName={product.name}
+                  />
+                </article>
+              );
+            })}
+          </div>
+
+          {coachProduct !== undefined ? (
+            <article className={styles.coachCard} id="coach-online">
+              <div className={styles.coachMain}>
+                <p className={styles.coachBadge}>
+                  La opción más rentable · Todo incluido por menos de 1 €/día
+                </p>
+                <h3>{coachProduct.name}</h3>
+                <p className={styles.coachDesc}>{coachProduct.description}</p>
+                <ul className={styles.coachList}>
+                  {coachHighlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className={styles.coachAside}>
+                <p className={styles.coachPrice}>
+                  {`${String(coachProduct.amountCents / 100)} €`}
+                  <span>/mes</span>
+                </p>
+                <p className={styles.coachNote}>
+                  Descarga los 8 PDFs al instante + abre tu chat privado en Telegram.
+                </p>
+                <CheckoutButton
+                  productId={coachProduct.id}
+                  label="Empezar con mi Coach · 29 €/mes"
+                  className={styles.cardCta}
+                  value={coachProduct.amountCents / 100}
+                  contentName={coachProduct.name}
+                />
+              </div>
+            </article>
+          ) : null}
         </div>
       </div>
     </section>

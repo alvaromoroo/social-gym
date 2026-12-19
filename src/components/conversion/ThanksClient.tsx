@@ -11,6 +11,7 @@ import styles from "./Conversion.module.css";
 interface Order {
   paid: boolean;
   sessionId: string;
+  productId?: string;
   productName: string;
   productType: string;
   amountTotal: number;
@@ -20,6 +21,7 @@ interface Order {
   upsellCredit: number;
   digitalUnlocked: boolean;
   downloads: Array<{ id: string; label: string; href: string }>;
+  coachTelegramUrl?: string;
 }
 
 export function ThanksClient({
@@ -90,19 +92,66 @@ export function ThanksClient({
   }
 
   const digital = order.productType === "digital";
+  const coach = order.productType === "coach";
+  const hasSubscriptionPortal =
+    order.productType === "membership" || order.productType === "coach";
+
+  const title = coach
+    ? copy.coachTitle
+    : digital
+      ? copy.digitalTitle
+      : copy.gymTitle;
+  const lead = coach
+    ? copy.coachLead
+    : digital
+      ? copy.digitalLead
+      : copy.gymLead;
 
   return (
     <div className={`${styles.shell} ${styles.hero}`}>
       <p className={styles.eyebrow}>Pedido confirmado</p>
-      <h1 className={styles.title}>
-        {digital ? copy.digitalTitle : copy.gymTitle}
-      </h1>
-      <p className={styles.lead}>{digital ? copy.digitalLead : copy.gymLead}</p>
+      <h1 className={styles.title}>{title}</h1>
+      <p className={styles.lead}>{lead}</p>
       <p className={styles.body}>
         {`${order.productName} · ${order.amountTotal.toFixed(2).replace(".", ",")} €`}
       </p>
 
-      {digital ? (
+      {coach ? (
+        <>
+          <div className={styles.thanksCard}>
+            {order.coachTelegramUrl ? (
+              <a
+                className={styles.cta}
+                href={order.coachTelegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {copy.coachCta}
+              </a>
+            ) : null}
+            <ol className={styles.list}>
+              {copy.coachSteps.map((step) => (
+                <li key={step} className={styles.listItem}>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </div>
+          {order.downloads.length > 0 ? (
+            <div className={styles.thanksCard}>
+              <p className={styles.eyebrow}>
+                Incluidos desde hoy con tu Coach Online (valorados en 49 €)
+              </p>
+              {order.downloads.map((file) => (
+                <a key={file.id} className={styles.download} href={file.href}>
+                  <span>{file.label}</span>
+                  <span>Descargar PDF</span>
+                </a>
+              ))}
+            </div>
+          ) : null}
+        </>
+      ) : digital ? (
         <div className={styles.thanksCard}>
           {order.downloads.map((file) => (
             <a key={file.id} className={styles.download} href={file.href}>
@@ -138,7 +187,7 @@ export function ThanksClient({
         </div>
       ) : null}
 
-      {order.productType === "membership" ? (
+      {hasSubscriptionPortal ? (
         <p>
           <button
             className={styles.cta}

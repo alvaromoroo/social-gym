@@ -38,8 +38,12 @@ export function HomePay(): ReactElement {
         <p className={styles.lead}>{copy.lead}</p>
 
         <ul className={styles.trust}>
-          {copy.trust.map((item) => (
-            <li key={item}>{item}</li>
+          {copy.trust.map((row) => (
+            <li key={row.join("-")} className={styles.trustRow}>
+              {row.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </li>
           ))}
         </ul>
 

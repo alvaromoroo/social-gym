@@ -8,10 +8,8 @@ export const conversion = {
     kicker: "Pagos online · Calahorra",
     lead: "Elige un bono, paga con tarjeta, Apple Pay o Google Pay y entra hoy con el QR.",
     trust: [
-      "Pago seguro Stripe",
-      "Tarjeta, Apple Pay y Google Pay",
-      "Alta al instante",
-      "4,9★ · 102 reseñas en Google",
+      ["Pago seguro Stripe", "Alta al instante"],
+      ["Tarjeta, Apple Pay y Google Pay", "4,9★ · 102 reseñas en Google"],
     ],
     passesTitle: "Prueba el club sin cuota",
     more: "Ver cuotas y planes completos →",

@@ -32,7 +32,7 @@ export function DisciplinaCta({
       </p>
       <Link
         className={styles.ctaAction}
-        href="/membresias"
+        href="/pagar"
         data-rv
         style={revealDelay(200)}
       >

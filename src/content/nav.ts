@@ -6,13 +6,8 @@ const disciplinas = {
 } satisfies NavItem;
 
 const pagar = {
-  label: "Pagar online",
+  label: "Pago online",
   href: "/pagar",
-} satisfies NavItem;
-
-const membresias = {
-  label: "Membresías",
-  href: "/membresias",
 } satisfies NavItem;
 
 const horarios = { label: "Horarios", href: "/horarios" } satisfies NavItem;
@@ -20,7 +15,6 @@ const contacto = { label: "Contacto", href: "/contacto" } satisfies NavItem;
 
 export const mainNav = [
   disciplinas,
-  membresias,
   horarios,
   contacto,
 ] satisfies NavItem[];
@@ -29,7 +23,6 @@ export const headerNav = [pagar] satisfies NavItem[];
 
 export const menuNav = [
   pagar,
-  membresias,
   disciplinas,
   horarios,
   contacto,

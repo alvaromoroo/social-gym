@@ -63,10 +63,6 @@ export function HomePay(): ReactElement {
           ))}
         </div>
 
-        <Link className={styles.more} href="/membresias">
-          {copy.more}
-        </Link>
-
         <div className={styles.hyrox} id="hyrox-programas">
           <div className={styles.hyroxHead}>
             <div>

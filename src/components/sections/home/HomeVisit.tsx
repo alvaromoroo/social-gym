@@ -106,7 +106,7 @@ export async function HomeVisit(): Promise<ReactElement> {
         </dl>
 
         <div className={styles.actions} data-rv>
-          <Link className={styles.cta} href="/membresias">
+          <Link className={styles.cta} href="/pagar">
             <span>{visit.membershipsAction}</span>
             <span className={styles.ctaGlyph} aria-hidden>
               →

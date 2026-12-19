@@ -164,3 +164,9 @@
     transform: rotate(20deg) scaleY(1);
   }
 }
+
+/* Keep the space in multi-word labels (e.g. "Pago online") clearly visible. */
+.menuItem [data-item-label] {
+  white-space: pre;
+  word-spacing: 0.18em;
+}

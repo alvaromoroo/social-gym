@@ -81,7 +81,7 @@ export function HorariosCta(): ReactElement {
             </a>
           </div>
 
-          <Link className={styles.ctaAction} href="/membresias">
+          <Link className={styles.ctaAction} href="/pagar">
             {`${horarios.ctaAction} →`}
           </Link>
         </div>

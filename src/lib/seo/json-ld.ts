@@ -219,7 +219,7 @@ function buildOffer(plan: MembershipPlan): JsonLdNode {
     description: plan.description,
     priceCurrency: "EUR",
     ...(plan.price !== null && { price: plan.price }),
-    url: absoluteUrl("/membresias"),
+    url: absoluteUrl("/pagar"),
   };
 }
 

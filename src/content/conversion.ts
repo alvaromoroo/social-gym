@@ -6,17 +6,7 @@
 export const conversion = {
   home: {
     kicker: "Pagos online · Calahorra",
-    title: "Apúntate ahora. Entras hoy.",
-    lead: "Pagas con tarjeta, Apple Pay o Google Pay. Te damos de alta al momento y entras con el QR. Sin colas y sin renovar a mano.",
-    monthlyBadge: "La forma más cómoda de ser socio",
-    monthlyCta: "Empezar por 50 €/mes",
-    monthlyHint:
-      "Pago seguro con Stripe · alta al instante · cancela cuando quieras",
-    monthlyPoints: [
-      "Acceso ilimitado a sala, clases y zona HYROX",
-      "Renovación automática con tarjeta",
-      "QR en la app, sin pasar por recepción",
-    ],
+    lead: "Elige un bono, paga con tarjeta, Apple Pay o Google Pay y entra hoy con el QR.",
     trust: [
       "Pago seguro Stripe",
       "Tarjeta, Apple Pay y Google Pay",
@@ -24,12 +14,13 @@ export const conversion = {
       "4,9★ · 102 reseñas en Google",
     ],
     passesTitle: "Prueba el club sin cuota",
-    plansTitle: "Si prefieres pagar varios meses",
-    hyroxKicker: "Centro Oficial HYROX · toda España",
+    more: "Ver cuotas y planes completos →",
+    hyroxKicker: "Official HYROX Training Club",
+    hyroxMeta: "HYROX Training Club · Toda España",
     hyroxTitle: "Programas digitales HYROX",
     hyroxLead:
       "Plan de 8 semanas, guía de estrategia y pack completo. Pagas y descargas al momento.",
-    more: "Ver todas las tarifas →",
+    hyroxMore: "Ver la tienda HYROX →",
   },
   trial: {
     eyebrow: "Calahorra · La Rioja",

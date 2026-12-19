@@ -1,16 +1,29 @@
 import type { ReactElement } from "react";
 
+import { HyroxWordmark } from "@/components/brand/HyroxWordmark";
 import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { conversion, dayPasses } from "@/content/conversion";
-import { plans } from "@/content/plans";
 import { Link } from "@/i18n/navigation";
-import { catalog, type CatalogProductId } from "@/lib/catalog";
+import { catalog } from "@/lib/catalog";
 
 import styles from "./HomePay.module.css";
 
-const monthly = plans[0];
-const otherPlans = plans.filter((plan) => plan.slug !== "mensual");
-const hyrox = catalog.filter((product) => product.type === "digital");
+const homePasses = dayPasses.filter(
+  (pass) =>
+    pass.id === "bono-1-dia" ||
+    pass.id === "bono-7-dias" ||
+    pass.id === "bono-5-accesos",
+);
+
+const hyroxOrder = [
+  "hyrox-plan-8-semanas",
+  "hyrox-guia-estrategia",
+  "hyrox-pack-completo",
+] as const;
+
+const hyroxProducts = hyroxOrder
+  .map((id) => catalog.find((product) => product.id === id))
+  .filter((product) => product !== undefined);
 
 export function HomePay(): ReactElement {
   const copy = conversion.home;
@@ -20,34 +33,9 @@ export function HomePay(): ReactElement {
       <div className={styles.shell}>
         <p className={styles.kicker}>{copy.kicker}</p>
         <h1 className={styles.title} id="pagos-titulo">
-          {copy.title}
+          {copy.passesTitle}
         </h1>
         <p className={styles.lead}>{copy.lead}</p>
-
-        <article className={styles.featured}>
-          <div>
-            <p className={styles.badge}>{copy.monthlyBadge}</p>
-            <h2>{monthly?.name ?? "Mensual"}</h2>
-            <p className={styles.price}>
-              50 €<span>al mes · automática</span>
-            </p>
-            <ul className={styles.points}>
-              {copy.monthlyPoints.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <CheckoutButton
-              productId="mensual"
-              label={copy.monthlyCta}
-              className={styles.cta}
-              value={50}
-              contentName="Cuota Mensual"
-            />
-            <p className={styles.hint}>{copy.monthlyHint}</p>
-          </div>
-        </article>
 
         <ul className={styles.trust}>
           {copy.trust.map((item) => (
@@ -55,11 +43,10 @@ export function HomePay(): ReactElement {
           ))}
         </ul>
 
-        <h2 className={styles.blockTitle}>{copy.passesTitle}</h2>
         <div className={styles.grid}>
-          {dayPasses.map((pass) => (
+          {homePasses.map((pass) => (
             <article key={pass.id} className={styles.card}>
-              <h3>{pass.name}</h3>
+              <h2>{pass.name}</h2>
               <p className={styles.cardPrice}>{pass.price}</p>
               <p className={styles.cardNote}>{pass.note}</p>
               <CheckoutButton
@@ -72,50 +59,45 @@ export function HomePay(): ReactElement {
           ))}
         </div>
 
-        <h2 className={styles.blockTitle}>{copy.plansTitle}</h2>
-        <div className={styles.grid}>
-          {otherPlans.map((plan) => (
-            <article key={plan.slug} className={styles.card}>
-              <h3>{plan.name}</h3>
-              <p className={styles.cardPrice}>{`${String(plan.price)} €`}</p>
-              <p className={styles.cardNote}>{plan.periodLabel}</p>
-              <CheckoutButton
-                productId={plan.slug as CatalogProductId}
-                label={`Pagar ${String(plan.price)} €`}
-                className={styles.cardCta}
-                value={plan.price ?? 0}
-                contentName={plan.name}
-              />
-            </article>
-          ))}
-        </div>
-
-        <div className={styles.hyrox}>
-          <p className={styles.hyroxKicker}>{copy.hyroxKicker}</p>
-          <h2>{copy.hyroxTitle}</h2>
-          <p>{copy.hyroxLead}</p>
-          <div className={styles.hyroxGrid}>
-            {hyrox.map((product) => (
-              <article key={product.id} className={styles.hyroxCard}>
-                <div>
-                  <strong>{product.name}</strong>
-                  <span>{`${String(product.amountCents / 100)} € · descarga inmediata`}</span>
-                </div>
-                <CheckoutButton
-                  productId={product.id}
-                  label={`Comprar · ${String(product.amountCents / 100)} €`}
-                  className={styles.hyroxCta}
-                  value={product.amountCents / 100}
-                  contentName={product.name}
-                />
-              </article>
-            ))}
-          </div>
-        </div>
-
         <Link className={styles.more} href="/membresias">
           {copy.more}
         </Link>
+
+        <div className={styles.hyrox} id="hyrox-programas">
+          <div className={styles.hyroxHead}>
+            <div>
+              <p className={styles.hyroxKicker}>{copy.hyroxKicker}</p>
+              <p className={styles.hyroxMeta}>{copy.hyroxMeta}</p>
+              <h2>{copy.hyroxTitle}</h2>
+              <p className={styles.hyroxLead}>{copy.hyroxLead}</p>
+            </div>
+            <HyroxWordmark className={styles.hyroxLogo} />
+          </div>
+
+          <div className={styles.hyroxGrid}>
+            {hyroxProducts.map((product) => {
+              const euros = product.amountCents / 100;
+              return (
+                <article key={product.id} className={styles.hyroxCard}>
+                  <p className={styles.hyroxIndex}>HYROX // DIGITAL</p>
+                  <h3>{product.name}</h3>
+                  <p className={styles.hyroxPrice}>{`${String(euros)} €`}</p>
+                  <CheckoutButton
+                    productId={product.id}
+                    label={`COMPRAR · ${String(euros)} €`}
+                    className={styles.hyroxCta}
+                    value={euros}
+                    contentName={product.name}
+                  />
+                </article>
+              );
+            })}
+          </div>
+
+          <Link className={styles.hyroxMore} href="/hyrox-programas">
+            {copy.hyroxMore}
+          </Link>
+        </div>
       </div>
     </section>
   );

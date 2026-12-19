@@ -15,7 +15,7 @@ export const pageSeo = {
   "/": {
     title: "Gimnasio en Calahorra, La Rioja · 365 días | Social Gym",
     description:
-      "Gimnasio y centro oficial Hyrox en Calahorra. Apúntate online: cuota mensual 50 €, bonos y programas HYROX. Pago seguro, alta al instante.",
+      "Gimnasio y centro oficial Hyrox en Calahorra, La Rioja, abierto los 365 días. Boxeo, jiu-jitsu, pilates, spinning y más en una sola cuota. Sin egos.",
     path: "/",
     primaryKeyword: "gimnasio calahorra",
     secondaryKeywords: [
@@ -23,6 +23,14 @@ export const pageSeo = {
       "gimnasio la rioja",
       "centro de entrenamiento calahorra",
     ],
+  },
+  "/pagar": {
+    title: "Pagar online · bonos y HYROX | Social Gym Calahorra",
+    description:
+      "Paga online en Social Gym Calahorra: bono 1 día 9 €, bono 7 días 25 €, 5 accesos y programas HYROX. Stripe, alta al instante y acceso con QR.",
+    path: "/pagar",
+    primaryKeyword: "pagar gimnasio calahorra",
+    secondaryKeywords: ["bono gimnasio calahorra", "pago online social gym"],
   },
   "/membresias": {
     title: "Pagar online · cuotas y bonos | Social Gym Calahorra",

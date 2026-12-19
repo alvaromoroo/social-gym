@@ -11,7 +11,7 @@ const LANDING = new Set([
   "/gracias",
 ]);
 
-const LIGHT = new Set(["/membresias"]);
+const LIGHT = new Set(["/membresias", "/pagar"]);
 
 export function ConversionChrome({
   header,
@@ -31,21 +31,17 @@ export function ConversionChrome({
     const root = document.documentElement;
     root.removeAttribute("data-conversion");
     root.removeAttribute("data-landing");
-    root.removeAttribute("data-home");
-    if (pathname === "/") root.setAttribute("data-home", "");
     if (!light) {
-      return () => {
-        root.removeAttribute("data-home");
-      };
+      return;
     }
     root.setAttribute("data-conversion", hyrox ? "hyrox" : "light");
     if (landing) root.setAttribute("data-landing", "");
+    else root.removeAttribute("data-landing");
     return () => {
       root.removeAttribute("data-conversion");
       root.removeAttribute("data-landing");
-      root.removeAttribute("data-home");
     };
-  }, [hyrox, landing, light, pathname]);
+  }, [hyrox, landing, light]);
 
   return (
     <>

@@ -95,42 +95,15 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
     color: #f7f8fa;
   }
 
-  html[data-home] body {
-    background-color: #ffffff;
-  }
-
-  html[data-home] header nav,
   html[data-conversion="light"] header nav {
-    /* Tailwind's bg-surface-raised is unlayered on the nav, so this has to win. */
-    background: rgba(255, 255, 255, 0.94) !important;
-    color: #111318 !important;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--color-conv-ink);
     border: 1px solid rgba(17, 19, 24, 0.08);
-  }
-
-  html[data-home] header nav a,
-  html[data-home] header nav button {
-    color: #111318 !important;
-  }
-
-  html[data-home] header nav button.header-pay {
-    color: #ffffff !important;
-  }
-
-  html[data-home] .logo-on-dark {
-    display: none;
-  }
-
-  html[data-home] .logo-on-light {
-    display: block;
   }
 
   html[data-conversion="light"] header nav a,
   html[data-conversion="light"] header nav button {
     color: var(--color-conv-ink);
-  }
-
-  html[data-conversion="light"] header nav button.header-pay {
-    color: #ffffff;
   }
 
   .logo-on-light {

@@ -81,9 +81,9 @@ function HeroHalf({
       <div className={styles.scrim} aria-hidden />
       <div className={styles.copy}>
         {isLeft && isFirst ? (
-          <h2 id={TITLE_ID} className={styles.title}>
+          <h1 id={TITLE_ID} className={styles.title}>
             {copy}
-          </h2>
+          </h1>
         ) : (
           <p className={styles.title}>{copy}</p>
         )}

@@ -10,8 +10,8 @@ export const membresias = {
   headlineSolid: "Una cuota.",
   headlineOutlined: "Todo dentro.",
   keywordLine: "Precios del gimnasio en Calahorra",
-  lead: "Acceso ilimitado a la sala y a todas las clases dirigidas, de Hyrox a pilates. Sin matrícula y sin extras por disciplina. Elige cuánto tiempo quieres comprometerte y paga menos cuanto más largo sea.",
-  heroAction: "Ver los 4 planes",
+  lead: "Centro Oficial HYROX en Calahorra, 4,9★ con 102 reseñas, abierto 365 días. Prueba con un bono o elige cuota. Sin matrícula y sin extras por disciplina. Pago con Apple Pay o tarjeta en 30 segundos.",
+  heroAction: "Ver bonos y cuotas",
   tickerItems: [
     "Sin matrícula",
     "Todas las clases incluidas",
@@ -23,7 +23,7 @@ export const membresias = {
   plansMeta: "4 opciones · mismo acceso",
   planAction: "Contratar",
   plansFootnote:
-    "Precios con IVA incluido · el pago se completa en la tienda online",
+    "Precios con IVA incluido · pago seguro con Apple Pay, Google Pay o tarjeta",
   compareHeading: "Qué incluye cada una",
   compareConcept: "Concepto",
   compareRows: [
@@ -57,15 +57,15 @@ export const membresias = {
   howHeadlineSolid: "De la web",
   howHeadlineOutlined: "a la sala",
   howLead:
-    "El pago se completa en nuestra tienda online. Al terminar recibes el acceso por correo y ya puedes reservar tu primera clase desde la app.",
+    "Pagas en Stripe, te damos de alta en Virtuagym y recibes la invitación a la app. El mismo día puedes entrar con el QR del torno.",
   howSteps: [
     {
       title: "Elige tu plan",
       body: "Mensual si quieres probar sin ataduras, anual si ya lo tienes claro.",
     },
     {
-      title: "Paga en la tienda online",
-      body: "Pago seguro con tarjeta. Recibes la factura y el alta al instante.",
+      title: "Paga con Apple Pay o tarjeta",
+      body: "Checkout seguro. Recibes la factura y el alta al instante.",
     },
     {
       title: "Entra y reserva",

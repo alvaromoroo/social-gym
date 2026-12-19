@@ -23,7 +23,7 @@ export const site = {
   // TODO: confirm — same number on WhatsApp Business? Full international
   // number without the `+`, e.g. `34941051433`; empty drops the affordance
   // rather than faking it (§6.6).
-  whatsapp: "",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "34941051433",
   email: "info@socialgym.club",
   address: {
     street: "C. Viacampo, 12 bis",

@@ -5,6 +5,11 @@ import type { FaqItem } from "@/types/content";
  */
 export const faq = [
   {
+    question: "¿Puedo probar el gimnasio sin hacerme socio?",
+    answer:
+      "Sí. Tienes bono de 1 día (9 €), 7 días (25 €), 5 accesos (25 €) y 15 accesos (65 €). Si pasas a la cuota mensual en 7 días, te descontamos lo pagado del bono.",
+  },
+  {
     question: "¿Puedo cancelar cuando quiera?",
     answer:
       "Sí. Las cuatro membresías se autorrenuevan al final de su periodo, y puedes darlas de baja en cualquier momento antes de la siguiente renovación, sin penalización.",

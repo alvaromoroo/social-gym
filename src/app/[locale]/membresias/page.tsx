@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 
 import { AppCta } from "@/components/sections/membresias/AppCta";
 import { BenefitsTicker } from "@/components/sections/membresias/BenefitsTicker";
+import { DayPasses } from "@/components/sections/membresias/DayPasses";
 import { HowItWorks } from "@/components/sections/membresias/HowItWorks";
 import { MembershipStore } from "@/components/sections/membresias/MembershipStore";
 import { MembresiasHero } from "@/components/sections/membresias/MembresiasHero";
@@ -10,6 +11,8 @@ import { MembresiasMotion } from "@/components/sections/membresias/MembresiasMot
 import { PlansCompare } from "@/components/sections/membresias/PlansCompare";
 import { PlansFaq } from "@/components/sections/membresias/PlansFaq";
 import { PlansGrid } from "@/components/sections/membresias/PlansGrid";
+import { PortalCta } from "@/components/sections/membresias/PortalCta";
+import { checkoutMode } from "@/lib/checkout-mode";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faq } from "@/content/faq";
 import { pageSeo } from "@/content/seo";
@@ -45,9 +48,10 @@ export default async function MembresiasPage({
       <MembresiasMotion shopUrl={site.virtuagym.shopEmbedUrl}>
         <MembresiasHero />
         <BenefitsTicker />
+        <DayPasses />
         <PlansGrid />
         <PlansCompare />
-        <MembershipStore />
+        {checkoutMode() === "virtuagym" ? <MembershipStore /> : <PortalCta />}
         <HowItWorks />
         <PlansFaq />
         <AppCta />

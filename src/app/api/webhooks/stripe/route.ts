@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import type Stripe from "stripe";
+
+import { fulfillCheckoutSession, fulfillInvoicePaid } from "@/lib/fulfillment";
+import { getStripe, stripeConfigured } from "@/lib/stripe";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request): Promise<NextResponse> {
+  if (!stripeConfigured()) {
+    return NextResponse.json({ received: true, skipped: true });
+  }
+
+  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+  if (secret === "") {
+    console.info("Stripe webhook skipped: STRIPE_WEBHOOK_SECRET is not set");
+    return NextResponse.json({ received: true, skipped: true });
+  }
+
+  const signature = request.headers.get("stripe-signature") ?? "";
+  const payload = await request.text();
+  const stripe = getStripe();
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(payload, signature, secret);
+  } catch (error) {
+    console.error("Stripe webhook signature failed", error);
+    return NextResponse.json({ error: "Firma no válida" }, { status: 400 });
+  }
+
+  try {
+    switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object;
+        await fulfillCheckoutSession(session);
+        break;
+      }
+      case "invoice.paid": {
+        await fulfillInvoicePaid(event.data.object);
+        break;
+      }
+      case "invoice.payment_failed": {
+        console.info("Invoice payment failed", event.data.object.id);
+        break;
+      }
+      case "customer.subscription.deleted": {
+        console.info("Subscription deleted", event.data.object.id);
+        break;
+      }
+      default:
+        break;
+    }
+  } catch (error) {
+    console.error("Stripe webhook handler failed", error);
+    return NextResponse.json({ error: "Handler failed" }, { status: 500 });
+  }
+
+  return NextResponse.json({ received: true });
+}

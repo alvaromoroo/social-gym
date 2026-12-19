@@ -58,6 +58,9 @@ export interface RouteEntry {
 const staticRoutes = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/membresias", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/pase-prueba", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/oferta-7-dias", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/hyrox-programas", priority: 0.8, changeFrequency: "weekly" },
   { path: "/disciplinas", priority: 0.8, changeFrequency: "monthly" },
   { path: "/horarios", priority: 0.7, changeFrequency: "weekly" },
   { path: "/contacto", priority: 0.7, changeFrequency: "yearly" },
@@ -117,9 +120,9 @@ export function disciplinePathname(slug: string): AppPathname {
  * absent until English content exists (hard rule 8).
  */
 export const routes: RouteEntry[] = [
-  ...staticRoutes.slice(0, 3),
+  ...staticRoutes.slice(0, 6),
   ...disciplineRoutes,
-  ...staticRoutes.slice(3),
+  ...staticRoutes.slice(6),
 ];
 
 /**

@@ -12,8 +12,8 @@ const ADDRESS = `${site.address.street}, ${site.address.postalCode} ${site.addre
 export const privacidad = {
   eyebrow: "Legal",
   title: "Política de privacidad",
-  lead: "Qué datos tratamos, por qué, durante cuánto tiempo y cómo puedes controlarlos. En resumen: esta web no te pide nada.",
-  updated: "2026-09-11",
+  lead: "Qué datos tratamos, por qué, durante cuánto tiempo y cómo puedes controlarlos, incluido el pago de bonos, cuotas y programas digitales.",
+  updated: "2026-12-19",
   indexLabel: "En esta página",
   sections: [
     {
@@ -42,7 +42,7 @@ export const privacidad = {
       blocks: [
         {
           kind: "text",
-          body: "Esta web no tiene formularios. No hay registro, ni alta de usuario, ni boletín, ni ningún campo donde escribir tus datos. Si solo navegas por ella, no recogemos nada que te identifique.",
+          body: "Si solo navegas, no te pedimos datos identificativos. Si compras un bono, una cuota o un programa digital, Stripe recoge los datos necesarios para el pago y nosotros recibimos el correo, el nombre y, en los productos de gimnasio, el teléfono.",
         },
         {
           kind: "text",
@@ -71,7 +71,7 @@ export const privacidad = {
         },
         {
           kind: "text",
-          body: "La contratación de un abono y la reserva de clases no ocurren en esta web, sino en la plataforma Virtuagym. Los datos que introduces allí se rigen por la información que esa plataforma te facilita en el momento de registrarte.",
+          body: "Tras un pago de gimnasio damos de alta o actualizamos tu ficha en Virtuagym para que puedas usar la app y el QR de acceso. La reserva de clases sigue ocurriendo en esa plataforma.",
         },
       ],
     },
@@ -108,6 +108,16 @@ export const privacidad = {
               "Mostrar la tienda de abonos y el mapa dentro de la web",
               "Consentimiento (art. 6.1.a RGPD)",
               "Los que recojan esos terceros",
+            ],
+            [
+              "Cobrar un bono, una cuota o un programa digital y darte de alta",
+              "Ejecución de un contrato (art. 6.1.b RGPD)",
+              "Nombre, correo, teléfono y datos de pago tratados por Stripe",
+            ],
+            [
+              "Medir campañas de Meta Ads",
+              "Consentimiento (art. 6.1.a RGPD)",
+              "Identificadores de clic, páginas vistas y compras",
             ],
             [
               "Cumplir obligaciones contables, fiscales y de consumo",
@@ -171,6 +181,14 @@ export const privacidad = {
             {
               term: "Google",
               body: "Google Maps, cuando pulsas para cargar el mapa, y Google Analytics, si aceptas las cookies analíticas. Si no haces ninguna de las dos cosas, no se carga nada de Google.",
+            },
+            {
+              term: "Stripe",
+              body: "Procesa el pago de bonos, cuotas y programas digitales, y el portal para gestionar la tarjeta o la renovación.",
+            },
+            {
+              term: "Meta",
+              body: "Pixel y Conversions API, solo si aceptas la categoría de marketing, para medir visitas y compras procedentes de anuncios.",
             },
             {
               term: "Administraciones y fuerzas de seguridad",

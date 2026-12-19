@@ -3,7 +3,7 @@ import type { ConsentContent } from "@/types/content";
 export const consent = {
   eyebrow: "Cookies",
   title: "Tú decides qué se carga",
-  body: "Usamos cookies propias para que la web funcione. Si nos dejas, también de terceros para medir las visitas y mostrar la tienda y el mapa.",
+  body: "Usamos cookies propias para que la web funcione. Si nos dejas, también de terceros para medir las visitas, atribuir campañas y mostrar la tienda y el mapa.",
   accept: "Aceptar todas",
   reject: "Rechazar",
   configure: "Configurar",
@@ -18,6 +18,10 @@ export const consent = {
     analytics: {
       name: "Analíticas",
       body: "Google Analytics, para saber qué páginas se visitan. Datos agregados, nunca identificativos.",
+    },
+    marketing: {
+      name: "Marketing",
+      body: "Meta Pixel y medición de anuncios, para saber qué campañas traen visitas y compras. No se carga si rechazas esta categoría.",
     },
     external: {
       name: "Contenido externo",

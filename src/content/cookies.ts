@@ -7,7 +7,7 @@ export const cookies = {
   eyebrow: "Legal",
   title: "Política de cookies",
   lead: "Qué se guarda en tu dispositivo cuando visitas esta web, quién lo pone y cómo puedes quitarlo.",
-  updated: "2026-09-11",
+  updated: "2026-12-19",
   indexLabel: "En esta página",
   sections: [
     {
@@ -56,6 +56,12 @@ export const cookies = {
               "Almacenamiento local",
               "Recuerda qué categorías has aceptado o rechazado para no volver a preguntarte.",
               "Hasta que borras los datos del navegador",
+            ],
+            [
+              "sg-attribution / sg_attr",
+              "Sesión y cookie propia",
+              "Conserva los parámetros UTM y el identificador de clic de un anuncio durante la visita, para atribuir una compra.",
+              "30 días",
             ],
           ],
         },
@@ -128,7 +134,30 @@ export const cookies = {
         },
         {
           kind: "text",
-          body: "Google Analytics, si aceptas la categoría de analíticas, mide de forma agregada qué páginas se visitan y cómo se llega a ellas. No se comparte con fines publicitarios: el consentimiento para publicidad y personalización se mantiene denegado en todo momento.",
+          body: "Google Analytics, si aceptas la categoría de analíticas, mide de forma agregada qué páginas se visitan y cómo se llega a ellas.",
+        },
+        {
+          kind: "text",
+          body: "Meta Pixel, si aceptas la categoría de marketing, mide visitas y el inicio de un pago. La compra se confirma también desde nuestro servidor, con el mismo identificador de evento, para no contar dos veces.",
+        },
+        {
+          kind: "table",
+          caption: "Cookies de marketing, categoría «marketing»",
+          columns: ["Nombre", "Dominio", "Finalidad", "Duración"],
+          rows: [
+            [
+              "_fbp",
+              "socialgym.club",
+              "Identifica el navegador para atribuir visitas y compras de anuncios.",
+              "3 meses",
+            ],
+            [
+              "_fbc",
+              "socialgym.club",
+              "Guarda el identificador de clic de un anuncio de Meta.",
+              "3 meses",
+            ],
+          ],
         },
         {
           kind: "table",

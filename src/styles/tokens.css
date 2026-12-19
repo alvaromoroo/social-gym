@@ -18,6 +18,11 @@
   --color-hairline: rgba(255, 255, 255, 0.08);
   --color-accent: #5a78ff;
   --color-accent-alt: #a457ff;
+  --color-conv-bg: #ffffff;
+  --color-conv-bg-alt: #f7f8fa;
+  --color-conv-ink: #111318;
+  --color-conv-accent: #6e4bf0;
+  --color-hyrox-yellow: #ffed00;
   --color-accent-soft: #a4b5ff;
   --color-accent-rose: #ff5c8a;
   --color-hyrox: #101a45;

@@ -38,6 +38,10 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/membresias": { es: "/membresias", en: "/memberships" },
+    "/pase-prueba": { es: "/pase-prueba", en: "/trial-pass" },
+    "/oferta-7-dias": { es: "/oferta-7-dias", en: "/7-day-offer" },
+    "/hyrox-programas": { es: "/hyrox-programas", en: "/hyrox-programs" },
+    "/gracias": { es: "/gracias", en: "/thanks" },
     "/disciplinas": { es: "/disciplinas", en: "/disciplines" },
     "/disciplinas/hyrox": {
       es: "/disciplinas/hyrox",

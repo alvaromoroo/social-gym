@@ -137,6 +137,24 @@ export function CookieBanner(): ReactElement | null {
             <li className={styles.category}>
               <div className={styles.categoryText}>
                 <span className={styles.categoryName}>
+                  {copy.categories.marketing.name}
+                </span>
+                <p className={styles.categoryBody}>
+                  {copy.categories.marketing.body}
+                </p>
+              </div>
+              <Toggle
+                checked={draft.marketing}
+                label={copy.categories.marketing.name}
+                onChange={(next) => {
+                  setDraft((prev) => ({ ...prev, marketing: next }));
+                }}
+              />
+            </li>
+
+            <li className={styles.category}>
+              <div className={styles.categoryText}>
+                <span className={styles.categoryName}>
                   {copy.categories.external.name}
                 </span>
                 <p className={styles.categoryBody}>

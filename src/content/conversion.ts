@@ -1,0 +1,178 @@
+/**
+ * Copy for the Meta Ads landings, the HYROX digital store and /gracias.
+ * Direct-response Spanish, written for a phone first.
+ */
+
+export const conversion = {
+  trial: {
+    eyebrow: "Calahorra · La Rioja",
+    kicker: "Pase de prueba",
+    headline: "Entrena hoy por 9 €.",
+    headlineAccent: "Sin matrícula. Sin permanencia.",
+    lead: "Un día completo en Social Gym: sala de fuerza, zona HYROX y todas las clases. Abierto 365 días, de 6:00 a 1:00. Si en 7 días pasas a la cuota mensual, te descontamos estos 9 €.",
+    cta: "Pagar 9 € y entrar hoy",
+    ctaHint: "Apple Pay, Google Pay o tarjeta · 30 segundos",
+    price: "9 €",
+    priceNote: "Bono 1 día · acceso completo",
+    proof: [
+      { value: "4,9★", label: "102 reseñas en Google" },
+      { value: "365", label: "días abierto al año" },
+      { value: "6:00–1:00", label: "horario de lunes a viernes" },
+    ],
+    includesTitle: "Lo que te llevas hoy",
+    includes: [
+      "Sala de fuerza y máquinas sin límite durante el día",
+      "Clases dirigidas: HYROX, funcional, pilates, spinning y más",
+      "Centro Oficial HYROX Training Club, con material de competición",
+      "Alta automática y QR de acceso en la app Virtuagym",
+    ],
+    reverseTitle: "Si te quedas, no pagas el día dos veces",
+    reverseBody:
+      "Prueba el club con calma. Si en los 7 días siguientes contratas la Cuota Mensual de 50 €, descontamos los 9 € del bono. El primer mes te sale a 41 €.",
+    areaTitle: "Ven desde Calahorra y alrededores",
+    areaBody:
+      "Estamos en C. Viacampo, 12 bis. Llega gente de Rincón de Soto, Autol, Alfaro, Arnedo, Pradejón y Aldeanueva de Ebro.",
+    mapTitle: "Cómo llegar",
+    faqTitle: "Antes de pagar",
+    faqs: [
+      {
+        q: "¿Puedo ir hoy mismo?",
+        a: "Sí. Pagas, recibes el alta en el correo y entras con el QR de la app. El acceso queda activo el mismo día.",
+      },
+      {
+        q: "¿El bono incluye las clases?",
+        a: "Sí. El día de prueba incluye sala, zona HYROX y las clases dirigidas del horario, reservando plaza en la app.",
+      },
+      {
+        q: "¿Y si luego me hago socio?",
+        a: "Si contratas la Cuota Mensual en 7 días, te descontamos los 9 €. Te lo proponemos justo después del pago.",
+      },
+    ],
+  },
+  week: {
+    eyebrow: "Oferta local · 7 días",
+    kicker: "Bono 7 días",
+    headline: "Una semana entera.",
+    headlineAccent: "25 €. Acceso completo.",
+    lead: "Para quien vive en Calahorra, Rincón de Soto, Autol, Alfaro o Arnedo y quiere probar el club de verdad: sala de fuerza, HYROX y clases, siete días seguidos.",
+    cta: "Empezar mi semana por 25 €",
+    ctaHint: "Pago seguro · Apple Pay o tarjeta · alta al momento",
+    price: "25 €",
+    priceNote: "Bono 7 días · 3,57 € al día",
+    proof: [
+      { value: "4,9★", label: "102 reseñas en Google" },
+      { value: "HYROX", label: "Centro Oficial en La Rioja" },
+      { value: "365", label: "días abierto" },
+    ],
+    includesTitle: "Siete días, todo el club",
+    includes: [
+      "Sala de fuerza y máquinas, de 6:00 a 1:00 entre semana",
+      "Zona HYROX con material oficial y clases específicas",
+      "Todas las clases dirigidas, sin pagar extras por disciplina",
+      "App de reservas y QR para el torno",
+    ],
+    townsTitle: "Pensado para el tráfico de aquí",
+    towns: ["Calahorra", "Rincón de Soto", "Autol", "Alfaro", "Arnedo"],
+    upsellTitle: "Si la semana te convence",
+    upsellBody:
+      "Pasa a la Cuota Mensual (50 €, renovación automática) y te descontamos los 25 € del bono. El primer mes queda en 25 €.",
+    faqTitle: "Dudas rápidas",
+    faqs: [
+      {
+        q: "¿Los 7 días son naturales?",
+        a: "Sí. El bono cubre siete días desde la activación, con acceso completo al club.",
+      },
+      {
+        q: "¿Tengo que vivir en Calahorra?",
+        a: "No. El club está en Calahorra y viene gente de toda la ribera. Esta oferta está pensada para ese radio.",
+      },
+      {
+        q: "¿Puedo pasar a socio durante la semana?",
+        a: "Sí. Te descontamos lo pagado del bono si contratas la mensual en los 7 días posteriores a la compra.",
+      },
+    ],
+  },
+  hyrox: {
+    eyebrow: "Official HYROX Training Club",
+    kicker: "Tienda digital",
+    headline: "Prepárate para HYROX",
+    headlineAccent: "con el plan del centro oficial.",
+    lead: "Programas digitales para toda España y LATAM. No hace falta vivir en Calahorra: pagas, descargas al momento y entrenas con la misma estructura que usamos en sala.",
+    seal: "Centro Oficial HYROX",
+    ctaHint: "Entrega inmediata · PDF · Apple Pay o tarjeta",
+    productsTitle: "Elige tu programa",
+    faqTitle: "Preguntas del pack",
+    faqs: [
+      {
+        q: "¿Sirve si no entreno en Social Gym?",
+        a: "Sí. Los programas están pensados para cualquier sala con material HYROX o equivalente. El club físico está en Calahorra; la tienda digital es para toda España y LATAM.",
+      },
+      {
+        q: "¿Cuándo recibo los archivos?",
+        a: "Al confirmar el pago. En la página de gracias aparecen las descargas, sin esperar un correo.",
+      },
+      {
+        q: "¿Qué diferencia hay entre Open, Pro y Parejas?",
+        a: "El plan de 8 semanas incluye las tres versiones: Open para terminar con criterio, Pro para competir, Parejas para repartir estaciones.",
+      },
+      {
+        q: "¿Puedo pedir factura o ayuda?",
+        a: "Sí. Escríbenos por WhatsApp con el correo del pago y te ayudamos.",
+      },
+    ],
+  },
+  thanks: {
+    loading: "Confirmando tu pago…",
+    missing:
+      "No encontramos esta compra. Si acabas de pagar, espera unos segundos y recarga.",
+    error:
+      "No hemos podido verificar el pago. Escríbenos por WhatsApp y lo miramos.",
+    gymTitle: "Pago confirmado. Ya puedes entrar.",
+    gymLead:
+      "Te hemos dado de alta en Virtuagym. Revisa el correo: ahí llega la invitación a la app. El acceso a la sala se hace con el QR del torno.",
+    gymSteps: [
+      "Abre el correo de Virtuagym y activa tu cuenta.",
+      "Descarga la app Social Gym (iOS o Android).",
+      "En recepción o en el torno, muestra el QR de acceso.",
+    ],
+    digitalTitle: "Pago confirmado. Descarga ahora.",
+    digitalLead:
+      "Tus archivos están listos. Guárdalos en el móvil o en el ordenador. Si un enlace falla, escríbenos y te lo reenviamos.",
+    upsellEyebrow: "Oferta 7 días",
+    upsellTitle:
+      "Pasa a la Cuota Mensual y te descontamos lo que acabas de pagar.",
+    upsellBody:
+      "50 € al mes, renovación automática, acceso ilimitado. El crédito del bono se aplica en el siguiente pago.",
+    upsellCta: "Pasar a Mensual con descuento",
+    portal: "Gestionar tarjeta o renovación",
+    whatsapp: "Hablar por WhatsApp",
+    backHome: "Volver al inicio",
+  },
+} as const;
+
+export const dayPasses = [
+  {
+    id: "bono-1-dia" as const,
+    name: "Bono 1 día",
+    price: "9 €",
+    note: "Un día completo",
+  },
+  {
+    id: "bono-7-dias" as const,
+    name: "Bono 7 días",
+    price: "25 €",
+    note: "Una semana seguida",
+  },
+  {
+    id: "bono-5-accesos" as const,
+    name: "Bono 5 accesos",
+    price: "25 €",
+    note: "Cinco entradas",
+  },
+  {
+    id: "bono-15-accesos" as const,
+    name: "Bono 15 accesos",
+    price: "65 €",
+    note: "Quince entradas",
+  },
+];

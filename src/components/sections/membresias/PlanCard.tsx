@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 
+import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { site } from "@/content/site";
+import type { CatalogProductId } from "@/lib/catalog";
+import { checkoutMode } from "@/lib/checkout-mode";
 import type { MembershipPlan } from "@/types/content";
 
 import styles from "./Membresias.module.css";
@@ -16,6 +19,8 @@ export function PlanCard({ plan, index, action }: PlanCardProps): ReactElement {
   const href = `${site.virtuagym.productEmbedBase}${plan.productId}`;
   const price = plan.price ?? 0;
   const label = `${action} ${plan.name.toLowerCase()}, ${String(price)} € ${plan.periodLabel}`;
+  const mode = checkoutMode();
+  const catalogId = plan.slug as CatalogProductId;
 
   return (
     <li
@@ -70,25 +75,30 @@ export function PlanCard({ plan, index, action }: PlanCardProps): ReactElement {
         ))}
       </ul>
 
-      {/*
-       * A real new-tab link by default, so it works with JS off and cannot be
-       * caught by a popup blocker. On a wide screen with the embed present,
-       * `MembresiasMotion` cancels it and swaps the frame instead.
-       */}
-      <a
-        className={styles.planAction}
-        href={href}
-        target="_blank"
-        rel="noopener"
-        aria-label={label}
-        data-plan-shop={plan.productId}
-        data-plan-name={plan.name}
-      >
-        {action}
-        <span className={styles.planActionGlyph} aria-hidden>
-          →
-        </span>
-      </a>
+      {mode === "stripe" ? (
+        <CheckoutButton
+          productId={catalogId}
+          label={action}
+          className={styles.planAction}
+          value={price}
+          contentName={plan.name}
+        />
+      ) : (
+        <a
+          className={styles.planAction}
+          href={href}
+          target="_blank"
+          rel="noopener"
+          aria-label={label}
+          data-plan-shop={plan.productId}
+          data-plan-name={plan.name}
+        >
+          {action}
+          <span className={styles.planActionGlyph} aria-hidden>
+            →
+          </span>
+        </a>
+      )}
     </li>
   );
 }

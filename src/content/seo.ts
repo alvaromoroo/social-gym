@@ -35,6 +35,38 @@ export const pageSeo = {
       "cuota gimnasio calahorra",
     ],
   },
+  "/pase-prueba": {
+    title: "Pase de prueba 9 € en Calahorra | Social Gym",
+    description:
+      "Entrena un día en Social Gym Calahorra por 9 €. Sala, clases y HYROX, abierto 365 días. Si pasas a mensual en 7 días, te descontamos el bono.",
+    path: "/pase-prueba",
+    primaryKeyword: "pase prueba gimnasio calahorra",
+    secondaryKeywords: ["bono 1 dia gimnasio calahorra"],
+  },
+  "/oferta-7-dias": {
+    title: "Bono 7 días por 25 € | Social Gym Calahorra",
+    description:
+      "Prueba Social Gym una semana por 25 €. Acceso completo a sala, HYROX y clases en Calahorra, Rincón de Soto, Autol, Alfaro y Arnedo.",
+    path: "/oferta-7-dias",
+    primaryKeyword: "bono 7 dias gimnasio calahorra",
+    secondaryKeywords: ["oferta gimnasio calahorra"],
+  },
+  "/hyrox-programas": {
+    title: "Programas HYROX oficiales | Social Gym Training Club",
+    description:
+      "Plan 8 semanas, guía de estrategia y pack completo HYROX. Tienda digital del Centro Oficial, con entrega inmediata en toda España y LATAM.",
+    path: "/hyrox-programas",
+    primaryKeyword: "plan entrenamiento hyrox",
+    secondaryKeywords: ["programa hyrox 8 semanas", "guia hyrox"],
+  },
+  "/gracias": {
+    title: "Pago confirmado | Social Gym",
+    description:
+      "Tu pago en Social Gym está confirmado. Descarga tu programa HYROX o activa el acceso al gimnasio desde la app.",
+    path: "/gracias",
+    primaryKeyword: "",
+    secondaryKeywords: [],
+  },
   "/disciplinas": {
     title: "Clases dirigidas en Calahorra | Social Gym Calahorra",
     description:

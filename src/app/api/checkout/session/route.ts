@@ -1,0 +1,91 @@
+import { NextResponse } from "next/server";
+
+import {
+  eurosFromCents,
+  getProduct,
+  isUpsellEligible,
+  UPSELL_WINDOW_DAYS,
+} from "@/lib/catalog";
+import { downloadsForProduct } from "@/lib/digital-files";
+import { getStripe, stripeConfigured } from "@/lib/stripe";
+
+export const runtime = "nodejs";
+
+export async function GET(request: Request): Promise<NextResponse> {
+  const sessionId = new URL(request.url).searchParams.get("session_id") ?? "";
+  if (sessionId === "" || !sessionId.startsWith("cs_")) {
+    return NextResponse.json({ error: "Sesión no válida" }, { status: 400 });
+  }
+
+  if (!stripeConfigured()) {
+    return NextResponse.json(
+      { error: "Stripe no está configurado", preview: true },
+      { status: 503 },
+    );
+  }
+
+  try {
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const paid =
+      session.payment_status === "paid" || session.status === "complete";
+
+    if (!paid) {
+      return NextResponse.json(
+        { error: "El pago aún no está confirmado", paid: false },
+        { status: 402 },
+      );
+    }
+
+    const productId = session.metadata?.["productId"] ?? "";
+    const product = getProduct(productId);
+    const createdMs = session.created * 1000;
+    const ageDays = (Date.now() - createdMs) / 86_400_000;
+    const upsellEligible =
+      product !== undefined &&
+      isUpsellEligible(product) &&
+      ageDays <= UPSELL_WINDOW_DAYS;
+
+    const downloads =
+      product?.type === "digital"
+        ? downloadsForProduct(product.id).map((file) => ({
+            id: file.id,
+            label: file.label,
+            href: `/api/downloads?session_id=${encodeURIComponent(sessionId)}&file=${encodeURIComponent(file.id)}`,
+          }))
+        : [];
+
+    return NextResponse.json({
+      paid: true,
+      sessionId: session.id,
+      productId,
+      productName: product?.name ?? productId,
+      productType: product?.type ?? session.metadata?.["productType"] ?? "",
+      amountTotal:
+        typeof session.amount_total === "number"
+          ? eurosFromCents(session.amount_total)
+          : product
+            ? eurosFromCents(product.amountCents)
+            : 0,
+      currency: "EUR",
+      email: session.customer_details?.email ?? session.customer_email ?? "",
+      customerId:
+        typeof session.customer === "string"
+          ? session.customer
+          : (session.customer?.id ?? ""),
+      upsellEligible,
+      upsellCredit:
+        upsellEligible && typeof session.amount_total === "number"
+          ? eurosFromCents(session.amount_total)
+          : 0,
+      downloads,
+      digitalUnlocked: product?.type === "digital",
+    });
+  } catch (error) {
+    console.error("Session lookup failed", error);
+    return NextResponse.json(
+      { error: "No se ha podido verificar el pago" },
+      { status: 404 },
+    );
+  }
+}

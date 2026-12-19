@@ -484,6 +484,7 @@ export interface ConsentContent {
   categories: {
     necessary: ConsentCategory;
     analytics: ConsentCategory;
+    marketing: ConsentCategory;
     external: ConsentCategory;
   };
   frameBlockedTitle: string;

@@ -35,6 +35,7 @@ yarn-error.log*
 # ...except the template. Without it a fresh clone has nothing to copy,
 # and lib/seo/routes.ts throws on a missing NEXT_PUBLIC_SITE_URL.
 !.env.local.example
+!.env.example
 
 # vercel
 .vercel

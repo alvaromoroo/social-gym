@@ -65,4 +65,56 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+
+  html[data-conversion="light"] {
+    --color-base: #ffffff;
+    --color-surface: #f7f8fa;
+    --color-surface-raised: #ffffff;
+    --color-ink: #111318;
+    --color-ink-muted: rgba(17, 19, 24, 0.62);
+    --color-ink-soft: rgba(17, 19, 24, 0.8);
+    --color-ink-secondary: #3d4150;
+    --color-hairline: rgba(17, 19, 24, 0.1);
+    --color-hairline-strong: rgba(17, 19, 24, 0.18);
+    --color-accent: #6e4bf0;
+    --color-accent-soft: #6e4bf0;
+    --color-panel: #f7f8fa;
+    --color-wash-a: transparent;
+    --color-wash-b: transparent;
+    --color-cta-start: #6e4bf0;
+    --color-cta-end: #6e4bf0;
+  }
+
+  html[data-conversion="light"] body {
+    background-color: var(--color-conv-bg);
+    color: var(--color-conv-ink);
+  }
+
+  html[data-conversion="hyrox"] body {
+    background-color: #0b0c10;
+    color: #f7f8fa;
+  }
+
+  html[data-conversion="light"] header nav {
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--color-conv-ink);
+    border: 1px solid rgba(17, 19, 24, 0.08);
+  }
+
+  html[data-conversion="light"] header nav a,
+  html[data-conversion="light"] header nav button {
+    color: var(--color-conv-ink);
+  }
+
+  .logo-on-light {
+    display: none;
+  }
+
+  html[data-conversion="light"] .logo-on-dark {
+    display: none;
+  }
+
+  html[data-conversion="light"] .logo-on-light {
+    display: block;
+  }
 }

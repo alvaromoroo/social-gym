@@ -44,7 +44,17 @@ export async function SiteHeader(): Promise<ReactElement> {
               height={52}
               sizes="52px"
               loading="eager"
-              className="size-9 md:size-13"
+              className="logo-on-dark size-9 md:size-13"
+            />
+            <Image
+              src="/logo.png"
+              alt=""
+              aria-hidden
+              width={52}
+              height={52}
+              sizes="52px"
+              loading="eager"
+              className="logo-on-light size-9 md:size-13"
             />
             <span className="font-display text-body leading-display tracking-display uppercase md:text-heading">
               {site.name}

@@ -12,9 +12,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Analytics } from "@/components/consent/Analytics";
 import { CookieBanner } from "@/components/consent/CookieBanner";
+import { ConversionChrome } from "@/components/layout/ConversionChrome";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { AttributionCapture } from "@/components/tracking/AttributionCapture";
+import { MetaPixel } from "@/components/tracking/MetaPixel";
+import { WhatsAppButton } from "@/components/tracking/WhatsAppButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageSeo } from "@/content/seo";
 import { routing } from "@/i18n/routing";
@@ -95,19 +99,16 @@ export default async function LocaleLayout({
 
           <SmoothScroll />
 
-          <SiteHeader />
-
-          {/* Clears the fixed bar. The hero opts out with a negative margin,
-              because it is designed to run full-bleed underneath it. */}
-          <main id="contenido" className="flex-1 pt-[var(--header-height)]">
+          <ConversionChrome header={<SiteHeader />} footer={<SiteFooter />}>
             {children}
-          </main>
-
-          <SiteFooter />
+          </ConversionChrome>
 
           <CookieBanner />
 
           <Analytics />
+          <MetaPixel />
+          <AttributionCapture />
+          <WhatsAppButton />
         </NextIntlClientProvider>
 
         <JsonLd data={buildRootGraph()} />

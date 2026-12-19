@@ -19,7 +19,7 @@ export function DayPasses(): ReactElement {
     >
       <div className={styles.sectionHead}>
         <h2 className={styles.sectionTitle} id="bonos-de-acceso" data-rv>
-          Bonos de acceso
+          Bonos y pases online
         </h2>
         <span className={styles.sectionMeta} data-rv style={revealDelay(120)}>
           Prueba el club sin cuota

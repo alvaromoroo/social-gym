@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { ReactElement } from "react";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { site } from "@/content/site";
 import { Link } from "@/i18n/navigation";
 
@@ -15,11 +15,11 @@ export function LandingHeader({
     <div className={styles.shell}>
       <header className={styles.header}>
         <Link className={styles.brand} href="/">
-          <Image
-            src={hyrox ? "/white-logo.png" : "/logo.png"}
-            alt=""
-            width={40}
-            height={40}
+          <BrandLogo
+            tone={hyrox ? "on-dark" : "on-light"}
+            size={40}
+            priority
+            className={styles.brandLogo}
           />
           <span className={styles.brandName}>{site.name}</span>
         </Link>

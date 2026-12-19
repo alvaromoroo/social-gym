@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactElement } from "react";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { footer } from "@/content/footer";
 import { legalNav } from "@/content/nav";
 import { site } from "@/content/site";
@@ -11,7 +12,6 @@ import { FooterMotion } from "./FooterMotion";
 import styles from "./SiteFooter.module.css";
 
 const ATHLETE_SRC = "/footer/atleta.png";
-const MONOGRAM_SRC = "/white-logo.png";
 const LEGAL_STEP_MS = 70;
 const LEGAL_LABEL_ID = "footer-legal";
 
@@ -61,14 +61,7 @@ export function SiteFooter(): ReactElement {
         </span>
 
         <span className={styles.monoBox} aria-hidden>
-          <Image
-            className={styles.mono}
-            src={MONOGRAM_SRC}
-            alt=""
-            width={1600}
-            height={1600}
-            sizes="(min-width: 48rem) 28vw, 220px"
-          />
+          <BrandLogo tone="on-dark" size={1600} className={styles.mono} />
         </span>
 
         {athlete === "" ? null : (

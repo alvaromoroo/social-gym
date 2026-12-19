@@ -21,9 +21,9 @@ export const plans = [
     months: 1,
     durationLabel: "1 mes",
     periodLabel: "al mes",
-    badge: "Autorrenovable",
+    badge: "Recomendada",
     pitch:
-      "Para probar el sitio sin pensar en meses. Si no encaja, lo dejas y ya está.",
+      "Pagas con tarjeta, se renueva sola y entras con el QR. Sin colas y sin renovar a mano.",
     monthlyLabel: "50,00 € al mes",
     savingLabel: "",
     description:
@@ -33,7 +33,7 @@ export const plans = [
       "Todas las clases dirigidas",
       "Se autorrenueva cada mes",
     ],
-    highlighted: false,
+    highlighted: true,
     productId: "a200b6e5769ada04db734a5e84032ce49ba8",
   },
   {
@@ -68,8 +68,7 @@ export const plans = [
     durationLabel: "6 meses",
     periodLabel: "cada 6 meses",
     badge: "Ahorras un 10 %",
-    pitch:
-      "Medio año da para cambiar de verdad. Es el que más gente elige, y por algo será.",
+    pitch: "Medio año da para cambiar de verdad. Sale a 45 € al mes.",
     monthlyLabel: "45,00 € al mes",
     savingLabel: "Ahorras 30 €",
     description:
@@ -79,7 +78,7 @@ export const plans = [
       "Todas las clases dirigidas",
       "Se autorrenueva cada 6 meses",
     ],
-    highlighted: true,
+    highlighted: false,
     productId: "df50802a3af366cf8c305c8d9a72f8ea7c9b",
   },
   {

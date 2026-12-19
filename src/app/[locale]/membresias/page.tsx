@@ -5,6 +5,7 @@ import { AppCta } from "@/components/sections/membresias/AppCta";
 import { BenefitsTicker } from "@/components/sections/membresias/BenefitsTicker";
 import { DayPasses } from "@/components/sections/membresias/DayPasses";
 import { HowItWorks } from "@/components/sections/membresias/HowItWorks";
+import { HyroxStore } from "@/components/sections/membresias/HyroxStore";
 import { MembershipStore } from "@/components/sections/membresias/MembershipStore";
 import { MembresiasHero } from "@/components/sections/membresias/MembresiasHero";
 import { MembresiasMotion } from "@/components/sections/membresias/MembresiasMotion";
@@ -48,8 +49,9 @@ export default async function MembresiasPage({
       <MembresiasMotion shopUrl={site.virtuagym.shopEmbedUrl}>
         <MembresiasHero />
         <BenefitsTicker />
-        <DayPasses />
         <PlansGrid />
+        <DayPasses />
+        <HyroxStore />
         <PlansCompare />
         {checkoutMode() === "virtuagym" ? <MembershipStore /> : <PortalCta />}
         <HowItWorks />

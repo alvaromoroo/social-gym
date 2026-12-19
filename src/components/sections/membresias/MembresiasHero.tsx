@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactElement } from "react";
 
+import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { membresias } from "@/content/membresias";
 import { existingImage } from "@/lib/media/public-file";
 
@@ -40,12 +41,21 @@ export function MembresiasHero(): ReactElement {
 
         <div className={styles.heroRow}>
           <p className={styles.heroLead}>{membresias.lead}</p>
-          <a className={styles.heroAction} href="#planes">
-            {membresias.heroAction}
-            <span className={styles.heroActionGlyph} aria-hidden>
-              ↓
-            </span>
-          </a>
+          <div className={styles.heroPay}>
+            <CheckoutButton
+              productId="mensual"
+              label="Empezar por 50 €/mes"
+              className={styles.heroPayCta}
+              value={50}
+              contentName="Cuota Mensual"
+            />
+            <a className={styles.heroAction} href="#planes">
+              {membresias.heroAction}
+              <span className={styles.heroActionGlyph} aria-hidden>
+                ↓
+              </span>
+            </a>
+          </div>
         </div>
 
         <div className={styles.heroRule} aria-hidden />

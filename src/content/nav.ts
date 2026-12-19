@@ -6,7 +6,7 @@ const disciplinas = {
 } satisfies NavItem;
 
 const membresias = {
-  label: "Membresías",
+  label: "Pagar online",
   href: "/membresias",
 } satisfies NavItem;
 

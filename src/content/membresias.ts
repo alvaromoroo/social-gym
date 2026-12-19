@@ -6,12 +6,12 @@ import type { MembresiasPage } from "@/types/content";
  */
 export const membresias = {
   heroImage: "/heroes/membresias.jpg",
-  eyebrow: "Precios y cuotas",
-  headlineSolid: "Una cuota.",
-  headlineOutlined: "Todo dentro.",
-  keywordLine: "Precios del gimnasio en Calahorra",
-  lead: "Centro Oficial HYROX en Calahorra, 4,9★ con 102 reseñas, abierto 365 días. Prueba con un bono o elige cuota. Sin matrícula y sin extras por disciplina. Pago con Apple Pay o tarjeta en 30 segundos.",
-  heroAction: "Ver bonos y cuotas",
+  eyebrow: "Pagos online · Calahorra",
+  headlineSolid: "Empieza hoy.",
+  headlineOutlined: "50 € al mes.",
+  keywordLine: "Cuota automática · QR · sin colas",
+  lead: "La mensual se paga con tarjeta y se renueva sola. También puedes probar con un bono o llevarte un programa HYROX. Stripe, Apple Pay o Google Pay. Alta al instante.",
+  heroAction: "Ver todas las tarifas",
   tickerItems: [
     "Sin matrícula",
     "Todas las clases incluidas",
@@ -19,11 +19,11 @@ export const membresias = {
     "App de reservas",
     "Sin extras por disciplina",
   ],
-  plansHeading: "Elige tu plan",
-  plansMeta: "4 opciones · mismo acceso",
-  planAction: "Contratar",
+  plansHeading: "Elige tu cuota",
+  plansMeta: "La mensual es la más cómoda · mismo acceso en todas",
+  planAction: "Pagar ahora",
   plansFootnote:
-    "Precios con IVA incluido · pago seguro con Apple Pay, Google Pay o tarjeta",
+    "IVA incluido · Stripe · Apple Pay, Google Pay o tarjeta · alta al instante",
   compareHeading: "Qué incluye cada una",
   compareConcept: "Concepto",
   compareRows: [

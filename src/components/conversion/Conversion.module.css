@@ -372,6 +372,48 @@
   font-size: 1rem;
   letter-spacing: -0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brandLogo {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+}
+
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trust li {
+  padding: 8px 12px;
+  border: 1px solid var(--conv-hairline);
+  border-radius: var(--radius-full);
+  font-size: var(--text-body-sm);
+  color: var(--conv-muted);
+}
+
+.monthlyBand {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--conv-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--conv-bg-alt);
+}
+
+.monthlyBand h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
 }
 
 .legal {
@@ -394,6 +436,10 @@
 
   .title {
     max-width: none;
+  }
+
+  .header .kicker {
+    display: none;
   }
 }
 

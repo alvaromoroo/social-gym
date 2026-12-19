@@ -46,6 +46,11 @@ export default async function OfertaSieteDiasPage({
             <p className={styles.ctaHint}>{copy.ctaHint}</p>
           </div>
         </div>
+        <ul className={styles.trust}>
+          <li>Pago seguro Stripe</li>
+          <li>Apple Pay, Google Pay o tarjeta</li>
+          <li>Alta al instante</li>
+        </ul>
         <ul className={styles.proof}>
           {copy.proof.map((item) => (
             <li key={item.label} className={styles.proofItem}>
@@ -84,8 +89,16 @@ export default async function OfertaSieteDiasPage({
 
       <section className={styles.section}>
         <div className={styles.shell}>
-          <h2 className={styles.sectionTitle}>{copy.upsellTitle}</h2>
-          <p className={styles.body}>{copy.upsellBody}</p>
+          <div className={styles.monthlyBand}>
+            <h2>{copy.upsellTitle}</h2>
+            <p className={styles.body}>{copy.upsellBody}</p>
+            <CheckoutButton
+              productId="mensual"
+              label="Pasar a mensual · 50 €"
+              value={50}
+              contentName="Cuota Mensual"
+            />
+          </div>
         </div>
       </section>
 

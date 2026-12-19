@@ -48,6 +48,11 @@ export default async function PasePruebaPage({
             <p className={styles.ctaHint}>{copy.ctaHint}</p>
           </div>
         </div>
+        <ul className={styles.trust}>
+          <li>Pago seguro Stripe</li>
+          <li>Apple Pay, Google Pay o tarjeta</li>
+          <li>Alta al instante</li>
+        </ul>
         <ul className={styles.proof}>
           {copy.proof.map((item) => (
             <li key={item.label} className={styles.proofItem}>
@@ -73,8 +78,16 @@ export default async function PasePruebaPage({
 
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <div className={styles.shell}>
-          <h2 className={styles.sectionTitle}>{copy.reverseTitle}</h2>
-          <p className={styles.body}>{copy.reverseBody}</p>
+          <div className={styles.monthlyBand}>
+            <h2>{copy.reverseTitle}</h2>
+            <p className={styles.body}>{copy.reverseBody}</p>
+            <CheckoutButton
+              productId="mensual"
+              label="Pasar a mensual · 50 €"
+              value={50}
+              contentName="Cuota Mensual"
+            />
+          </div>
         </div>
       </section>
 

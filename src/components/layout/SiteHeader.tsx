@@ -1,7 +1,8 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { headerNav, menuCta, menuNav } from "@/content/nav";
 import { site } from "@/content/site";
 import { Link } from "@/i18n/navigation";
@@ -36,25 +37,17 @@ export async function SiteHeader(): Promise<ReactElement> {
             href="/"
             className="flex items-center gap-3 rounded-sm text-ink md:gap-4"
           >
-            <Image
-              src="/white-logo.png"
-              alt=""
-              aria-hidden
-              width={52}
-              height={52}
-              sizes="52px"
-              loading="eager"
-              className="logo-on-dark size-9 md:size-13"
+            <BrandLogo
+              tone="on-dark"
+              size={52}
+              priority
+              className="logo-on-dark size-9 bg-transparent md:size-13"
             />
-            <Image
-              src="/logo.png"
-              alt=""
-              aria-hidden
-              width={52}
-              height={52}
-              sizes="52px"
-              loading="eager"
-              className="logo-on-light size-9 md:size-13"
+            <BrandLogo
+              tone="on-light"
+              size={52}
+              priority
+              className="logo-on-light size-9 bg-transparent md:size-13"
             />
             <span className="font-display text-body leading-display tracking-display uppercase md:text-heading">
               {site.name}
@@ -66,11 +59,19 @@ export async function SiteHeader(): Promise<ReactElement> {
               <Link
                 key={item.href}
                 href={item.href}
-                className="hidden bg-linear-to-r from-cta-start to-cta-end bg-clip-text font-nav text-subheading font-bold text-transparent md:block"
+                className="hidden font-nav text-subheading font-bold text-ink md:block"
               >
                 {item.label}
               </Link>
             ))}
+
+            <CheckoutButton
+              productId="mensual"
+              label="50 €/mes"
+              className="header-pay inline-flex min-h-11 items-center justify-center rounded-full bg-conv-accent px-3 font-nav text-sm font-bold text-white md:px-4"
+              value={50}
+              contentName="Cuota Mensual"
+            />
 
             <button
               type="button"

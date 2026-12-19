@@ -17,3 +17,15 @@
   text-decoration: none;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
+
+/* Landing sticky pay bars sit on the bottom edge; keep WhatsApp above them.
+ * Unlayered on purpose: this module would otherwise beat the base-layer rule. */
+:global(html[data-landing]) .button {
+  bottom: calc(148px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 721px) {
+  :global(html[data-landing]) .button {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}

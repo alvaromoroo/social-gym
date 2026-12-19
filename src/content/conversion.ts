@@ -4,14 +4,41 @@
  */
 
 export const conversion = {
+  home: {
+    kicker: "Pagos online · Calahorra",
+    title: "Apúntate ahora. Entras hoy.",
+    lead: "Pagas con tarjeta, Apple Pay o Google Pay. Te damos de alta al momento y entras con el QR. Sin colas y sin renovar a mano.",
+    monthlyBadge: "La forma más cómoda de ser socio",
+    monthlyCta: "Empezar por 50 €/mes",
+    monthlyHint:
+      "Pago seguro con Stripe · alta al instante · cancela cuando quieras",
+    monthlyPoints: [
+      "Acceso ilimitado a sala, clases y zona HYROX",
+      "Renovación automática con tarjeta",
+      "QR en la app, sin pasar por recepción",
+    ],
+    trust: [
+      "Pago seguro Stripe",
+      "Tarjeta, Apple Pay y Google Pay",
+      "Alta al instante",
+      "4,9★ · 102 reseñas en Google",
+    ],
+    passesTitle: "Prueba el club sin cuota",
+    plansTitle: "Si prefieres pagar varios meses",
+    hyroxKicker: "Centro Oficial HYROX · toda España",
+    hyroxTitle: "Programas digitales HYROX",
+    hyroxLead:
+      "Plan de 8 semanas, guía de estrategia y pack completo. Pagas y descargas al momento.",
+    more: "Ver todas las tarifas →",
+  },
   trial: {
     eyebrow: "Calahorra · La Rioja",
     kicker: "Pase de prueba",
     headline: "Entrena hoy por 9 €.",
-    headlineAccent: "Sin matrícula. Sin permanencia.",
-    lead: "Un día completo en Social Gym: sala de fuerza, zona HYROX y todas las clases. Abierto 365 días, de 6:00 a 1:00. Si en 7 días pasas a la cuota mensual, te descontamos estos 9 €.",
+    headlineAccent: "Pagas y entras.",
+    lead: "Un día completo: sala, zona HYROX y clases. Abierto 365 días, de 6:00 a 1:00. Pagas online, te llega el alta y entras con el QR. Si en 7 días pasas a la mensual, te descontamos estos 9 €.",
     cta: "Pagar 9 € y entrar hoy",
-    ctaHint: "Apple Pay, Google Pay o tarjeta · 30 segundos",
+    ctaHint: "Stripe · Apple Pay, Google Pay o tarjeta · alta al instante",
     price: "9 €",
     priceNote: "Bono 1 día · acceso completo",
     proof: [
@@ -54,9 +81,9 @@ export const conversion = {
     kicker: "Bono 7 días",
     headline: "Una semana entera.",
     headlineAccent: "25 €. Acceso completo.",
-    lead: "Para quien vive en Calahorra, Rincón de Soto, Autol, Alfaro o Arnedo y quiere probar el club de verdad: sala de fuerza, HYROX y clases, siete días seguidos.",
+    lead: "Siete días seguidos de sala, HYROX y clases. Pensado para Calahorra y la ribera. Pagas online y el mismo día ya puedes entrar.",
     cta: "Empezar mi semana por 25 €",
-    ctaHint: "Pago seguro · Apple Pay o tarjeta · alta al momento",
+    ctaHint: "Stripe · Apple Pay, Google Pay o tarjeta · alta al instante",
     price: "25 €",
     priceNote: "Bono 7 días · 3,57 € al día",
     proof: [
@@ -97,9 +124,9 @@ export const conversion = {
     kicker: "Tienda digital",
     headline: "Prepárate para HYROX",
     headlineAccent: "con el plan del centro oficial.",
-    lead: "Programas digitales para toda España y LATAM. No hace falta vivir en Calahorra: pagas, descargas al momento y entrenas con la misma estructura que usamos en sala.",
+    lead: "Programas del centro oficial para toda España. Pagas online, descargas al momento y entrenas con la misma estructura que usamos en sala.",
     seal: "Centro Oficial HYROX",
-    ctaHint: "Entrega inmediata · PDF · Apple Pay o tarjeta",
+    ctaHint: "Stripe · Apple Pay o tarjeta · PDF al instante",
     productsTitle: "Elige tu programa",
     faqTitle: "Preguntas del pack",
     faqs: [

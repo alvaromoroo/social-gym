@@ -35,6 +35,11 @@ export default async function HyroxProgramasPage({
         <p className={styles.lead}>{copy.lead}</p>
         <p className={styles.seal}>{copy.seal}</p>
         <p className={styles.ctaHint}>{copy.ctaHint}</p>
+        <ul className={styles.trust}>
+          <li>Pago seguro Stripe</li>
+          <li>Apple Pay, Google Pay o tarjeta</li>
+          <li>Descarga inmediata</li>
+        </ul>
       </section>
 
       <section className={styles.section}>

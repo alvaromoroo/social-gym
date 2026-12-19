@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactElement, type ReactNode } from "react";
+import { useLayoutEffect, type ReactElement, type ReactNode } from "react";
 
 import { usePathname } from "@/i18n/navigation";
 
@@ -27,20 +27,25 @@ export function ConversionChrome({
   const light = landing || LIGHT.has(pathname);
   const hyrox = pathname === "/hyrox-programas";
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
+    root.removeAttribute("data-conversion");
+    root.removeAttribute("data-landing");
+    root.removeAttribute("data-home");
+    if (pathname === "/") root.setAttribute("data-home", "");
     if (!light) {
-      root.removeAttribute("data-conversion");
-      return;
+      return () => {
+        root.removeAttribute("data-home");
+      };
     }
     root.setAttribute("data-conversion", hyrox ? "hyrox" : "light");
     if (landing) root.setAttribute("data-landing", "");
-    else root.removeAttribute("data-landing");
     return () => {
       root.removeAttribute("data-conversion");
       root.removeAttribute("data-landing");
+      root.removeAttribute("data-home");
     };
-  }, [hyrox, landing, light]);
+  }, [hyrox, landing, light, pathname]);
 
   return (
     <>

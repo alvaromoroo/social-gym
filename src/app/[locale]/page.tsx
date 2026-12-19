@@ -5,6 +5,7 @@ import { Hero } from "@/components/sections/home/Hero";
 import { HomeIndex } from "@/components/sections/home/HomeIndex";
 import { HomeIntro } from "@/components/sections/home/HomeIntro";
 import { HomeMotion } from "@/components/sections/home/HomeMotion";
+import { HomePay } from "@/components/sections/home/HomePay";
 import { HomeVisit } from "@/components/sections/home/HomeVisit";
 import { pageSeo } from "@/content/seo";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -24,6 +25,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <HomePay />
       <Hero />
       <HomeMotion>
         <HomeIntro />

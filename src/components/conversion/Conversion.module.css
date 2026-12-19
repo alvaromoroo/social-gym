@@ -1,4 +1,6 @@
 .page {
+  width: 100%;
+  padding-bottom: 24px;
   --conv-bg: #ffffff;
   --conv-bg-alt: #f7f8fa;
   --conv-ink: #111318;
@@ -277,11 +279,21 @@
 
 .stickyInner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: min(1120px, 100%);
   margin-inline: auto;
+}
+
+.stickyInner strong {
+  white-space: nowrap;
+}
+
+.sticky .preview {
+  flex: 1 0 100%;
+  margin-top: 0;
 }
 
 .productGrid {
@@ -382,5 +394,11 @@
 
   .title {
     max-width: none;
+  }
+}
+
+@media (min-width: 721px) {
+  .sticky {
+    display: none;
   }
 }

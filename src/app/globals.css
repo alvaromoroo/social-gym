@@ -117,4 +117,14 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   html[data-conversion="light"] .logo-on-light {
     display: block;
   }
+
+  html[data-landing] a[href^="https://wa.me/"] {
+    bottom: calc(188px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 721px) {
+    html[data-landing] a[href^="https://wa.me/"] {
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+  }
 }

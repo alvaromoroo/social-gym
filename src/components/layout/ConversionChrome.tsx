@@ -34,10 +34,13 @@ export function ConversionChrome({
       return;
     }
     root.setAttribute("data-conversion", hyrox ? "hyrox" : "light");
+    if (landing) root.setAttribute("data-landing", "");
+    else root.removeAttribute("data-landing");
     return () => {
       root.removeAttribute("data-conversion");
+      root.removeAttribute("data-landing");
     };
-  }, [hyrox, light]);
+  }, [hyrox, landing, light]);
 
   return (
     <>

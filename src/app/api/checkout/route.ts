@@ -196,7 +196,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   ) {
     try {
       params.discounts = [{ coupon: await firstCycleCoupon(stripe, product) }];
-      params.allow_promotion_codes = false;
+      delete params.allow_promotion_codes; // Stripe rejects discounts + allow_promotion_codes
       firstCycleDiscount = true;
     } catch (error) {
       console.error("First cycle coupon failed", error);
@@ -216,7 +216,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       const discounts = await upsellDiscount(stripe, body.previousSessionId);
       if (discounts !== undefined) {
         params.discounts = discounts;
-        params.allow_promotion_codes = false;
+        delete params.allow_promotion_codes; // Stripe rejects discounts + allow_promotion_codes
         metadata["upsellFrom"] = body.previousSessionId;
       }
     } catch (error) {
@@ -224,7 +224,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
   } else if (body.couponCode && !firstCycleDiscount) {
     params.discounts = [{ coupon: body.couponCode }];
-    params.allow_promotion_codes = false;
+    delete params.allow_promotion_codes; // Stripe rejects discounts + allow_promotion_codes
   }
 
   try {

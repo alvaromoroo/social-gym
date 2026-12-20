@@ -7,7 +7,6 @@ import {
   toPublicState,
   touchSeen,
 } from "@/lib/coach-web";
-import { COACH_CHANGE_REGEX } from "@/lib/coach-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,20 +45,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (text.trim() === "") {
     return NextResponse.json({ error: "Mensaje vacío" }, { status: 400 });
   }
-  if (lookup.member.coachId === undefined) {
-    return NextResponse.json(
-      { error: "Elige primero a tu coach" },
-      { status: 409 },
-    );
-  }
-
-  if (COACH_CHANGE_REGEX.test(text)) {
-    return NextResponse.json(
-      { ...toPublicState(lookup.member), changeCoach: true },
-      { headers: NO_STORE },
-    );
-  }
-
   const member = await postWebMessage(lookup.member, text);
   return NextResponse.json(toPublicState(member), { headers: NO_STORE });
 }

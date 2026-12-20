@@ -22,35 +22,17 @@ interface ChatMessage {
 }
 
 interface ChatState {
-  coach: { id: string; name: string; role: string; photo: string } | null;
+  coach: { id: string; name: string; role: string; photo: string };
   messages: ChatMessage[];
   waiting: boolean;
   replyAt: number | null;
   delayMinutes: number;
-  changeCoach?: boolean;
 }
 
 type Phase = "loading" | "ready" | "unauthorized" | "inactive" | "error";
 
 const POLL_MS = 20_000;
 const FAST_POLL_MS = 3_000;
-
-const CHOICES = [
-  {
-    id: "dani",
-    name: "Dani",
-    role: "Entrenador",
-    blurb: "Fuerza, HYROX y rendimiento.",
-    photo: "/coach/dani.jpg",
-  },
-  {
-    id: "lucia",
-    name: "Lucía",
-    role: "Entrenadora",
-    blurb: "Fuerza, pérdida de grasa y hábitos.",
-    photo: "/coach/lucia.jpg",
-  },
-] as const;
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -64,7 +46,6 @@ function formatTime(iso: string): string {
 export function CoachChat(): ReactElement {
   const [phase, setPhase] = useState<Phase>("loading");
   const [state, setState] = useState<ChatState | null>(null);
-  const [picking, setPicking] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -91,7 +72,6 @@ export function CoachChat(): ReactElement {
       const data = (await response.json()) as ChatState;
       setState(data);
       setPhase("ready");
-      if (data.coach === null) setPicking(true);
     } catch {
       setPhase((current) => (current === "ready" ? current : "error"));
     }
@@ -159,23 +139,6 @@ export function CoachChat(): ReactElement {
     lastCount.current = count;
   }, [count, waiting]);
 
-  async function choose(coachId: string): Promise<void> {
-    setSending(true);
-    try {
-      const response = await fetch("/api/coach/web/coach", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ coachId }),
-      });
-      if (response.ok) {
-        setState((await response.json()) as ChatState);
-        setPicking(false);
-      }
-    } finally {
-      setSending(false);
-    }
-  }
-
   async function send(): Promise<void> {
     const text = input.trim();
     if (text === "" || sending) return;
@@ -206,13 +169,7 @@ export function CoachChat(): ReactElement {
         body: JSON.stringify({ text }),
       });
       if (response.ok) {
-        const data = (await response.json()) as ChatState;
-        if (data.changeCoach === true) {
-          setPicking(true);
-          await load();
-        } else {
-          setState(data);
-        }
+        setState((await response.json()) as ChatState);
       } else {
         await load();
       }
@@ -267,57 +224,6 @@ export function CoachChat(): ReactElement {
 
   const coach = state.coach;
 
-  if (picking || coach === null) {
-    return (
-      <div className={styles.screen}>
-        <div className={styles.picker}>
-          <p className={styles.eyebrow}>Coach Online · Social Gym</p>
-          <h1 className={styles.pickerTitle}>¿Con quién prefieres entrenar?</h1>
-          <p className={styles.pickerLead}>
-            Elige a tu entrenador o entrenadora. Puedes cambiar cuando quieras
-            y conservamos todo lo que nos has contado.
-          </p>
-          <div className={styles.cards}>
-            {CHOICES.map((choice) => (
-              <button
-                key={choice.id}
-                type="button"
-                className={styles.card}
-                disabled={sending}
-                onClick={() => {
-                  void choose(choice.id);
-                }}
-              >
-                <Image
-                  className={styles.cardPhoto}
-                  src={choice.photo}
-                  alt={choice.name}
-                  width={320}
-                  height={320}
-                  priority
-                />
-                <span className={styles.cardName}>{choice.name}</span>
-                <span className={styles.cardRole}>{choice.role}</span>
-                <span className={styles.cardBlurb}>{choice.blurb}</span>
-              </button>
-            ))}
-          </div>
-          {coach !== null ? (
-            <button
-              type="button"
-              className={styles.link}
-              onClick={() => {
-                setPicking(false);
-              }}
-            >
-              Volver al chat
-            </button>
-          ) : null}
-        </div>
-      </div>
-    );
-  }
-
   const replyAt = state.replyAt;
   const typing = waiting && (replyAt === null || now >= replyAt - 60_000);
   const minutesLeft =
@@ -342,15 +248,6 @@ export function CoachChat(): ReactElement {
                 : `${coach.role.charAt(0).toUpperCase()}${coach.role.slice(1)} · Social Gym`}
             </p>
           </div>
-          <button
-            type="button"
-            className={styles.link}
-            onClick={() => {
-              setPicking(true);
-            }}
-          >
-            Cambiar de coach
-          </button>
         </header>
 
         <div className={styles.messages} ref={listRef}>

@@ -7,7 +7,8 @@ import {
   UPSELL_WINDOW_DAYS,
 } from "@/lib/catalog";
 import { saveCoachToken } from "@/lib/coach-store";
-import { createCoachToken, telegramCoachDeepLink } from "@/lib/coach-token";
+import { coachWhatsAppLink } from "@/lib/coach-whatsapp";
+import { createCoachToken } from "@/lib/coach-token";
 import { downloadsForProduct } from "@/lib/digital-files";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
 
@@ -68,8 +69,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const email = session.customer_details?.email ?? session.customer_email ?? "";
     const name = session.customer_details?.name ?? session.metadata?.["name"] ?? "";
 
-    let coachTelegramUrl = "";
-    let coachChatUrl = "";
+    let coachWhatsAppUrl = "";
     if (product?.id === "coach-online") {
       try {
         const token = createCoachToken(session.id);
@@ -84,8 +84,7 @@ export async function GET(request: Request): Promise<NextResponse> {
         }).catch((err: unknown) => {
           console.warn("Could not persist coach token in Blobs", err);
         });
-        coachTelegramUrl = telegramCoachDeepLink(token);
-        coachChatUrl = `/coach?t=${encodeURIComponent(token)}`;
+        coachWhatsAppUrl = coachWhatsAppLink(token);
       } catch (err) {
         console.error("Failed generating coach link", err);
       }
@@ -113,8 +112,7 @@ export async function GET(request: Request): Promise<NextResponse> {
           : 0,
       downloads,
       digitalUnlocked: downloads.length > 0,
-      coachTelegramUrl: coachTelegramUrl || undefined,
-      coachChatUrl: coachChatUrl || undefined,
+      coachWhatsAppUrl: coachWhatsAppUrl || undefined,
     });
   } catch (error) {
     console.error("Session lookup failed", error);

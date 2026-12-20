@@ -62,7 +62,7 @@ export function buildChatEmail(
   } catch {
     // No token secret configured: fall back to the plain chat URL.
   }
-  const coachName = member.coachName ?? "tu entrenador";
+  const coachName = "Marcos";
   const first = member.name.trim().split(/\s+/)[0] ?? "";
   return {
     to: member.email,

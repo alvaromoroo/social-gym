@@ -1,19 +1,18 @@
 import {
   COACHES,
   appendChatLog,
+  buildGreeting,
   getCoachMember,
-  getCoachToken,
   getMemberCoach,
   getReplyDelayMinutes,
-  isSubscriptionActive,
   replyToPending,
   saveCoachMember,
   type CoachMemberRecord,
   type WebChatMessage,
 } from "./coach-store";
+import { validateCoachPurchase } from "./coach-access";
 import { markWebSeen } from "./coach-notify";
 import { verifyCoachToken } from "./coach-token";
-import { getStripe, stripeConfigured } from "./stripe";
 
 /**
  * Web chat channel for the Coach Online. The signed token generated after the
@@ -63,11 +62,15 @@ export async function activateWebMember(token: string): Promise<ActivateResult> 
       : { ok: false, error: "Suscripción inactiva", status: 402 };
   }
 
+  const purchase = await validateCoachPurchase(token);
+  if (!purchase.ok) return purchase;
+
   const nowIso = new Date().toISOString();
-  const base = {
+  const member: CoachMemberRecord = {
+    ...purchase.fields,
     chatId,
-    channel: "web" as const,
-    status: "active" as const,
+    channel: "web",
+    status: "active",
     activatedAt: nowIso,
     lastCheckInAt: nowIso,
     currentMonth: 1,
@@ -76,71 +79,9 @@ export async function activateWebMember(token: string): Promise<ActivateResult> 
     pendingMessages: [],
     chatLog: [],
   };
-
-  // Preview / local only: lets the owner try the chat without a real payment.
-  if (process.env.COACH_WEB_TEST_MODE === "1") {
-    await saveCoachMember({
-      ...base,
-      sessionId: "test",
-      customerId: "test",
-      subscriptionId: "test",
-      name: "Alumno de prueba",
-      email: "",
-      isTest: true,
-    });
-    return { ok: true, chatId };
-  }
-
-  const tokenRecord = await getCoachToken(token).catch(() => null);
-  if (tokenRecord === null || !stripeConfigured()) {
-    return {
-      ok: false,
-      error: "No hemos podido localizar tu suscripción todavía. Espera unos segundos y vuelve a pulsar el botón de la página de confirmación.",
-      status: 404,
-    };
-  }
-
-  try {
-    const stripe = getStripe();
-    const session = await stripe.checkout.sessions.retrieve(
-      tokenRecord.sessionId,
-    );
-    const paid =
-      session.payment_status === "paid" || session.status === "complete";
-    const productId = session.metadata?.["productId"] ?? "";
-    const subscriptionId =
-      typeof session.subscription === "string"
-        ? session.subscription
-        : (session.subscription?.id ?? tokenRecord.subscriptionId);
-    const subActive =
-      subscriptionId !== ""
-        ? await isSubscriptionActive(subscriptionId)
-        : false;
-    if (!paid || productId !== "coach-online" || !subActive) {
-      return { ok: false, error: "Suscripción inactiva", status: 402 };
-    }
-
-    await saveCoachMember({
-      ...base,
-      sessionId: session.id,
-      customerId:
-        typeof session.customer === "string"
-          ? session.customer
-          : (session.customer?.id ?? tokenRecord.customerId),
-      subscriptionId,
-      name:
-        session.customer_details?.name ??
-        (tokenRecord.name !== "" ? tokenRecord.name : ""),
-      email:
-        session.customer_details?.email ??
-        session.customer_email ??
-        tokenRecord.email,
-    });
-    return { ok: true, chatId };
-  } catch (error) {
-    console.error("Web coach activation failed", error);
-    return { ok: false, error: "No se ha podido verificar tu acceso", status: 500 };
-  }
+  for (const line of buildGreeting(member)) appendChatLog(member, "coach", line);
+  await saveCoachMember(member);
+  return { ok: true, chatId };
 }
 
 export type MemberLookup =
@@ -170,7 +111,7 @@ export interface WebChatState {
     name: string;
     role: string;
     photo: string;
-  } | null;
+  };
   messages: WebChatMessage[];
   /** True when the coach has unanswered client messages. */
   waiting: boolean;
@@ -185,15 +126,12 @@ export function toPublicState(member: CoachMemberRecord): WebChatState {
   const firstMs = first !== undefined ? Date.parse(first.receivedAt) : NaN;
   const delayMinutes = getReplyDelayMinutes();
   return {
-    coach:
-      coach === null
-        ? null
-        : {
-            id: coach.id,
-            name: coach.name,
-            role: coach.role,
-            photo: `/coach/${coach.id}.jpg`,
-          },
+    coach: {
+      id: coach.id,
+      name: coach.name,
+      role: coach.role,
+      photo: `/coach/${coach.id}.jpg`,
+    },
     messages: (member.chatLog ?? []).slice(-200),
     waiting: first !== undefined,
     replyAt: Number.isFinite(firstMs) ? firstMs + delayMinutes * 60_000 : null,

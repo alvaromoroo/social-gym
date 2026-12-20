@@ -42,7 +42,7 @@ const coachHighlights = [
   "Todos los PDF personalizados para ti desde el día 1 y actualizados cada mes (valorados en 49 €)",
   "Plan actualizado cada mes según tu evolución y resultados",
   "Seguimiento semanal para ver cómo vas y si estás a gusto",
-  "Resolución de dudas diarias en tu chat privado con tu coach",
+  "Resolución de dudas diarias por WhatsApp con tu entrenador",
   "Entreno y alimentación adaptados a tu objetivo y horario",
   "Sin permanencia: menos de 1 €/día, cancela en 1 clic",
 ];
@@ -180,7 +180,7 @@ export function HomePay(): ReactElement {
                   <span>/mes</span>
                 </p>
                 <p className={styles.coachNote}>
-                  Descarga los 8 PDFs al instante + abre tu chat privado con tu coach.
+                  Descarga los 8 PDFs al instante + escribe a tu entrenador por WhatsApp.
                 </p>
                 <CheckoutButton
                   productId={coachProduct.id}

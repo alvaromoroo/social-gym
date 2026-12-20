@@ -1,5 +1,7 @@
 # Coach Online · chat web
 
+> Estado: canal secundario inactivo. El canal principal es WhatsApp (ver docs/whatsapp-setup.md). Hay un único coach, Marcos.
+
 Canal principal del Coach Online: chat propio en `/coach` (el coach aparece solo como Dani o Lucía, con su foto). El canal Telegram sigue en el código (`api/telegram/webhook`, `sendTelegramMessage`…) pero está **inactivo y fuera de todo texto visible**.
 
 ## Flujo

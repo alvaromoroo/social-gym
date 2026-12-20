@@ -21,8 +21,7 @@ interface Order {
   upsellCredit: number;
   digitalUnlocked: boolean;
   downloads: Array<{ id: string; label: string; href: string }>;
-  coachTelegramUrl?: string;
-  coachChatUrl?: string;
+  coachWhatsAppUrl?: string;
 }
 
 export function ThanksClient({
@@ -120,8 +119,13 @@ export function ThanksClient({
       {coach ? (
         <>
           <div className={styles.thanksCard}>
-            {order.coachChatUrl ? (
-              <a className={styles.cta} href={order.coachChatUrl}>
+            {order.coachWhatsAppUrl ? (
+              <a
+                className={styles.cta}
+                href={order.coachWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {copy.coachCta}
               </a>
             ) : null}

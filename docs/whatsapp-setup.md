@@ -1,0 +1,49 @@
+# WhatsApp Cloud API · puesta en marcha del coach Marcos
+
+Número: +34 699 91 41 31 · Phone number ID: `1581268021725674` · Nombre visible: «Marcos – Coach Social Gym» (pendiente de revisión de Meta).
+
+## Flujo del cliente
+
+1. Paga Coach Online → `/gracias` → botón **«Escribir a Marcos por WhatsApp»**. Abre `wa.me/34699914131` con el texto «Hola Marcos, ya soy alumno de Coach Online. Mi código: sg_…» (el token firmado de la compra).
+2. Al recibir ese mensaje, el webhook valida el código (firma, sesión de Stripe pagada, suscripción activa), crea el alumno con clave = teléfono (`wa_<teléfono>`) y Marcos se presenta. Un código solo se puede vincular a un teléfono.
+3. Cada mensaje del cliente entra en cola y Marcos responde pasados `COACH_REPLY_DELAY_MINUTES` (30) mediante el cron existente (`*/10`), siempre dentro de la ventana de 24 h. Usa la misma ficha, memoria y tono.
+4. Check-in semanal y plan mensual: texto libre si hay ventana abierta; si no, plantilla (ver `docs/whatsapp-templates.md`) y el texto completo se entrega cuando el cliente responde o pulsa el botón.
+5. Los audios, imágenes, etc. reciben «De momento solo puedo leer mensajes de texto».
+
+## Variables de entorno (Netlify, producción)
+
+| Variable | Valor |
+| --- | --- |
+| `WHATSAPP_ACCESS_TOKEN` | Token permanente de usuario del sistema con permiso `whatsapp_business_messaging` |
+| `WHATSAPP_PHONE_NUMBER_ID` | `1581268021725674` |
+| `WHATSAPP_APP_SECRET` | App Secret de la app de Meta (valida `X-Hub-Signature-256`) |
+| `WHATSAPP_VERIFY_TOKEN` | Cadena aleatoria que eliges tú; la misma en el panel de Meta |
+| `NEXT_PUBLIC_WHATSAPP_COACH_NUMBER` | `34699914131` (opcional, es el valor por defecto) |
+| `GEMINI_API_KEY` | Motor del coach |
+| `COACH_REPLY_DELAY_MINUTES` | `30` |
+| `COACH_TOKEN_SECRET` | Opcional (si falta usa `STRIPE_SECRET_KEY`) |
+| `WHATSAPP_TEMPLATE_CHECKIN` / `_PLAN` / `_REPLY` | Opcionales; por defecto `coach_checkin_semanal`, `coach_plan_mensual`, `coach_respuesta_pendiente` |
+| `WHATSAPP_GRAPH_BASE_URL` | Solo para pruebas con un mock |
+
+No definir `COACH_WEB_TEST_MODE` en producción.
+
+## Meta for Developers
+
+1. App de tipo Empresa con el producto WhatsApp, vinculada a la cuenta de WhatsApp Business del número.
+2. Webhook → Callback URL `https://socialgym.club/api/whatsapp/webhook`, Verify token = `WHATSAPP_VERIFY_TOKEN`, suscribir el campo **messages**.
+3. Crear el usuario del sistema y el token permanente; copiar el App Secret.
+4. Crear y enviar a revisión las 3 plantillas.
+5. (Opcional, para que las plantillas salgan) Método de pago en WhatsApp Manager.
+
+## Pruebas locales con mocks
+
+```bash
+python3 wa_mock_graph.py                     # Graph API falso en :4010, registra en /tmp/wa_mock_log.jsonl
+COACH_WEB_TEST_MODE=1 COACH_REPLY_DELAY_MINUTES=0 COACH_LOCAL_STORE_DIR=/tmp/coach-local-store \
+COACH_TOKEN_SECRET=… COACH_CRON_SECRET=localcron WHATSAPP_ACCESS_TOKEN=mock WHATSAPP_PHONE_NUMBER_ID=1581268021725674 \
+WHATSAPP_APP_SECRET=mock-app-secret WHATSAPP_VERIFY_TOKEN=mock-verify \
+WHATSAPP_GRAPH_BASE_URL=http://127.0.0.1:4010/v21.0 npx next dev -p 3107
+python3 wa_test.py                           # firma, vinculación, respuesta, ventana cerrada, plantillas
+```
+
+El canal de chat web (`/coach`) y el de Telegram siguen en el código pero están inactivos y no se enlazan desde ningún sitio.

@@ -2,6 +2,12 @@ import { getStore } from "./blob-store";
 import Stripe from "stripe";
 
 import { notifyCoachWebMessage } from "./coach-notify";
+import {
+  WHATSAPP_TEMPLATES,
+  WHATSAPP_WINDOW_MS,
+  sendWhatsAppTemplate,
+  sendWhatsAppText,
+} from "./whatsapp-cloud";
 
 export interface CoachTokenRecord {
   token: string;
@@ -45,6 +51,12 @@ export interface WebChatMessage {
   at: string;
 }
 
+export interface QueuedOutbound {
+  kind: "reply" | "plan";
+  text: string;
+  at: string;
+}
+
 export interface CoachPendingMessage {
   text: string;
   receivedAt: string;
@@ -70,13 +82,18 @@ export interface CoachMemberRecord {
   memorySummary?: string;
   /** Messages already trimmed from history but not yet folded into memorySummary. */
   unsummarized?: CoachHistoryMessage[];
-  /** Chosen coach persona (see COACHES). Undefined until the client picks one. */
-  coachId?: CoachId;
-  coachName?: string;
-  /** True once the client has been shown the coach choice prompt. */
-  coachChoiceAsked?: boolean;
   /** Delivery channel. Undefined means the legacy Telegram channel. */
-  channel?: "telegram" | "web";
+  channel?: "telegram" | "web" | "whatsapp";
+  /** WhatsApp: phone number (digits, with country code). */
+  phone?: string;
+  /** WhatsApp: last inbound message (ISO); free text is only allowed within 24 h. */
+  lastInboundAt?: string;
+  /** WhatsApp: texts held until the client writes (window closed, template sent). */
+  queuedOutbound?: QueuedOutbound[];
+  /** WhatsApp: recent inbound message ids, to ignore Meta retries. */
+  waMessageIds?: string[];
+  /** WhatsApp: do not retry template sends before this time (ISO). */
+  waTemplateBackoffUntil?: string;
   /** Full visible transcript for web chat members (capped). */
   chatLog?: WebChatMessage[];
   /** Set while a reply is being generated, to avoid double replies. */
@@ -124,66 +141,52 @@ export function getReplyDelayMinutes(): number {
   return 30;
 }
 
-export type CoachId = "dani" | "lucia";
+export type CoachId = "marcos";
 
 export interface CoachPersona {
   id: CoachId;
   name: string;
-  gender: "male" | "female";
-  /** «entrenador» / «entrenadora» */
+  gender: "male";
   role: string;
   photoUrl: string;
 }
 
+/** Single coach persona. */
 export const COACHES: Record<CoachId, CoachPersona> = {
-  dani: {
-    id: "dani",
-    name: "Dani",
+  marcos: {
+    id: "marcos",
+    name: "Marcos",
     gender: "male",
     role: "entrenador",
-    photoUrl: "https://socialgym.club/coach/dani.jpg",
-  },
-  lucia: {
-    id: "lucia",
-    name: "Lucía",
-    gender: "female",
-    role: "entrenadora",
-    photoUrl: "https://socialgym.club/coach/lucia.jpg",
+    photoUrl: "https://socialgym.club/coach/marcos.jpg",
   },
 };
 
-export function isCoachId(value: string): value is CoachId {
-  return value === "dani" || value === "lucia";
+export function getMemberCoach(member?: CoachMemberRecord): CoachPersona {
+  void member;
+  return COACHES.marcos;
 }
 
-export function getMemberCoach(member: CoachMemberRecord): CoachPersona | null {
-  return member.coachId !== undefined && isCoachId(member.coachId)
-    ? COACHES[member.coachId]
-    : null;
-}
-
-export const COACH_CHOICE_QUESTION =
-  "¿Con quién prefieres entrenar? Elige a tu entrenador o entrenadora de Coach Online Social Gym 👇";
-
-export const COACH_CHANGE_REGEX =
-  /cambiar\s+(?:de\s+)?(?:coach|entrenador|entrenadora)/i;
-
-export interface TelegramInlineButton {
-  text: string;
-  callback_data: string;
-}
-
-export function coachChoiceKeyboard(): {
-  inline_keyboard: TelegramInlineButton[][];
-} {
-  return {
-    inline_keyboard: [
-      [
-        { text: COACHES.dani.name, callback_data: "coach:dani" },
-        { text: COACHES.lucia.name, callback_data: "coach:lucia" },
-      ],
-    ],
-  };
+/** First message of a conversation (new client) or a welcome back (existing data). */
+export function buildGreeting(member: CoachMemberRecord): string[] {
+  const coach = getMemberCoach(member);
+  const first = member.name.trim().split(/\s+/)[0] ?? "";
+  const hello = first !== "" ? `¡Hola, ${first}!` : "¡Hola!";
+  const hasData =
+    member.history.length > 0 ||
+    (member.profile?.objetivo ?? "") !== "" ||
+    (member.memorySummary ?? "") !== "";
+  const intro = `${hello} Soy ${coach.name}, tu ${coach.role} en Coach Online Social Gym 💪`;
+  const followUp = hasData
+    ? "Tengo a mano todo lo que me has contado hasta ahora, así que seguimos justo donde lo dejamos. Cuéntame cómo vas y lo revisamos."
+    : [
+        "Para empezar a ajustarlo todo a ti, cuéntame en un mensaje:",
+        "1. Tu objetivo principal (fuerza, perder grasa, preparar HYROX o mejorar forma general).",
+        "2. Tu nivel actual y cuántos días a la semana puedes entrenar.",
+        "3. Tu peso, altura y si tienes alguna molestia o lesión.",
+        "En cuanto lo lea te preparo tus primeras pautas.",
+      ].join("\n\n");
+  return [intro, followUp];
 }
 
 const TOKENS_STORE = "coach-tokens";
@@ -243,22 +246,106 @@ export async function saveCoachMember(
   await store.setJSON(member.chatId, member);
 }
 
+export type DeliveryKind = "reply" | "checkin" | "plan" | "notice";
+
+/** True while free-form WhatsApp messages are allowed (client wrote < 24 h ago). */
+export function isWhatsAppWindowOpen(member: CoachMemberRecord): boolean {
+  const last = Date.parse(member.lastInboundAt ?? "");
+  return Number.isFinite(last) && Date.now() - last < WHATSAPP_WINDOW_MS;
+}
+
+const TEMPLATE_BACKOFF_MS = 6 * 60 * 60 * 1000;
+
+async function deliverWhatsApp(
+  member: CoachMemberRecord,
+  text: string,
+  kind: DeliveryKind,
+): Promise<boolean> {
+  const to = member.phone ?? member.chatId.replace(/^wa_/, "");
+  if (isWhatsAppWindowOpen(member)) {
+    return sendWhatsAppText(to, text);
+  }
+
+  // Outside the 24 h window only approved templates can be sent.
+  if (kind === "notice") return true; // not worth a template: skip silently
+  const backoff = Date.parse(member.waTemplateBackoffUntil ?? "");
+  if (Number.isFinite(backoff) && Date.now() < backoff) return false;
+
+  const first = member.name.trim().split(/\s+/)[0] ?? "";
+  const coachName = getMemberCoach(member).name;
+  let ok: boolean;
+  if (kind === "checkin") {
+    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.checkin, [first, coachName]);
+  } else if (kind === "plan") {
+    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.plan, [
+      first,
+      String((member.currentMonth || 1) + 1),
+    ]);
+    if (ok) {
+      member.queuedOutbound = [
+        ...(member.queuedOutbound ?? []),
+        { kind: "plan" as const, text, at: new Date().toISOString() },
+      ].slice(-5);
+    }
+  } else {
+    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.reply, [first, coachName]);
+    if (ok) {
+      member.queuedOutbound = [
+        ...(member.queuedOutbound ?? []),
+        { kind: "reply" as const, text, at: new Date().toISOString() },
+      ].slice(-5);
+    }
+  }
+  member.waTemplateBackoffUntil = ok
+    ? undefined
+    : new Date(Date.now() + TEMPLATE_BACKOFF_MS).toISOString();
+  if (!ok) {
+    // Persist the back-off even if the caller bails out without saving.
+    const latest = await getCoachMember(member.chatId).catch(() => null);
+    if (latest !== null) {
+      latest.waTemplateBackoffUntil = member.waTemplateBackoffUntil;
+      await saveCoachMember(latest).catch(() => undefined);
+    }
+  }
+  return ok;
+}
+
 /**
- * Delivers a coach message through the member's channel. Web members get the
- * message appended to their transcript (the caller persists the record);
- * Telegram members get a real Telegram message.
+ * Delivers a coach message through the member's channel (the caller persists
+ * the record). Web: appended to the chat transcript. WhatsApp: free text inside
+ * the 24 h window, otherwise an approved template (the full text is held in
+ * `queuedOutbound` and sent when the client answers). Telegram: legacy.
  */
 export async function deliverToMember(
   member: CoachMemberRecord,
   text: string,
-  replyMarkup?: { inline_keyboard: TelegramInlineButton[][] },
+  kind: DeliveryKind = "reply",
 ): Promise<boolean> {
   if (member.channel === "web") {
     appendChatLog(member, "coach", text);
     await notifyCoachWebMessage(member);
     return true;
   }
-  return sendTelegramMessage(member.chatId, text, replyMarkup);
+  if (member.channel === "whatsapp") {
+    return deliverWhatsApp(member, text, kind);
+  }
+  return sendTelegramMessage(member.chatId, text);
+}
+
+/** Sends the texts held while the window was closed (call right after an inbound message). */
+export async function flushQueuedOutbound(
+  member: CoachMemberRecord,
+): Promise<number> {
+  const queue = member.queuedOutbound ?? [];
+  if (queue.length === 0) return 0;
+  const to = member.phone ?? member.chatId.replace(/^wa_/, "");
+  let sent = 0;
+  for (const item of queue) {
+    if (!(await sendWhatsAppText(to, item.text))) break;
+    sent += 1;
+  }
+  member.queuedOutbound = queue.slice(sent);
+  return sent;
 }
 
 function splitTelegramText(text: string, maxLen = 3900): string[] {
@@ -279,7 +366,6 @@ function splitTelegramText(text: string, maxLen = 3900): string[] {
 export async function sendTelegramMessage(
   chatId: string,
   text: string,
-  replyMarkup?: { inline_keyboard: TelegramInlineButton[][] },
 ): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN ?? "";
   if (token === "") {
@@ -298,9 +384,6 @@ export async function sendTelegramMessage(
           chat_id: chatId,
           text: chunk,
           disable_web_page_preview: true,
-          ...(replyMarkup !== undefined && chunk === chunks[chunks.length - 1]
-            ? { reply_markup: replyMarkup }
-            : {}),
         }),
       },
     );
@@ -313,137 +396,6 @@ export async function sendTelegramMessage(
   }
 
   return true;
-}
-
-async function callTelegramApi(
-  method: string,
-  payload: Record<string, unknown>,
-): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN ?? "";
-  if (token === "") return false;
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      const errText = await response.text().catch(() => "");
-      console.error(`Telegram ${method} failed`, response.status, errText);
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error(`Telegram ${method} error`, error);
-    return false;
-  }
-}
-
-export async function sendTelegramPhoto(
-  chatId: string,
-  photoUrl: string,
-  caption: string,
-): Promise<boolean> {
-  return callTelegramApi("sendPhoto", {
-    chat_id: chatId,
-    photo: photoUrl,
-    caption: caption.slice(0, 1000),
-  });
-}
-
-export async function answerCallbackQuery(
-  callbackQueryId: string,
-  text?: string,
-): Promise<boolean> {
-  return callTelegramApi("answerCallbackQuery", {
-    callback_query_id: callbackQueryId,
-    ...(text !== undefined ? { text } : {}),
-  });
-}
-
-export async function removeMessageKeyboard(
-  chatId: string,
-  messageId: number,
-): Promise<boolean> {
-  return callTelegramApi("editMessageReplyMarkup", {
-    chat_id: chatId,
-    message_id: messageId,
-    reply_markup: { inline_keyboard: [] },
-  });
-}
-
-/** Shows the «¿Con quién prefieres entrenar?» prompt and marks it as asked. */
-export async function sendCoachChoicePrompt(
-  member: CoachMemberRecord,
-  intro?: string,
-): Promise<boolean> {
-  const text =
-    intro !== undefined && intro !== ""
-      ? `${intro}\n\n${COACH_CHOICE_QUESTION}`
-      : COACH_CHOICE_QUESTION;
-  const sent = await sendTelegramMessage(
-    member.chatId,
-    text,
-    coachChoiceKeyboard(),
-  );
-  if (sent) {
-    member.coachChoiceAsked = true;
-    await saveCoachMember(member);
-  }
-  return sent;
-}
-
-/**
- * Stores the chosen coach, sends the coach photo with a first-person greeting
- * and (for new clients) the usual request for data. Keeps profile and memory.
- */
-export async function applyCoachChoice(
-  member: CoachMemberRecord,
-  coachId: CoachId,
-): Promise<void> {
-  const coach = COACHES[coachId];
-  const previous = getMemberCoach(member);
-  const hasData =
-    member.history.length > 0 ||
-    (member.profile?.objetivo ?? "") !== "" ||
-    (member.memorySummary ?? "") !== "";
-  member.coachId = coachId;
-  member.coachName = coach.name;
-  member.coachChoiceAsked = true;
-  await saveCoachMember(member);
-
-  const greeting =
-    previous !== null && previous.id !== coach.id
-      ? `¡Hola de nuevo! Soy ${coach.name}, a partir de ahora seré tu ${coach.role} en Coach Online Social Gym 💪`
-      : previous !== null
-        ? `¡Hola! Soy ${coach.name}, sigo siendo tu ${coach.role} en Coach Online Social Gym 💪`
-        : `¡Hola! Soy ${coach.name}, tu ${coach.role} en Coach Online Social Gym 💪`;
-  const followUp = hasData
-    ? "Tengo a mano todo lo que me has contado hasta ahora, así que seguimos justo donde lo dejamos. Cuéntame cómo vas y lo revisamos."
-    : [
-        "Para empezar a ajustarlo todo a ti, cuéntame en un mensaje:",
-        "1. Tu objetivo principal (fuerza, perder grasa, preparar HYROX o mejorar forma general).",
-        "2. Tu nivel actual y cuántos días a la semana puedes entrenar.",
-        "3. Tu peso, altura y si tienes alguna molestia o lesión.",
-        "En cuanto lo lea te preparo tus primeras pautas.",
-      ].join("\n\n");
-  if (member.channel === "web") {
-    appendChatLog(member, "coach", greeting);
-    appendChatLog(member, "coach", followUp);
-    await saveCoachMember(member);
-    return;
-  }
-
-  const photoSent = await sendTelegramPhoto(
-    member.chatId,
-    coach.photoUrl,
-    greeting,
-  );
-
-  await sendTelegramMessage(
-    member.chatId,
-    photoSent ? followUp : `${greeting}\n\n${followUp}`,
-  );
 }
 
 export async function isSubscriptionActive(
@@ -511,7 +463,7 @@ export function emptyCoachProfile(): CoachProfile {
 }
 
 /** Append messages to history, keeping the last MAX_HISTORY_MESSAGES; trimmed ones go to member.unsummarized. */
-function appendHistory(
+export function appendHistory(
   member: CoachMemberRecord,
   messages: CoachHistoryMessage[],
 ): void {
@@ -722,18 +674,8 @@ interface GeminiResponse {
 
 function buildCoachSystemPrompt(member: CoachMemberRecord): string {
   const coach = getMemberCoach(member);
-  const persona =
-    coach === null
-      ? "el Coach Online (entrenador personal y nutricionista deportivo)"
-      : `${coach.name}, ${coach.role} personal y nutricionista deportivo`;
-  const identity =
-    coach === null
-      ? "Eres el entrenador del equipo de Coach Online de Social Gym."
-      : `Eres ${coach.name}, ${coach.role} del equipo de Coach Online de Social Gym; si te preguntan, te llamas ${coach.name}. ${
-          coach.gender === "female"
-            ? "Habla de ti siempre en femenino (entrenadora, preparada, contenta)."
-            : "Habla de ti siempre en masculino (entrenador, preparado, contento)."
-        } Mantén siempre esta identidad y este nombre.`;
+  const persona = `${coach.name}, ${coach.role} personal y nutricionista deportivo`;
+  const identity = `Eres ${coach.name}, ${coach.role} del equipo de Coach Online de Social Gym; si te preguntan, te llamas ${coach.name}. Habla de ti siempre en masculino (entrenador, preparado, contento). Mantén siempre esta identidad y este nombre.`;
   return COACH_SYSTEM_PROMPT.replace("{{PERSONA}}", persona).replace(
     "{{IDENTITY}}",
     identity,
@@ -820,7 +762,7 @@ export async function generateWeeklyCheckIn(
     "Escribe un mensaje breve, cercano y natural de seguimiento semanal para este alumno por el chat (máximo 5-6 líneas).",
     "Salúdale por su nombre si lo tienes, pregúntale cómo ha llevado los entrenamientos y las comidas esta semana, cómo se nota de energía y si está a gusto con el plan actual o le gustaría ajustar algún ejercicio o comida.",
     "Apóyate en su ficha y su progreso: retoma lo que te contó (lesiones, objetivo, últimos hitos o marcas), felicita un avance concreto si lo hay y pregúntale por ello; no le preguntes datos que ya tienes.",
-    `No menciones tecnología ni automatización. Habla como su ${getMemberCoach(member)?.role ?? "entrenador"} personal de Social Gym, con tu nombre y género de siempre.`,
+    `No menciones tecnología ni automatización. Habla como su ${getMemberCoach(member).role} personal de Social Gym, con tu nombre y género de siempre.`,
   ].join("\n");
   return callGeminiForMember(member, prompt, 400);
 }
@@ -851,7 +793,7 @@ export async function sendMonthlyPlanUpdateForMember(
   const planText = await generateMonthlyPlanUpdate(member, nextMonth);
   if (planText === null) return false;
 
-  const sent = await deliverToMember(member, planText);
+  const sent = await deliverToMember(member, planText, "plan");
   if (!sent) return false;
 
   const nowIso = new Date().toISOString();
@@ -944,7 +886,7 @@ export async function replyToPending(
     }
 
     const fresh = (await getCoachMember(member.chatId)) ?? member;
-    const sent = await deliverToMember(fresh, reply);
+    const sent = await deliverToMember(fresh, reply, "reply");
     if (!sent) return "error";
 
     const nowIso = new Date().toISOString();
@@ -1034,10 +976,6 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         continue;
       }
 
-      // Web members only get proactive messages once they have a coach.
-      const waitingForCoachChoice =
-        member.channel === "web" && member.coachId === undefined;
-
       const nowMs = Date.now();
       const firstPending = member.pendingMessages[0];
       const hasReadyReply =
@@ -1047,13 +985,11 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
 
       const lastPlanRef = member.lastPlanSentAt || member.activatedAt;
       const dueForMonthlyPlan =
-        !waitingForCoachChoice &&
         Number.isFinite(Date.parse(lastPlanRef)) &&
         nowMs - Date.parse(lastPlanRef) >= planMs;
 
       const lastCheckInRef = member.lastCheckInAt || member.activatedAt;
       const dueForCheckIn =
-        !waitingForCoachChoice &&
         member.pendingMessages.length === 0 &&
         Number.isFinite(Date.parse(lastCheckInRef)) &&
         nowMs - Date.parse(lastCheckInRef) >= checkInMs;
@@ -1074,6 +1010,7 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         await deliverToMember(
           member,
           "Hola, hemos visto que tu suscripción de Coach Online Social Gym no está activa en este momento. Cuando quieras retomar el seguimiento puedes reactivarla aquí: https://socialgym.club/pagar",
+          "notice",
         );
         await saveCoachMember(member);
         result.deactivated += 1;
@@ -1108,7 +1045,7 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
           result.errors += 1;
           continue;
         }
-        const sent = await deliverToMember(member, checkInText);
+        const sent = await deliverToMember(member, checkInText, "checkin");
         if (!sent) {
           result.errors += 1;
           continue;

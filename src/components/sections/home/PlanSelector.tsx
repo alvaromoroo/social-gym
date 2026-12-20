@@ -20,7 +20,7 @@ export interface PlanSelectorProps {
   options: readonly PlanOption[];
 }
 
-/** One 8-week PDF product, two variants at the same price: one button buys the chosen one. */
+/** One 8-week plan product, two variants at the same price: one button buys the chosen one. */
 export function PlanSelector({
   options,
 }: PlanSelectorProps): ReactElement | null {
@@ -34,7 +34,7 @@ export function PlanSelector({
 
   return (
     <article className={styles.onlineCard}>
-      <p className={styles.onlineBadge}>Descarga PDF inmediata</p>
+      <p className={styles.onlineBadge}>Descarga inmediata</p>
       <h3>Plan de 8 semanas</h3>
       <div
         className={styles.planToggle}

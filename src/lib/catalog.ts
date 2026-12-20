@@ -276,7 +276,7 @@ export const catalog = [
     id: "plan-fuerza-8-semanas",
     name: "Plan de Fuerza · 8 Semanas",
     description:
-      "Periodización en 2 bloques, rutinas de 3 y 4 días, RIR/RPE y registro de marcas en PDF.",
+      "Periodización en 2 bloques, rutinas de 3 y 4 días, RIR/RPE y registro de marcas.",
     amountCents: 2400,
     currency: "eur",
     type: "digital",
@@ -302,7 +302,7 @@ export const catalog = [
     id: "pack-completo-online",
     name: "Pack Completo Social Gym + HYROX",
     description:
-      "Todos los programas en PDF: Alimentación HYROX, Fuerza, Pérdida de Peso, Open/Pro/Parejas, Guía y Simulacro.",
+      "Todos los planes: Alimentación HYROX, Fuerza, Pérdida de Peso, Open/Pro/Parejas, Guía y Simulacro.",
     amountCents: 4900,
     currency: "eur",
     type: "digital",

@@ -147,7 +147,7 @@ export function ThanksClient({
               {order.downloads.map((file) => (
                 <a key={file.id} className={styles.download} href={file.href}>
                   <span>{file.label}</span>
-                  <span>Descargar PDF</span>
+                  <span>Descargar</span>
                 </a>
               ))}
             </div>

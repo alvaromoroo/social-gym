@@ -19,9 +19,9 @@ export const conversion = {
     hyroxLead:
       "Plan de 8 semanas, alimentación HYROX, guía de estrategia y pack completo. Pagas y descargas al momento.",
     onlineKicker: "Entrena desde cualquier punto de España",
-    onlineTitle: "Programas online en PDF",
+    onlineTitle: "Programa online de entrenamiento y nutrición",
     onlineLead:
-      "Planes descargables en PDF para empezar hoy mismo. Todos están incluidos en el Coach Online.",
+      "Planes descargables para empezar hoy mismo. Todos están incluidos en el Coach Online.",
     hyroxMore: "Ver la tienda HYROX →",
   },
   trial: {
@@ -119,7 +119,7 @@ export const conversion = {
     headlineAccent: "con el plan del centro oficial.",
     lead: "Programas del centro oficial para toda España. Pagas online, descargas al momento y entrenas con la misma estructura que usamos en sala.",
     seal: "Centro Oficial HYROX",
-    ctaHint: "Stripe · Apple Pay o tarjeta · PDF al instante",
+    ctaHint: "Stripe · Apple Pay o tarjeta · descarga al instante",
     productsTitle: "Elige tu programa",
     faqTitle: "Preguntas del pack",
     faqs: [

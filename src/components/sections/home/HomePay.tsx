@@ -6,6 +6,7 @@ import { conversion, dayPasses } from "@/content/conversion";
 import { Link } from "@/i18n/navigation";
 import { catalog } from "@/lib/catalog";
 
+import { CoachStickyBar } from "./CoachStickyBar";
 import { PlanSelector, type PlanOption } from "./PlanSelector";
 
 import styles from "./HomePay.module.css";
@@ -62,7 +63,7 @@ const coachPrograms = [
 ];
 
 const coachExtras = [
-  "Todos los PDF personalizados para ti desde el día 1",
+  "Todos los planes personalizados para ti desde el día 1",
   "Plan actualizado cada mes según tu evolución y resultados",
   "Entreno y alimentación adaptados a tu objetivo y horario",
   "Dudas resueltas por WhatsApp con tu entrenador, a cualquier hora",
@@ -121,7 +122,7 @@ export function HomePay(): ReactElement {
                 </div>
 
                 <p className={styles.coachListTitle}>
-                  Incluye todo lo anterior: los programas de esta página
+                  Incluye todos los planes de esta página
                 </p>
                 <ul className={styles.coachList}>
                   {coachPrograms.map((item) => (
@@ -137,7 +138,7 @@ export function HomePay(): ReactElement {
                 </ul>
               </div>
 
-              <div className={styles.coachAside}>
+              <div className={styles.coachAside} id="coach-precio">
                 <p className={styles.coachTrial}>Prueba gratis</p>
                 <p className={styles.coachPriceBlock}>
                   <span className={styles.coachPriceAmount}>
@@ -158,6 +159,11 @@ export function HomePay(): ReactElement {
                 </p>
               </div>
             </div>
+            <CoachStickyBar
+              productId={coachProduct.id}
+              contentName={coachProduct.name}
+              value={coachProduct.amountCents / 100}
+            />
           </article>
         ) : null}
 
@@ -227,7 +233,7 @@ export function HomePay(): ReactElement {
                 className={`${styles.onlineCard} ${styles.onlineCardFeatured}`}
               >
                 <p className={styles.onlineBadge}>
-                  Todos los PDFs · Mejor precio
+                  Todos los planes · Mejor precio
                 </p>
                 <h3>{packProduct.name}</h3>
                 <p className={styles.onlinePrice}>

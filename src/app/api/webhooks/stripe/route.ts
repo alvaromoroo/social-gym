@@ -50,7 +50,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         break;
       }
       case "customer.subscription.trial_will_end": {
-        // Informational: the trial ends in ~3 days (here, within the 2-day trial it fires at once).
+        // Informational: the trial ends in ~3 days (with the 1-day trial Stripe fires it at once).
         console.info("Trial will end", event.data.object.id);
         break;
       }

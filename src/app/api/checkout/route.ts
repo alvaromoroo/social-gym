@@ -57,6 +57,9 @@ function lineItem(
   return { price_data: priceData, quantity: 1 };
 }
 
+const COACH_PRICE_TERMS =
+  "1 día gratis · pasadas 24 h se cobra automáticamente 9,99 € el primer mes · después 29,99 €/mes. Oferta por tiempo limitado.";
+
 const COACH_FIRST_MONTH_COUPON = "coach-online-primer-mes-999";
 
 /**
@@ -186,6 +189,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       params.subscription_data.trial_period_days = product.trialDays;
       params.payment_method_collection = "always";
     }
+  }
+
+  if (product.type === "coach") {
+    // Full price shown on the Stripe payment page, whatever the Price/Product description says.
+    params.custom_text = {
+      submit: { message: COACH_PRICE_TERMS },
+    };
   }
 
   let firstCycleDiscount = false;

@@ -14,13 +14,10 @@ const MAX_TEXT = 4000;
 
 export const WHATSAPP_WINDOW_MS = 23.5 * 60 * 60 * 1000;
 
-export type WhatsAppTemplateName =
-  | "checkin"
-  | "plan"
-  | "reply";
+export type WhatsAppTemplateName = "checkin" | "plan" | "reply";
 
 export const WHATSAPP_TEMPLATES: Record<WhatsAppTemplateName, string> = {
-  checkin: process.env.WHATSAPP_TEMPLATE_CHECKIN ?? "coach_checkin_semanal",
+  checkin: process.env.WHATSAPP_TEMPLATE_CHECKIN ?? "coach_checkin_diario",
   plan: process.env.WHATSAPP_TEMPLATE_PLAN ?? "coach_plan_mensual",
   reply: process.env.WHATSAPP_TEMPLATE_REPLY ?? "coach_respuesta_pendiente",
 };
@@ -28,10 +25,9 @@ export const WHATSAPP_TEMPLATES: Record<WhatsAppTemplateName, string> = {
 function graphUrl(): string | null {
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID ?? "";
   if (phoneId === "") return null;
-  const base = (process.env.WHATSAPP_GRAPH_BASE_URL ?? DEFAULT_GRAPH_BASE).replace(
-    /\/+$/,
-    "",
-  );
+  const base = (
+    process.env.WHATSAPP_GRAPH_BASE_URL ?? DEFAULT_GRAPH_BASE
+  ).replace(/\/+$/, "");
   return `${base}/${phoneId}/messages`;
 }
 
@@ -53,7 +49,11 @@ async function postGraph(payload: Record<string, unknown>): Promise<boolean> {
     });
     if (!response.ok) {
       const errText = await response.text().catch(() => "");
-      console.error("WhatsApp send failed", response.status, errText.slice(0, 400));
+      console.error(
+        "WhatsApp send failed",
+        response.status,
+        errText.slice(0, 400),
+      );
       return false;
     }
     return true;

@@ -7,7 +7,7 @@ Número: +34 699 91 41 31 · Phone number ID: `1581268021725674` · Nombre visib
 1. Paga Coach Online → `/gracias` → botón **«Escribir a Marcos por WhatsApp»**. Abre `wa.me/34699914131` con el texto «Hola Marcos, ya soy alumno de Coach Online. Mi código: sg_…» (el token firmado de la compra).
 2. Al recibir ese mensaje, el webhook valida el código (firma, sesión de Stripe pagada, suscripción activa), crea el alumno con clave = teléfono (`wa_<teléfono>`) y Marcos se presenta. Un código solo se puede vincular a un teléfono.
 3. **La primera respuesta es inmediata**: el primer mensaje del cliente tras vincular se responde en el propio webhook (justo después de confirmar la recepción a Meta, sin esperar al cron). Después, cada mensaje entra en cola y Marcos responde pasados `COACH_REPLY_DELAY_MINUTES` (5 por defecto) mediante el cron (`*/2`, así la respuesta llega entre los 5 y los 7 min), siempre dentro de la ventana de 24 h. Usa la misma ficha, memoria y tono. Si la respuesta inmediata falla, el mensaje ya está guardado y lo responde el cron.
-4. Check-in semanal y plan mensual: texto libre si hay ventana abierta; si no, plantilla (ver `docs/whatsapp-templates.md`) y el texto completo se entrega cuando el cliente responde o pulsa el botón.
+4. Check-in diario y plan mensual: texto libre si hay ventana abierta; si no, plantilla (ver `docs/whatsapp-templates.md`) y el texto completo se entrega cuando el cliente responde o pulsa el botón.
 5. Los audios, imágenes, etc. reciben «De momento solo puedo leer mensajes de texto».
 
 ## Variables de entorno (Netlify, producción)
@@ -22,7 +22,7 @@ Número: +34 699 91 41 31 · Phone number ID: `1581268021725674` · Nombre visib
 | `GEMINI_API_KEY` | Motor del coach |
 | `COACH_REPLY_DELAY_MINUTES` | `5` (por defecto; `0` = todo inmediato, solo pruebas) |
 | `COACH_TOKEN_SECRET` | Opcional (si falta usa `STRIPE_SECRET_KEY`) |
-| `WHATSAPP_TEMPLATE_CHECKIN` / `_PLAN` / `_REPLY` | Opcionales; por defecto `coach_checkin_semanal`, `coach_plan_mensual`, `coach_respuesta_pendiente` |
+| `WHATSAPP_TEMPLATE_CHECKIN` / `_PLAN` / `_REPLY` | Opcionales; por defecto `coach_checkin_diario`, `coach_plan_mensual`, `coach_respuesta_pendiente` |
 | `WHATSAPP_GRAPH_BASE_URL` | Solo para pruebas con un mock |
 
 No definir `COACH_WEB_TEST_MODE` en producción.

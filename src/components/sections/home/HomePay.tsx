@@ -6,6 +6,8 @@ import { conversion, dayPasses } from "@/content/conversion";
 import { Link } from "@/i18n/navigation";
 import { catalog } from "@/lib/catalog";
 
+import { PlanSelector, type PlanOption } from "./PlanSelector";
+
 import styles from "./HomePay.module.css";
 
 const homePasses = dayPasses.filter(
@@ -26,15 +28,27 @@ const hyroxProducts = hyroxOrder
   .map((id) => catalog.find((product) => product.id === id))
   .filter((product) => product !== undefined);
 
-const onlineOrder = [
-  "plan-fuerza-8-semanas",
-  "plan-perdida-peso-8-semanas",
-  "pack-completo-online",
-] as const;
+const packProduct = catalog.find(
+  (product) => product.id === "pack-completo-online",
+);
 
-const onlineProducts = onlineOrder
-  .map((id) => catalog.find((product) => product.id === id))
-  .filter((product) => product !== undefined);
+const planOptions: PlanOption[] = [
+  { id: "plan-fuerza-8-semanas", label: "Fuerza" },
+  { id: "plan-perdida-peso-8-semanas", label: "Pérdida de peso" },
+].flatMap(({ id, label }) => {
+  const product = catalog.find((item) => item.id === id);
+  return product === undefined
+    ? []
+    : [
+        {
+          id: product.id,
+          label,
+          name: product.name,
+          description: product.description,
+          amountCents: product.amountCents,
+        },
+      ];
+});
 
 const coachProduct = catalog.find((product) => product.id === "coach-online");
 
@@ -124,22 +138,26 @@ export function HomePay(): ReactElement {
               </div>
 
               <div className={styles.coachAside}>
-                <p className={styles.coachTrial}>2 días gratis</p>
-                <p className={styles.coachPrice}>
-                  {"9,99\u00a0€"}
-                  <span>el primer mes</span>
+                <p className={styles.coachTrial}>1 día gratis</p>
+                <p className={styles.coachPriceBlock}>
+                  <span className={styles.coachPriceAmount}>
+                    {"9,99\u00a0€"}
+                  </span>
+                  <span className={styles.coachPriceLabel}>el primer mes</span>
                 </p>
                 <p className={styles.coachThen}>{"después 29,99\u00a0€/mes"}</p>
                 <CheckoutButton
                   productId={coachProduct.id}
-                  label={"Empezar con mi Coach\n29,99\u00a0€/mes"}
+                  label={"Empezar con mi Coach · 9,99\u00a0€/primer\u00a0mes"}
                   className={styles.coachCta}
                   value={coachProduct.amountCents / 100}
                   contentName={coachProduct.name}
                 />
                 <p className={styles.coachNote}>
-                  Con tarjeta, sin cargo durante los 2 días de prueba. Cancela
-                  cuando quieras desde tu cuenta. Oferta por tiempo limitado.
+                  1 día gratis con tarjeta. Pasadas 24 h se cobra
+                  automáticamente 9,99 € el primer mes y después 29,99 €/mes.
+                  Cancela cuando quieras desde tu cuenta. Oferta por tiempo
+                  limitado.
                 </p>
               </div>
             </div>
@@ -206,36 +224,28 @@ export function HomePay(): ReactElement {
           <p className={styles.onlineLead}>{copy.onlineLead}</p>
 
           <div className={styles.onlineGrid}>
-            {onlineProducts.map((product) => {
-              const euros = product.amountCents / 100;
-              const isPack = product.id === "pack-completo-online";
-              return (
-                <article
-                  key={product.id}
-                  className={
-                    isPack
-                      ? `${styles.onlineCard} ${styles.onlineCardFeatured}`
-                      : styles.onlineCard
-                  }
-                >
-                  <p className={styles.onlineBadge}>
-                    {isPack
-                      ? "Todos los PDFs · Mejor precio"
-                      : "Descarga PDF inmediata"}
-                  </p>
-                  <h3>{product.name}</h3>
-                  <p className={styles.onlinePrice}>{`${String(euros)} €`}</p>
-                  <p className={styles.onlineDesc}>{product.description}</p>
-                  <CheckoutButton
-                    productId={product.id}
-                    label={`Comprar · ${String(euros)} €`}
-                    className={styles.cardCta}
-                    value={euros}
-                    contentName={product.name}
-                  />
-                </article>
-              );
-            })}
+            <PlanSelector options={planOptions} />
+            {packProduct !== undefined ? (
+              <article
+                className={`${styles.onlineCard} ${styles.onlineCardFeatured}`}
+              >
+                <p className={styles.onlineBadge}>
+                  Todos los PDFs · Mejor precio
+                </p>
+                <h3>{packProduct.name}</h3>
+                <p className={styles.onlinePrice}>
+                  {`${String(packProduct.amountCents / 100)}\u00a0€`}
+                </p>
+                <p className={styles.onlineDesc}>{packProduct.description}</p>
+                <CheckoutButton
+                  productId={packProduct.id}
+                  label={`Comprar · ${String(packProduct.amountCents / 100)}\u00a0€`}
+                  className={styles.cardCta}
+                  value={packProduct.amountCents / 100}
+                  contentName={packProduct.name}
+                />
+              </article>
+            ) : null}
           </div>
         </div>
       </div>

@@ -7,7 +7,7 @@ import { createCoachToken } from "./coach-token";
  * Proactive notification hook for web chat members.
  *
  * The web chat has no push: when the coach writes while the client has the
- * chat closed (a reply after the delay, the weekly check-in or the monthly
+ * chat closed (a reply after the delay, the daily check-in or the monthly
  * plan) the only way to reach them is by email with a link back to the chat.
  *
  * STATUS: STUB. Nothing is sent yet. The sender address / provider (Resend,

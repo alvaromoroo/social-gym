@@ -114,7 +114,7 @@ export function ThanksClient({
       <p className={styles.lead}>{lead}</p>
       <p className={styles.body}>
         {coach
-          ? `${order.productName} · 2 días gratis, después 9,99 € el primer mes y 29,99 €/mes`
+          ? `${order.productName} · 1 día gratis · pasadas 24 h se cobra automáticamente 9,99 € el primer mes · después 29,99 €/mes`
           : `${order.productName} · ${order.amountTotal.toFixed(2).replace(".", ",")} €`}
       </p>
 

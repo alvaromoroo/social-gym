@@ -160,7 +160,7 @@ export const conversion = {
       "Tus archivos están listos. Guárdalos en el móvil o en el ordenador. Si un enlace falla, escríbenos y te lo reenviamos.",
     coachTitle: "Listo. Activa tu Coach Online.",
     coachLead:
-      "Tu prueba de 2 días gratis ya está activa: 2 días gratis, después 9,99 € el primer mes y 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Abre WhatsApp y escribe a Marcos, tu entrenador, para empezar tu seguimiento privado.",
+      "Tu día gratis ya está activo: pasadas 24 h se cobra automáticamente 9,99 € el primer mes y después 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Abre WhatsApp y escribe a Marcos, tu entrenador, para empezar tu seguimiento privado.",
     coachCta: "Escribir a Marcos por WhatsApp",
     coachSteps: [
       "Pulsa el botón superior: se abre tu chat con Marcos en WhatsApp con tu código ya escrito. Solo tienes que enviarlo.",

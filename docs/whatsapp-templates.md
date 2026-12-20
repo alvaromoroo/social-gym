@@ -1,15 +1,15 @@
 # Plantillas de WhatsApp · Coach Online (Marcos)
 
-El coach puede escribir primero (check-in semanal, plan mensual, respuesta tardía) **solo con plantillas aprobadas** cuando han pasado más de 24 h desde el último mensaje del cliente. Dentro de la ventana de 24 h se envía texto libre generado por el motor.
+El coach puede escribir primero (check-in diario, plan mensual, respuesta tardía) **solo con plantillas aprobadas** cuando han pasado más de 24 h desde el último mensaje del cliente. Dentro de la ventana de 24 h se envía texto libre generado por el motor.
 
 Idioma: `es` · Categoría: **UTILITY** (seguimiento de un servicio ya contratado). Sin mención a bot, IA ni Telegram. El nombre de cada plantilla es configurable con `WHATSAPP_TEMPLATE_CHECKIN`, `WHATSAPP_TEMPLATE_PLAN` y `WHATSAPP_TEMPLATE_REPLY`; el orden y número de variables **debe coincidir** con lo de abajo.
 
-## 1. `coach_checkin_semanal` (check-in semanal)
+## 1. `coach_checkin_diario` (check-in diario)
 
 - Variables: `{{1}}` nombre del alumno, `{{2}}` nombre del coach (Marcos).
 - Cuerpo:
 
-> Hola {{1}}, soy {{2}}, tu entrenador en Coach Online Social Gym. ¿Cómo ha ido esta semana con los entrenamientos y las comidas? Cuéntame y lo ajustamos.
+> Hola {{1}}, soy {{2}}, tu entrenador en Coach Online Social Gym. ¿Hoy has entrenado? ¿Qué tal fue? Cuéntame cómo vas con los entrenos y las comidas y lo ajustamos.
 
 - Ejemplos al enviar a revisión: `{{1}}` = Carlos, `{{2}}` = Marcos.
 - Sin botones: la respuesta del cliente abre la ventana y continúa la conversación normal.

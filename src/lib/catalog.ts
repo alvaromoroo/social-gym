@@ -322,7 +322,7 @@ export const catalog = [
     id: "coach-online",
     name: "Coach Online Social Gym",
     description:
-      "Todos los PDF personalizados para ti desde el día 1 (valorados en 49 €), que cambian y se actualizan cada mes con tu progreso, seguimiento semanal y soporte privado diario por WhatsApp con tu entrenador. 2 días gratis, después 9,99 € el primer mes y 29,99 €/mes.",
+      "Servicio personalizado 24/7 por WhatsApp con seguimiento diario. 1 día gratis · pasadas 24 h se cobra automáticamente 9,99 € el primer mes · después 29,99 €/mes.",
     amountCents: 2999,
     currency: "eur",
     type: "coach",
@@ -331,7 +331,7 @@ export const catalog = [
     intervalCount: 1,
     priceEnv: "STRIPE_PRICE_COACH_ONLINE",
     collectPhone: false,
-    trialDays: 2,
+    trialDays: 1,
     firstCycleCents: 999,
     downloads: [
       hyroxAlimentacionDownload,

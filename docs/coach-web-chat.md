@@ -15,7 +15,7 @@ Canal principal del Coach Online: chat propio en `/coach` (el coach aparece solo
 
 - Ficha + progreso + resumen permanente, persona (nombre/género), tono, Gemini `gemini-3.5-flash-lite`.
 - `replyToPending`: respuesta con retardo `COACH_REPLY_DELAY_MINUTES` (5 por defecto, **0 = inmediata**). La responde el cron (`*/2`) o, con la pestaña abierta, el propio `GET` en cuanto vence el retardo.
-- Check-in semanal y plan mensual: mismo cron, entregados con `deliverToMember` (web → transcripción del chat).
+- Check-in diario y plan mensual: mismo cron, entregados con `deliverToMember` (web → transcripción del chat).
 - Local sin Netlify Blobs: `COACH_LOCAL_STORE_DIR=/ruta` (solo desarrollo/tests).
 - Modo prueba (solo preview/local): `COACH_WEB_TEST_MODE=1` permite activar un token HMAC válido sin pago real. **No ponerlo en producción.**
 

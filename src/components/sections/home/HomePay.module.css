@@ -390,6 +390,34 @@
   color: var(--pay-muted);
 }
 
+.planToggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--pay-line);
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.planOption {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pay-ink);
+  font-family: var(--font-nav);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.planOptionActive {
+  background: var(--pay-ink);
+  color: #ffffff;
+}
+
 .onlineCard > div {
   width: 100%;
   margin-top: auto;
@@ -538,11 +566,16 @@
   color: var(--pay-accent);
 }
 
-.coachPrice {
+.coachPriceBlock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0;
+  gap: 10px;
+  margin: 2px 0 0;
+}
+
+.coachPriceAmount {
+  display: block;
   font-family: var(--font-display);
   font-size: 3.6rem;
   line-height: 1;
@@ -550,11 +583,12 @@
   color: var(--pay-ink);
 }
 
-.coachPrice span {
-  margin-top: 6px;
+.coachPriceLabel {
+  display: block;
   font-family: var(--font-nav);
   font-size: 1rem;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0;
   color: var(--pay-muted);
 }
@@ -596,7 +630,7 @@
 
 @media (min-width: 760px) {
   .onlineGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .coachHero {

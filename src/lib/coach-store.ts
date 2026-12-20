@@ -184,11 +184,11 @@ export function buildGreeting(member: CoachMemberRecord): string[] {
   const followUp = hasData
     ? "Tengo a mano todo lo que me has contado hasta ahora, así que seguimos justo donde lo dejamos. Cuéntame cómo vas y lo revisamos."
     : [
-        "Para empezar a ajustarlo todo a ti, cuéntame en un mensaje:",
+        "Para conocerte y que todo sea de verdad para ti, cuéntame en un mensaje:",
         "1. Tu objetivo principal (fuerza, perder grasa, preparar HYROX o mejorar forma general).",
-        "2. Tu nivel actual y cuántos días a la semana puedes entrenar.",
-        "3. Tu peso, altura y si tienes alguna molestia o lesión.",
-        "En cuanto lo lea te preparo tus primeras pautas.",
+        "2. Tu nivel actual, cuántos días a la semana puedes entrenar y en qué horarios.",
+        "3. Si tienes alguna molestia o lesión y cómo sueles comer.",
+        "Con eso te cuento todo lo que puedo hacer por ti y estaré contigo cada día.",
       ].join("\n\n");
   return [intro, followUp];
 }
@@ -209,8 +209,39 @@ const COACH_SYSTEM_PROMPT = [
   "- Da respuestas concretas, aplicables hoy mismo: ejercicios con series/reps/RIR, ritmos de carrera, ajustes de comidas con alimentos fáciles de encontrar en supermercados de España.",
   "- Mantén un formato limpio para móvil (párrafos cortos, guiones claros, sin bloques eternos ni markdown pesado).",
   "- Si te faltan datos clave (objetivo, días disponibles, lesiones, peso/altura o equipo), pregúntalos de forma breve y natural al final.",
+  "- Nunca recomiendes suplementación (ni proteínas en polvo, creatina, vitaminas, quemagrasas ni similares); si preguntan, di con naturalidad que de momento te centras en entreno, comida real y hábitos.",
   "- No des diagnósticos médicos; ante dolor agudo o lesión seria recomienda valoración con fisioterapeuta o médico y ofrece alternativas seguras mientras tanto.",
 ].join("\n");
+
+const FIRST_DAY_MS = DAY_MS;
+
+/** Rules for the first 24 h of a new client (free-trial day): get to know them, bond, one sample workout and one sample diet day. */
+const FIRST_24H_RULES = [
+  "FASE ACTUAL: PRIMERAS 24 HORAS DEL ALUMNO (día de prueba gratuito). Reglas obligatorias de esta fase:",
+  "- NO entregues planes, programas ni PDFs completos. No des semanas de entrenamiento ni menús de varios días.",
+  "- Tu objetivo ahora es conocerle y crear vínculo: pregunta de forma natural y de poco en poco su objetivo, nivel, horarios disponibles, lesiones o molestias y cómo come (comidas, horarios, gustos). No lances todas las preguntas de golpe si ya ha contestado algunas.",
+  "- Cuéntale de forma amistosa todo lo que puede tener con nosotros (servicio personalizado 24/7 por WhatsApp con seguimiento diario, entreno y alimentación adaptados a su objetivo y horario, plan que se actualiza cada mes según su evolución, programas de fuerza, pérdida de peso y HYROX), por qué somos buenos (entrenadores reales, seguimiento cercano cada día, Centro Oficial HYROX Training Club en Calahorra) y que será algo totalmente personalizado.",
+  "- Deja claro, con naturalidad, que estaremos para lo que necesite, a cualquier hora.",
+  "- Cuando ya le conozcas lo suficiente, dale SOLO UN entreno y SOLO UN día de dieta de muestra, adaptados a lo que te ha contado, para que vea lo bien que lo hacemos. Nada más que eso en esta fase; si el entreno y el día de dieta ya están enviados en la conversación, no repitas ni añadas otros.",
+  "- Después de la muestra, ofrécele cambiar lo que quiera (ejercicios, comidas, horarios) y adaptárselo todo a su gusto y a su vida.",
+  "- Si te pide el plan completo o más días, explícale con cercanía que lo irás montando con él conforme avancéis juntos y que ahora lo importante es acertar con lo que necesita.",
+  "- Motívale y sé cercano: que sienta que alguien está pendiente de él.",
+].join("\n");
+
+/** After the first 24 h: normal personalised coaching with daily follow-up. */
+const FOLLOW_UP_RULES = [
+  "FASE ACTUAL: SEGUIMIENTO DIARIO (el alumno ya es alumno de pago).",
+  "- Ya puedes darle su entreno y su alimentación personalizados completos, adaptados a lo que te ha contado, y ajustarlos cuando lo pida.",
+  "- Haz seguimiento diario cercano y motivador: pregunta cosas como «¿hoy has entrenado? ¿qué tal fue?», «¿cómo has comido hoy?», celebra lo que haga y anímale cuando falle un día, sin reproches.",
+  "- Que se sienta acompañado: recuerda lo que te contó y retómalo.",
+].join("\n");
+
+function phaseRules(member: CoachMemberRecord): string {
+  const activated = Date.parse(member.activatedAt);
+  const inFirstDay =
+    Number.isFinite(activated) && Date.now() - activated < FIRST_DAY_MS;
+  return inFirstDay ? FIRST_24H_RULES : FOLLOW_UP_RULES;
+}
 
 function getStripeClient(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY ?? "";
@@ -279,7 +310,10 @@ async function deliverWhatsApp(
   const coachName = getMemberCoach(member).name;
   let ok: boolean;
   if (kind === "checkin") {
-    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.checkin, [first, coachName]);
+    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.checkin, [
+      first,
+      coachName,
+    ]);
   } else if (kind === "plan") {
     ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.plan, [
       first,
@@ -292,7 +326,10 @@ async function deliverWhatsApp(
       ].slice(-5);
     }
   } else {
-    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.reply, [first, coachName]);
+    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.reply, [
+      first,
+      coachName,
+    ]);
     if (ok) {
       member.queuedOutbound = [
         ...(member.queuedOutbound ?? []),
@@ -418,10 +455,7 @@ export async function isSubscriptionActive(
 }
 
 /** fetch with retries on transient Gemini errors (429/500/503). */
-async function fetchGemini(
-  endpoint: string,
-  body: unknown,
-): Promise<Response> {
+async function fetchGemini(endpoint: string, body: unknown): Promise<Response> {
   let response: Response | null = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     response = await fetch(endpoint, {
@@ -536,7 +570,11 @@ function extractJsonObject(raw: string): Record<string, unknown> | null {
     .trim();
   try {
     const parsed: unknown = JSON.parse(cleaned);
-    if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+    if (
+      parsed !== null &&
+      typeof parsed === "object" &&
+      !Array.isArray(parsed)
+    ) {
       return parsed as Record<string, unknown>;
     }
   } catch {
@@ -588,7 +626,9 @@ export async function updateMemberMemory(
       "- Rellena un campo SOLO si el ALUMNO ha dado un dato nuevo o ha corregido uno en su mensaje. Si no hay novedad déjalo vacío (se conserva el valor anterior). No inventes nada ni uses datos que solo diga el entrenador.",
       "- En lesiones, alimentación y material devuelve el valor completo ya fusionado (lo anterior + lo nuevo), conciso.",
       "- notasNuevas: detalles útiles que no encajan en los campos (horarios, motivación, contexto personal, gustos, eventos como una competición). Frase corta.",
-      "- progresoNuevo: hitos del mensaje del alumno con fecha de hoy (" + todayIso + "): pesos, marcas, tiempos, logros, rachas de entreno, estado de ánimo/energía relevantes. Cada uno una frase corta con el dato concreto. Lista vacía si no hay.",
+      "- progresoNuevo: hitos del mensaje del alumno con fecha de hoy (" +
+        todayIso +
+        "): pesos, marcas, tiempos, logros, rachas de entreno, estado de ánimo/energía relevantes. Cada uno una frase corta con el dato concreto. Lista vacía si no hay.",
       "- resumenActualizado: SOLO si hay 'MENSAJES ANTIGUOS A RESUMIR'; fusiona el resumen previo con esos mensajes en máximo " +
         String(MAX_SUMMARY_CHARS) +
         " caracteres (hechos, decisiones, preferencias, evolución). Si no hay mensajes antiguos, déjalo vacío.",
@@ -633,9 +673,9 @@ export async function updateMemberMemory(
     }
     const newNote = asText(parsed.notasNuevas);
     if (newNote !== "" && !next.notas.includes(newNote)) {
-      next.notas = (next.notas === "" ? newNote : `${next.notas} | ${newNote}`).slice(
-        -MAX_NOTES_CHARS,
-      );
+      next.notas = (
+        next.notas === "" ? newNote : `${next.notas} | ${newNote}`
+      ).slice(-MAX_NOTES_CHARS);
     }
     const newProgress = parsed.progresoNuevo;
     if (Array.isArray(newProgress)) {
@@ -720,6 +760,7 @@ async function callGeminiForMember(
     `\nMes actual del alumno en el programa: Mes ${String(member.currentMonth || 1)}.`,
     `\n\n${profileToText(member)}`,
     `\n\n${MEMORY_USAGE_RULES}`,
+    `\n\n${phaseRules(member)}`,
   ].join("");
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -758,14 +799,15 @@ export async function generateCoachReply(
   return callGeminiForMember(member, combinedUserText, 900);
 }
 
-export async function generateWeeklyCheckIn(
+export async function generateDailyCheckIn(
   member: CoachMemberRecord,
 ): Promise<string | null> {
   const prompt = [
     "[INSTRUCCIÓN INTERNA DEL ENTRENADOR — NO LA REPITAS AL ALUMNO]",
-    "Escribe un mensaje breve, cercano y natural de seguimiento semanal para este alumno por el chat (máximo 5-6 líneas).",
-    "Salúdale por su nombre si lo tienes, pregúntale cómo ha llevado los entrenamientos y las comidas esta semana, cómo se nota de energía y si está a gusto con el plan actual o le gustaría ajustar algún ejercicio o comida.",
-    "Apóyate en su ficha y su progreso: retoma lo que te contó (lesiones, objetivo, últimos hitos o marcas), felicita un avance concreto si lo hay y pregúntale por ello; no le preguntes datos que ya tienes.",
+    "Escribe un mensaje breve, cercano y motivador de seguimiento diario para este alumno por el chat (máximo 3-4 líneas).",
+    "Salúdale por su nombre si lo tienes, motívale y pregúntale cómo va el día: por ejemplo «¿hoy has entrenado? ¿qué tal fue?» o cómo ha comido, y si quiere cambiar algo del entreno o de las comidas.",
+    "Varía el mensaje cada día para que no suene a plantilla. Apóyate en su ficha y su progreso: retoma lo que te contó (lesiones, objetivo, últimos hitos o marcas), felicita un avance concreto si lo hay; no le preguntes datos que ya tienes.",
+    "Nunca recomiendes suplementación.",
     `No menciones tecnología ni automatización. Habla como su ${getMemberCoach(member).role} personal de Social Gym, con tu nombre y género de siempre.`,
   ].join("\n");
   return callGeminiForMember(member, prompt, 400);
@@ -805,7 +847,9 @@ export async function sendMonthlyPlanUpdateForMember(
   member.lastPlanSentAt = nowIso;
   member.lastCheckInAt = nowIso;
   member.lastRepliedAt = nowIso;
-  appendHistory(member, [{ role: "coach" as const, text: planText, at: nowIso }]);
+  appendHistory(member, [
+    { role: "coach" as const, text: planText, at: nowIso },
+  ]);
   await saveCoachMember(member);
   return true;
 }
@@ -818,7 +862,10 @@ export async function triggerMonthlyPlanBySubscription(
   subscriptionId: string,
   customerId?: string,
 ): Promise<boolean> {
-  if (subscriptionId === "" && (customerId === undefined || customerId === "")) {
+  if (
+    subscriptionId === "" &&
+    (customerId === undefined || customerId === "")
+  ) {
     return false;
   }
 
@@ -898,9 +945,7 @@ export async function replyToPending(
       { role: "user" as const, text: combinedText, at: first.receivedAt },
       { role: "coach" as const, text: reply, at: nowIso },
     ]);
-    const doneKeys = new Set(
-      processed.map((m) => `${m.receivedAt}|${m.text}`),
-    );
+    const doneKeys = new Set(processed.map((m) => `${m.receivedAt}|${m.text}`));
     fresh.pendingMessages = fresh.pendingMessages.filter(
       (m) => !doneKeys.has(`${m.receivedAt}|${m.text}`),
     );
@@ -955,9 +1000,9 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
   const delayMinutes = getReplyDelayMinutes();
   const delayMs = delayMinutes * 60_000;
 
-  const checkInDaysRaw = Number(process.env.COACH_CHECKIN_INTERVAL_DAYS ?? "7");
+  const checkInDaysRaw = Number(process.env.COACH_CHECKIN_INTERVAL_DAYS ?? "1");
   const checkInDays =
-    Number.isFinite(checkInDaysRaw) && checkInDaysRaw > 0 ? checkInDaysRaw : 7;
+    Number.isFinite(checkInDaysRaw) && checkInDaysRaw > 0 ? checkInDaysRaw : 1;
   const checkInMs = checkInDays * DAY_MS;
 
   const planDaysRaw = Number(process.env.COACH_PLAN_CYCLE_DAYS ?? "30");
@@ -1042,9 +1087,9 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         continue;
       }
 
-      // 3. Proactive weekly check-in (Day 7+ since last check-in)
+      // 3. Proactive daily check-in (24 h+ since the last check-in)
       if (dueForCheckIn) {
-        const checkInText = await generateWeeklyCheckIn(member);
+        const checkInText = await generateDailyCheckIn(member);
         if (checkInText === null) {
           result.errors += 1;
           continue;

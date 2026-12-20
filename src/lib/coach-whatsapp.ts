@@ -138,13 +138,13 @@ async function linkMember(
 /** Handles one inbound WhatsApp message. Never throws. */
 export async function handleInboundMessage(
   message: InboundWhatsAppMessage,
-): Promise<void> {
+): Promise<(() => Promise<void>) | null> {
   try {
     const code =
       message.kind === "text" ? findLinkCode(message.text) : null;
     if (code !== null) {
       await linkMember(message, code);
-      return;
+      return null;
     }
 
     const member = await getCoachMember(waChatId(message.from)).catch(
@@ -152,9 +152,9 @@ export async function handleInboundMessage(
     );
     if (member === null || member.status !== "active") {
       await sendWhatsAppText(message.from, INACTIVE_MESSAGE);
-      return;
+      return null;
     }
-    if (member.waMessageIds?.includes(message.id) === true) return; // Meta retry
+    if (member.waMessageIds?.includes(message.id) === true) return null; // Meta retry
 
     member.lastInboundAt = new Date().toISOString();
     member.waMessageIds = [...(member.waMessageIds ?? []), message.id].slice(
@@ -167,26 +167,38 @@ export async function handleInboundMessage(
     if (message.kind === "unsupported") {
       await saveCoachMember(member);
       await sendWhatsAppText(message.from, UNSUPPORTED_MESSAGE);
-      return;
+      return null;
     }
 
     const text = message.text.trim();
     // A template quick-reply («Ver mi plan») only needs the held text.
     if (text === "" || (message.kind === "button" && flushed > 0)) {
       await saveCoachMember(member);
-      return;
+      return null;
     }
 
+    // First conversation with a new client: no waiting, Marcos answers now.
+    const firstReply = member.lastRepliedAt === undefined;
     member.pendingMessages = [
       ...member.pendingMessages,
       { text, receivedAt: member.lastInboundAt },
     ].slice(-10);
     await saveCoachMember(member);
 
-    if (getReplyDelayMinutes() === 0) {
-      await replyToPending(member);
+    // The message is already stored: if the reply below never runs (timeout,
+    // crash) the cron answers it once COACH_REPLY_DELAY_MINUTES have passed.
+    if (firstReply || getReplyDelayMinutes() === 0) {
+      return async () => {
+        try {
+          await replyToPending(member);
+        } catch (error) {
+          console.error("WhatsApp immediate reply failed", error);
+        }
+      };
     }
+    return null;
   } catch (error) {
     console.error("WhatsApp inbound handling failed", error);
+    return null;
   }
 }

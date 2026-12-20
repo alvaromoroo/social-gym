@@ -120,7 +120,11 @@ export function appendChatLog(
   return entry;
 }
 
-/** Minutes between a client message and the coach reply (0 = immediate). */
+/**
+ * Minutes between a client message and the coach reply (0 = immediate).
+ * Default 5. A new client's first reply skips this delay (see the WhatsApp
+ * inbound handler).
+ */
 export function getReplyDelayMinutes(): number {
   const minutesRaw = Number(process.env.COACH_REPLY_DELAY_MINUTES ?? "");
   const hoursRaw = Number(process.env.COACH_REPLY_DELAY_HOURS ?? "");
@@ -138,7 +142,7 @@ export function getReplyDelayMinutes(): number {
   ) {
     return hoursRaw * 60;
   }
-  return 30;
+  return 5;
 }
 
 export type CoachId = "marcos";

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { handleInboundMessage } from "@/lib/coach-whatsapp";
 import {
@@ -38,7 +38,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   for (const message of extractInboundMessages(payload)) {
-    await handleInboundMessage(message);
+    // The message is stored before we answer Meta; the (slow) Gemini reply
+    // for an immediate answer runs after the 200 so Meta never retries.
+    const followUp = await handleInboundMessage(message);
+    if (followUp !== null) after(followUp);
   }
   return NextResponse.json({ ok: true });
 }

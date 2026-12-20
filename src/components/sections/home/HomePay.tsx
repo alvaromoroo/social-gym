@@ -184,7 +184,7 @@ export function HomePay(): ReactElement {
                 </p>
                 <CheckoutButton
                   productId={coachProduct.id}
-                  label="Empezar con mi Coach · 29 €/mes"
+                  label="Empezar con mi Coach · 29\u00a0€/mes"
                   className={styles.cardCta}
                   value={coachProduct.amountCents / 100}
                   contentName={coachProduct.name}

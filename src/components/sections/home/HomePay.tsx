@@ -138,26 +138,23 @@ export function HomePay(): ReactElement {
               </div>
 
               <div className={styles.coachAside}>
-                <p className={styles.coachTrial}>1 día gratis</p>
+                <p className={styles.coachTrial}>Prueba gratis</p>
                 <p className={styles.coachPriceBlock}>
                   <span className={styles.coachPriceAmount}>
                     {"9,99\u00a0€"}
                   </span>
-                  <span className={styles.coachPriceLabel}>el primer mes</span>
+                  <span className={styles.coachPriceLabel}>primer mes</span>
                 </p>
-                <p className={styles.coachThen}>{"después 29,99\u00a0€/mes"}</p>
                 <CheckoutButton
                   productId={coachProduct.id}
-                  label={"Empezar con mi Coach · 9,99\u00a0€/primer\u00a0mes"}
+                  label="Empezar mi prueba gratis"
                   className={styles.coachCta}
                   value={coachProduct.amountCents / 100}
                   contentName={coachProduct.name}
                 />
                 <p className={styles.coachNote}>
-                  1 día gratis con tarjeta. Pasadas 24 h se cobra
-                  automáticamente 9,99 € el primer mes y después 29,99 €/mes.
-                  Cancela cuando quieras desde tu cuenta. Oferta por tiempo
-                  limitado.
+                  Con tarjeta. Cancela cuando quieras desde tu cuenta. Oferta
+                  por tiempo limitado.
                 </p>
               </div>
             </div>

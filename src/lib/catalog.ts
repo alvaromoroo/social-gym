@@ -322,7 +322,7 @@ export const catalog = [
     id: "coach-online",
     name: "Coach Online Social Gym",
     description:
-      "Servicio personalizado 24/7 por WhatsApp con seguimiento diario. 1 día gratis · pasadas 24 h se cobra automáticamente 9,99 € el primer mes · después 29,99 €/mes.",
+      "Servicio personalizado 24/7 por WhatsApp con seguimiento diario. Prueba gratis 1 día, después el primer mes 9,99 € y después 29,99 €/mes.",
     amountCents: 2999,
     currency: "eur",
     type: "coach",

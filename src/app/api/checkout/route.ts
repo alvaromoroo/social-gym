@@ -58,7 +58,7 @@ function lineItem(
 }
 
 const COACH_PRICE_TERMS =
-  "1 día gratis · pasadas 24 h se cobra automáticamente 9,99 € el primer mes · después 29,99 €/mes. Oferta por tiempo limitado.";
+  "Prueba gratis 1 día, después el primer mes 9,99 € y después 29,99 €/mes. El cobro es automático al acabar la prueba. Oferta por tiempo limitado.";
 
 const COACH_FIRST_MONTH_COUPON = "coach-online-primer-mes-999";
 

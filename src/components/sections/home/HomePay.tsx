@@ -141,8 +141,11 @@ export function HomePay(): ReactElement {
               <div className={styles.coachAside} id="coach-precio">
                 <p className={styles.coachTrial}>Prueba gratis</p>
                 <p className={styles.coachPriceBlock}>
-                  <span className={styles.coachPriceAmount}>
-                    {"9,99\u00a0€"}
+                  <span className={styles.coachPriceRow}>
+                    <s className={styles.coachPriceAmount}>
+                      {"9,99\u00a0€"}
+                    </s>
+                    <span className={styles.coachToday}>{"0\u00a0€ hoy"}</span>
                   </span>
                   <span className={styles.coachPriceLabel}>primer mes</span>
                 </p>

@@ -53,31 +53,41 @@ const planOptions: PlanOption[] = [
 
 const coachProduct = catalog.find((product) => product.id === "coach-online");
 
-const coachGoals = [
-  "Perder peso",
-  "Ganar fuerza",
-  "Ponerte en forma",
-  "HYROX (opcional)",
-];
+const coachGoals = ["Perder peso", "Ganar fuerza", "Ponerte en forma"];
 
-const coachEveryday = [
+const coachGeneral = [
+  "Rutinas adaptadas a tu horario y al material que tengas",
+  "Alimentación práctica, sin dietas imposibles",
   "Plan de Fuerza · 8 Semanas",
   "Plan Pérdida de Peso · 8 Semanas",
+  "Plan actualizado cada mes según tu evolución",
 ];
 
-const coachPrograms = [
-  "Alimentación para competir",
-  "Plan oficial de 8 semanas (Open, Pro y Parejas)",
-  "Guía de estrategia, ritmos y transiciones",
-  "Simulacro de competición",
+const coachHyroxItems = [
+  "Entrenos específicos de HYROX, semana a semana",
+  "Fuerza aplicada a las 8 estaciones (trineos, wall balls, remo, ski, burpees y zancadas)",
+  "Carrera, series de ritmo y transiciones corriendo con fatiga",
+  "Estrategia de competición y alimentación para llegar fuerte",
+  "Todos los planes HYROX (Open, Pro y Parejas)",
 ];
 
-const coachExtras = [
-  "Todos los planes personalizados para ti desde el día 1",
-  "Plan actualizado cada mes según tu evolución y resultados",
-  "Entreno y alimentación adaptados a tu objetivo y horario",
-  "Dudas resueltas por WhatsApp con tu entrenador, a cualquier hora",
-];
+function renderItem(item: string): ReactElement {
+  const cut = item.indexOf(" (");
+  return (
+    <li key={item}>
+      <span>
+        {cut === -1 ? (
+          item
+        ) : (
+          <>
+            {item.slice(0, cut)}
+            <span className={styles.coachParen}>{item.slice(cut + 1)}</span>
+          </>
+        )}
+      </span>
+    </li>
+  );
+}
 
 export function HomePay(): ReactElement {
   const copy = conversion.home;
@@ -105,120 +115,124 @@ export function HomePay(): ReactElement {
         </ul>
 
         {coachProduct !== undefined ? (
-          <article
-            className={styles.coachHero}
-            id="coach-online"
-            aria-labelledby="coach-online-titulo"
-          >
-            <p className={styles.coachRibbon}>Recomendado · Más completo</p>
-            <div className={styles.coachGrid}>
-              <div className={styles.coachMain}>
-                <p className={styles.coachEyebrow}>
-                  Tu entrenador personal · Marcos
-                </p>
-                <h2 id="coach-online-titulo">{coachProduct.name}</h2>
-                <p className={styles.coachDesc}>
-                  Perder peso, ganar fuerza o ponerte en forma a tu ritmo, con
-                  un entrenador de verdad a tu lado cada día.
-                </p>
-
-                <fieldset className={styles.coachGoals}>
-                  <legend>Tú eliges tu objetivo</legend>
-                  {coachGoals.map((goal, i) => (
-                    <label key={goal}>
-                      <input
-                        type="radio"
-                        name="coach-objetivo"
-                        value={goal}
-                        defaultChecked={i === 0}
-                      />
-                      <span>{goal}</span>
-                    </label>
-                  ))}
-                </fieldset>
-
-                <div className={styles.coachService}>
-                  <p className={styles.coachServiceTitle}>
-                    Servicio personalizado 24/7 por WhatsApp
+          <div className={styles.coachStack}>
+            <article
+              className={styles.coachHero}
+              id="coach-online"
+              aria-labelledby="coach-online-titulo"
+            >
+              <p className={styles.coachRibbon}>Recomendado · Más completo</p>
+              <div className={styles.coachGrid}>
+                <div className={styles.coachMain}>
+                  <p className={styles.coachEyebrow}>
+                    Tu entrenador personal · Marcos
                   </p>
-                  <p className={styles.coachServiceText}>
-                    con seguimiento diario de tu entrenador
+                  <h2 id="coach-online-titulo">{coachProduct.name}</h2>
+                  <p className={styles.coachDesc}>
+                    Pierde peso, gana fuerza o ponte en forma a tu ritmo, con un
+                    entrenador de verdad a tu lado cada día.
+                  </p>
+                  <fieldset className={styles.coachGoals}>
+                    <legend>Tú eliges tu objetivo</legend>
+                    {coachGoals.map((goal, i) => (
+                      <label key={goal}>
+                        <input
+                          type="radio"
+                          name="coach-objetivo"
+                          value={goal}
+                          defaultChecked={i === 0}
+                        />
+                        <span>{goal}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className={styles.coachService}>
+                    <p className={styles.coachServiceTitle}>
+                      Seguimiento diario 24/7 por WhatsApp
+                    </p>
+                    <p className={styles.coachServiceText}>
+                      Marcos te acompaña cada día y resuelve tus dudas
+                    </p>
+                  </div>
+                  <p className={styles.coachListTitle}>Qué incluye</p>
+                  <ul className={styles.coachList}>
+                    {coachGeneral.map(renderItem)}
+                  </ul>
+                </div>
+                <div className={styles.coachAside} id="coach-precio">
+                  <p className={styles.coachTrial}>Prueba gratis</p>
+                  <p className={styles.coachPriceBlock}>
+                    <s className={styles.coachPriceAmount}>{"9,99\u00a0€"}</s>
+                    <span className={styles.coachPriceLabel}>primer mes</span>
+                  </p>
+                  <CheckoutButton
+                    productId={coachProduct.id}
+                    label="Empezar mi prueba gratis"
+                    className={styles.coachCta}
+                    value={coachProduct.amountCents / 100}
+                    contentName={coachProduct.name}
+                  />
+                  <p className={styles.coachNote}>
+                    Con tarjeta. Cancela cuando quieras desde tu cuenta.
                   </p>
                 </div>
-
-                <p className={styles.coachListTitle}>
-                  Incluye todos los planes de esta página
-                </p>
-                <ul className={styles.coachList}>
-                  {coachEveryday.map((item) => (
-                    <li key={item}>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className={styles.coachHyroxNote}>
-                  Y si algún día te animas con HYROX, también lo preparamos
-                  contigo:
-                </p>
-                <ul className={styles.coachList}>
-                  {coachPrograms.map((item) => {
-                    const cut = item.indexOf(" (");
-                    return (
-                      <li key={item}>
-                        <span>
-                          {cut === -1 ? (
-                            item
-                          ) : (
-                            <>
-                              {item.slice(0, cut)}
-                              <span style={{ display: "block" }}>
-                                {item.slice(cut + 1)}
-                              </span>
-                            </>
-                          )}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <p className={styles.coachListTitle}>Y además</p>
-                <ul className={styles.coachList}>
-                  {coachExtras.map((item) => (
-                    <li key={item}>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
+            </article>
 
-              <div className={styles.coachAside} id="coach-precio">
-                <p className={styles.coachTrial}>Prueba gratis</p>
-                <p className={styles.coachPriceBlock}>
-                  <span className={styles.coachPriceRow}>
+            <article
+              className={`${styles.coachHero} ${styles.coachHyrox}`}
+              id="coach-hyrox"
+              aria-labelledby="coach-hyrox-titulo"
+            >
+              <p className={styles.coachRibbon}>Para competir</p>
+              <div className={styles.coachGrid}>
+                <div className={styles.coachMain}>
+                  <p className={styles.coachEyebrow}>
+                    Open · Pro · Parejas · Marcos
+                  </p>
+                  <h2 id="coach-hyrox-titulo">Coach Online HYROX</h2>
+                  <p className={styles.coachDesc}>
+                    Tu preparación completa para competir en HYROX, con un
+                    entrenador que ajusta cada semana contigo.
+                  </p>
+                  <div className={styles.coachService}>
+                    <p className={styles.coachServiceTitle}>
+                      Seguimiento diario 24/7 por WhatsApp
+                    </p>
+                    <p className={styles.coachServiceText}>
+                      Marcos revisa tus marcas y ajusta el plan
+                    </p>
+                  </div>
+                  <p className={styles.coachListTitle}>Qué incluye</p>
+                  <ul className={styles.coachList}>
+                    {coachHyroxItems.map(renderItem)}
+                  </ul>
+                </div>
+                <div className={styles.coachAside}>
+                  <p className={styles.coachTrial}>Prueba gratis</p>
+                  <p className={styles.coachPriceBlock}>
                     <s className={styles.coachPriceAmount}>{"9,99\u00a0€"}</s>
-                  </span>
-                  <span className={styles.coachPriceLabel}>primer mes</span>
-                </p>
-                <CheckoutButton
-                  productId={coachProduct.id}
-                  label="Empezar mi prueba gratis"
-                  className={styles.coachCta}
-                  value={coachProduct.amountCents / 100}
-                  contentName={coachProduct.name}
-                />
-                <p className={styles.coachNote}>
-                  Con tarjeta. Cancela cuando quieras desde tu cuenta. Oferta
-                  por tiempo limitado.
-                </p>
+                    <span className={styles.coachPriceLabel}>primer mes</span>
+                  </p>
+                  <CheckoutButton
+                    productId={coachProduct.id}
+                    label="Empezar mi prueba gratis"
+                    className={styles.coachCta}
+                    value={coachProduct.amountCents / 100}
+                    contentName="Coach Online HYROX"
+                  />
+                  <p className={styles.coachNote}>
+                    Con tarjeta. Cancela cuando quieras desde tu cuenta.
+                  </p>
+                </div>
               </div>
-            </div>
+            </article>
             <CoachStickyBar
               productId={coachProduct.id}
               contentName={coachProduct.name}
               value={coachProduct.amountCents / 100}
             />
-          </article>
+          </div>
         ) : null}
 
         <h2 className={styles.passesTitle}>{copy.passesTitle}</h2>

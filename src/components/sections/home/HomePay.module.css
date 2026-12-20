@@ -820,3 +820,85 @@
   font-size: 0.9rem;
   color: var(--pay-muted);
 }
+
+.coachStack {
+  display: grid;
+  gap: 28px;
+}
+
+.coachParen {
+  display: block;
+  white-space: nowrap;
+}
+
+.coachHyrox {
+  background: #000;
+  border-color: #000;
+  border-radius: 4px;
+  color: #fff;
+}
+
+.coachHyrox h2,
+.coachHyrox .coachServiceTitle,
+.coachHyrox .coachList {
+  color: #fff;
+}
+
+.coachHyrox .coachRibbon {
+  background: #ffed00;
+  color: #111318;
+  border-radius: 2px;
+}
+
+.coachHyrox .coachEyebrow {
+  color: #ffed00;
+}
+
+.coachHyrox .coachDesc,
+.coachHyrox .coachServiceText,
+.coachHyrox .coachNote {
+  color: #b9bcc4;
+}
+
+.coachHyrox .coachListTitle {
+  color: #ffed00;
+}
+
+.coachHyrox .coachService {
+  background: #111318;
+  border-color: #2a2d35;
+  border-left-color: #ffed00;
+  border-radius: 2px;
+}
+
+.coachHyrox .coachList li::before {
+  color: #ffed00;
+}
+
+.coachHyrox .coachAside {
+  background: #0c0d10;
+  border-color: #2a2d35;
+  border-radius: 2px;
+}
+
+.coachHyrox .coachTrial {
+  color: #ffed00;
+}
+
+.coachHyrox .coachPriceAmount {
+  color: #8a8f9c;
+}
+
+.coachHyrox .coachPriceLabel {
+  color: #d4d6dc;
+}
+
+.coachHyrox .coachCta {
+  background: #ffed00;
+  color: #111318;
+  border-radius: 2px;
+}
+
+.coachHyrox .coachCta:hover {
+  background: #fff35a;
+}

@@ -39,6 +39,8 @@ export interface CatalogProduct {
   intervalCount?: number;
   /** Env var that may hold a Stripe Price id. */
   priceEnv: string;
+  /** Virtuagym membership definition activated on purchase (gym products only). */
+  virtuagymMembershipId?: number;
   collectPhone: boolean;
   /** Digital files unlocked after payment. */
   downloads?: readonly DigitalDownload[];
@@ -109,6 +111,7 @@ export const catalog = [
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_1_DIA",
+    virtuagymMembershipId: 383489,
     collectPhone: true,
   },
   {
@@ -121,6 +124,7 @@ export const catalog = [
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_7_DIAS",
+    virtuagymMembershipId: 408613,
     collectPhone: true,
   },
   {
@@ -133,6 +137,7 @@ export const catalog = [
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_5_ACCESOS",
+    virtuagymMembershipId: 408616,
     collectPhone: true,
   },
   {
@@ -144,6 +149,7 @@ export const catalog = [
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_15_ACCESOS",
+    virtuagymMembershipId: 408617,
     collectPhone: true,
   },
   {
@@ -158,6 +164,7 @@ export const catalog = [
     interval: "month",
     intervalCount: 1,
     priceEnv: "STRIPE_PRICE_MENSUAL",
+    virtuagymMembershipId: 408706,
     collectPhone: true,
   },
   {
@@ -172,6 +179,7 @@ export const catalog = [
     interval: "month",
     intervalCount: 3,
     priceEnv: "STRIPE_PRICE_TRIMESTRAL",
+    virtuagymMembershipId: 408729,
     collectPhone: true,
   },
   {
@@ -186,6 +194,7 @@ export const catalog = [
     interval: "month",
     intervalCount: 6,
     priceEnv: "STRIPE_PRICE_SEMESTRAL",
+    virtuagymMembershipId: 408730,
     collectPhone: true,
   },
   {
@@ -200,6 +209,7 @@ export const catalog = [
     interval: "year",
     intervalCount: 1,
     priceEnv: "STRIPE_PRICE_ANUAL",
+    virtuagymMembershipId: 408766,
     collectPhone: true,
   },
   {

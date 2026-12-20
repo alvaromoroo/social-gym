@@ -123,12 +123,9 @@ export async function upsertVirtuagymMember(
     });
 
     if (!response.ok) {
-      console.error(
-        "Virtuagym upsert failed",
-        response.status,
-        await response.text(),
+      throw new Error(
+        `Virtuagym upsert failed: HTTP ${String(response.status)}`,
       );
-      return { skipped: false };
     }
 
     const body = (await response.json()) as {
@@ -143,9 +140,87 @@ export async function upsertVirtuagymMember(
       console.error("Virtuagym invitation failed", error);
     }
 
+    if (memberId === undefined) {
+      throw new Error("Virtuagym upsert returned no member_id");
+    }
     return { skipped: false, memberId };
   } catch (error) {
     console.error("Virtuagym sync failed", error);
-    return { skipped: false };
+    throw error;
+  }
+}
+
+/**
+ * Membership assignment / termination.
+ *
+ * UNVERIFIED: Virtuagym's public API v1 docs are private (api@virtuagym.com)
+ * and read-only probing found no documented membership endpoint. Paths are
+ * therefore configurable and the feature is OFF unless
+ * VIRTUAGYM_ASSIGN_ENABLED=1. Defaults are best guesses; confirm before enabling.
+ */
+export function membershipAssignmentEnabled(): boolean {
+  return process.env.VIRTUAGYM_ASSIGN_ENABLED === "1";
+}
+
+function membershipPath(template: string, memberId: number): string {
+  return template.replace("{memberId}", String(memberId));
+}
+
+export async function assignVirtuagymMembership(input: {
+  memberId: number;
+  membershipId: number;
+  startDate: string;
+  reference: string;
+}): Promise<void> {
+  const creds = credentials();
+  if (creds === null) return;
+  const path = membershipPath(
+    process.env.VIRTUAGYM_ASSIGN_PATH ?? "/member/{memberId}/memberships",
+    input.memberId,
+  );
+  const response = await fetch(endpoint(path, creds), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      membership_id: input.membershipId,
+      start_date: input.startDate,
+      external_reference: input.reference,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Virtuagym membership assignment failed: HTTP ${String(response.status)}`,
+    );
+  }
+}
+
+export async function findVirtuagymMemberId(
+  email: string,
+): Promise<number | undefined> {
+  const creds = credentials();
+  if (creds === null) return undefined;
+  const member = await findByEmail(email, creds);
+  return member?.member_id;
+}
+
+export async function endVirtuagymMembership(input: {
+  memberId: number;
+  endDate: string;
+}): Promise<void> {
+  const creds = credentials();
+  if (creds === null) return;
+  const path = membershipPath(
+    process.env.VIRTUAGYM_END_PATH ?? "/member/{memberId}/memberships/end",
+    input.memberId,
+  );
+  const response = await fetch(endpoint(path, creds), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ end_date: input.endDate }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Virtuagym membership end failed: HTTP ${String(response.status)}`,
+    );
   }
 }

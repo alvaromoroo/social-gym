@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { fulfillCheckoutSession, fulfillInvoicePaid } from "@/lib/fulfillment";
+import {
+  fulfillCheckoutSession,
+  fulfillInvoicePaid,
+  fulfillSubscriptionDeleted,
+  handleInvoicePaymentFailed,
+} from "@/lib/fulfillment";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -41,11 +46,11 @@ export async function POST(request: Request): Promise<NextResponse> {
         break;
       }
       case "invoice.payment_failed": {
-        console.info("Invoice payment failed", event.data.object.id);
+        handleInvoicePaymentFailed(event.data.object);
         break;
       }
       case "customer.subscription.deleted": {
-        console.info("Subscription deleted", event.data.object.id);
+        await fulfillSubscriptionDeleted(event.data.object);
         break;
       }
       default:

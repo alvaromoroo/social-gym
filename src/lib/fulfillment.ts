@@ -8,7 +8,19 @@ import {
 import { createCoachToken } from "@/lib/coach-token";
 import { sendMetaEvent } from "@/lib/meta-capi";
 import { getStripe } from "@/lib/stripe";
-import { upsertVirtuagymMember } from "@/lib/virtuagym";
+import {
+  assignVirtuagymMembership,
+  endVirtuagymMembership,
+  findVirtuagymMemberId,
+  membershipAssignmentEnabled,
+  upsertVirtuagymMember,
+} from "@/lib/virtuagym";
+
+function today(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(
+    new Date(),
+  );
+}
 
 function meta(session: Stripe.Checkout.Session, key: string): string {
   return session.metadata?.[key] ?? "";
@@ -72,12 +84,39 @@ export async function fulfillCheckoutSession(
     (product.type === "gym_pass" || product.type === "membership") &&
     email !== ""
   ) {
-    await upsertVirtuagymMember({
+    // Throws on failure so the webhook answers 500 and Stripe retries.
+    const member = await upsertVirtuagymMember({
       email,
       name,
       phone,
       externalId: customerId,
     });
+    const membershipId = product.virtuagymMembershipId;
+    if (
+      !member.skipped &&
+      member.memberId !== undefined &&
+      membershipId !== undefined &&
+      membershipAssignmentEnabled() &&
+      meta(session, "vgAssigned") !== "1"
+    ) {
+      await assignVirtuagymMembership({
+        memberId: member.memberId,
+        membershipId,
+        startDate: today(),
+        reference: session.id,
+      });
+      // Persist right away so a retry never grants the pass twice.
+      await stripe.checkout.sessions.update(session.id, {
+        metadata: { ...session.metadata, vgAssigned: "1" },
+      });
+      session.metadata = { ...session.metadata, vgAssigned: "1" };
+    } else if (!member.skipped && !membershipAssignmentEnabled()) {
+      console.warn(
+        "Virtuagym membership NOT assigned (VIRTUAGYM_ASSIGN_ENABLED!=1): assign manually",
+        session.id,
+        product.id,
+      );
+    }
   }
 
   if (product?.id === "coach-online") {
@@ -157,12 +196,32 @@ export async function fulfillInvoicePaid(
       console.error("Monthly coach plan renewal failed", error);
     }
   } else if (email !== "") {
-    await upsertVirtuagymMember({
+    const member = await upsertVirtuagymMember({
       email,
       name: invoice.customer_name ?? undefined,
       phone: invoice.customer_phone ?? undefined,
       externalId: customerId || invoice.id,
     });
+    const membershipId = getProduct(
+      subscriptionMeta?.["productId"] ?? "",
+    )?.virtuagymMembershipId;
+    if (
+      !member.skipped &&
+      member.memberId !== undefined &&
+      membershipId !== undefined &&
+      membershipAssignmentEnabled() &&
+      invoice.metadata?.["vgExtended"] !== "1"
+    ) {
+      await assignVirtuagymMembership({
+        memberId: member.memberId,
+        membershipId,
+        startDate: today(),
+        reference: invoice.id,
+      });
+      await getStripe().invoices.update(invoice.id, {
+        metadata: { ...invoice.metadata, vgExtended: "1" },
+      });
+    }
   }
 
   const value =
@@ -182,4 +241,40 @@ export async function fulfillInvoicePaid(
       content_type: "product",
     },
   });
+}
+
+async function subscriptionEmail(
+  subscription: Stripe.Subscription,
+): Promise<string> {
+  const customerId =
+    typeof subscription.customer === "string"
+      ? subscription.customer
+      : subscription.customer.id;
+  const customer = await getStripe().customers.retrieve(customerId);
+  return customer.deleted === true ? "" : (customer.email ?? "");
+}
+
+/** Subscription cancelled: stop the Virtuagym membership from renewing. */
+export async function fulfillSubscriptionDeleted(
+  subscription: Stripe.Subscription,
+): Promise<void> {
+  const product = getProduct(subscription.metadata["productId"] ?? "");
+  if (product?.virtuagymMembershipId === undefined) return;
+  if (!membershipAssignmentEnabled()) {
+    console.warn(
+      "Subscription deleted; end Virtuagym membership manually",
+      subscription.id,
+    );
+    return;
+  }
+  const email = await subscriptionEmail(subscription);
+  if (email === "") return;
+  const memberId = await findVirtuagymMemberId(email);
+  if (memberId === undefined) return;
+  await endVirtuagymMembership({ memberId, endDate: today() });
+}
+
+/** Failed renewal: nothing is extended (we only extend on invoice.paid). */
+export function handleInvoicePaymentFailed(invoice: Stripe.Invoice): void {
+  console.warn("Renewal payment failed; membership not extended", invoice.id);
 }

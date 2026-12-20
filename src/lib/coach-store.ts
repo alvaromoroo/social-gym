@@ -17,6 +17,25 @@ export interface CoachHistoryMessage {
   at: string;
 }
 
+export interface CoachProgressEntry {
+  date: string;
+  text: string;
+}
+
+export interface CoachProfile {
+  objetivo: string;
+  peso: string;
+  altura: string;
+  edad: string;
+  diasDisponibles: string;
+  tiempoPorSesion: string;
+  lesiones: string;
+  alimentacion: string;
+  material: string;
+  notas: string;
+  progreso: CoachProgressEntry[];
+}
+
 export interface CoachPendingMessage {
   text: string;
   receivedAt: string;
@@ -37,6 +56,11 @@ export interface CoachMemberRecord {
   lastPlanSentAt: string;
   history: CoachHistoryMessage[];
   pendingMessages: CoachPendingMessage[];
+  /** Permanent memory: client profile card + rolling summary of old chat. */
+  profile?: CoachProfile;
+  memorySummary?: string;
+  /** Messages already trimmed from history but not yet folded into memorySummary. */
+  unsummarized?: CoachHistoryMessage[];
 }
 
 const TOKENS_STORE = "coach-tokens";
@@ -161,6 +185,243 @@ export async function isSubscriptionActive(
   }
 }
 
+const MAX_PROGRESS_ENTRIES = 60;
+const MAX_SUMMARY_CHARS = 1500;
+const MAX_NOTES_CHARS = 900;
+const MEMORY_SCALAR_FIELDS = [
+  "objetivo",
+  "peso",
+  "altura",
+  "edad",
+  "diasDisponibles",
+  "tiempoPorSesion",
+  "lesiones",
+  "alimentacion",
+  "material",
+] as const;
+
+export function emptyCoachProfile(): CoachProfile {
+  return {
+    objetivo: "",
+    peso: "",
+    altura: "",
+    edad: "",
+    diasDisponibles: "",
+    tiempoPorSesion: "",
+    lesiones: "",
+    alimentacion: "",
+    material: "",
+    notas: "",
+    progreso: [],
+  };
+}
+
+/** Append messages to history, keeping the last MAX_HISTORY_MESSAGES; trimmed ones go to member.unsummarized. */
+function appendHistory(
+  member: CoachMemberRecord,
+  messages: CoachHistoryMessage[],
+): void {
+  const all = [...member.history, ...messages];
+  const dropped = all.slice(0, Math.max(0, all.length - MAX_HISTORY_MESSAGES));
+  member.history = all.slice(-MAX_HISTORY_MESSAGES);
+  if (dropped.length > 0) {
+    member.unsummarized = [...(member.unsummarized ?? []), ...dropped].slice(
+      -80,
+    );
+  }
+}
+
+function profileToText(member: CoachMemberRecord): string {
+  const p = member.profile;
+  const lines: string[] = [];
+  if (p) {
+    const labels: Array<[string, string]> = [
+      ["Objetivo", p.objetivo],
+      ["Peso", p.peso],
+      ["Altura", p.altura],
+      ["Edad", p.edad],
+      ["Días disponibles", p.diasDisponibles],
+      ["Tiempo por sesión", p.tiempoPorSesion],
+      ["Lesiones/molestias", p.lesiones],
+      ["Alimentación (preferencias/alergias)", p.alimentacion],
+      ["Material", p.material],
+      ["Notas", p.notas],
+    ];
+    for (const [label, value] of labels) {
+      if (value.trim() !== "") lines.push(`- ${label}: ${value.trim()}`);
+    }
+    if (p.progreso.length > 0) {
+      lines.push("- Progreso e hitos (fecha: detalle):");
+      for (const e of p.progreso.slice(-25)) {
+        lines.push(`  · ${e.date}: ${e.text}`);
+      }
+    }
+  }
+  const parts: string[] = [];
+  parts.push(
+    lines.length > 0
+      ? `FICHA DEL ALUMNO (memoria permanente):\n${lines.join("\n")}`
+      : "FICHA DEL ALUMNO: aún vacía (no hay datos guardados; pregunta lo esencial poco a poco).",
+  );
+  if ((member.memorySummary ?? "").trim() !== "") {
+    parts.push(
+      `RESUMEN DE LA CONVERSACIÓN ANTIGUA:\n${(member.memorySummary ?? "").trim()}`,
+    );
+  }
+  return parts.join("\n\n");
+}
+
+const MEMORY_USAGE_RULES = [
+  "USO DE LA MEMORIA (muy importante):",
+  "- Usa la ficha y el resumen de forma natural, como un entrenador que de verdad conoce a su alumno: retoma lesiones o molestias, refiérete a logros y marcas previas, felicita el progreso concreto y motiva con sus propios datos.",
+  "- No recites la ficha ni repitas todos los datos en cada mensaje; menciona solo lo que venga a cuento. Nunca suenes a plantilla ni digas «según tu ficha» o «tengo guardado».",
+  "- Si ya tienes un dato (objetivo, lesiones, días…), NO se lo vuelvas a preguntar; pregunta solo lo que falte.",
+].join("\n");
+
+function extractJsonObject(raw: string): Record<string, unknown> | null {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?/i, "")
+    .replace(/```$/, "")
+    .trim();
+  try {
+    const parsed: unknown = JSON.parse(cleaned);
+    if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        const parsed: unknown = JSON.parse(cleaned.slice(start, end + 1));
+        if (parsed !== null && typeof parsed === "object") {
+          return parsed as Record<string, unknown>;
+        }
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function asText(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number") return String(value);
+  return "";
+}
+
+/**
+ * Cheap Gemini call (JSON) that merges new facts from the client's message into
+ * the permanent profile and folds trimmed history into a short rolling summary.
+ * Never throws: memory failures must not break the reply flow.
+ */
+export async function updateMemberMemory(
+  member: CoachMemberRecord,
+  userText: string,
+  coachReply: string,
+): Promise<boolean> {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY ?? "";
+    if (apiKey === "") return false;
+    const model = process.env.COACH_AI_MODEL ?? "gemini-3.5-flash-lite";
+    const profile = member.profile ?? emptyCoachProfile();
+    const toSummarize = member.unsummarized ?? [];
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const instruction = [
+      "Eres el sistema de memoria de un entrenador personal. Recibes la ficha actual de un alumno, el último mensaje del alumno y la respuesta del entrenador.",
+      "Devuelve SOLO un JSON con esta forma exacta (strings vacíos si no hay novedad):",
+      '{"objetivo":"","peso":"","altura":"","edad":"","diasDisponibles":"","tiempoPorSesion":"","lesiones":"","alimentacion":"","material":"","notasNuevas":"","progresoNuevo":[{"date":"AAAA-MM-DD","text":""}],"resumenActualizado":""}',
+      "REGLAS:",
+      "- Rellena un campo SOLO si el ALUMNO ha dado un dato nuevo o ha corregido uno en su mensaje. Si no hay novedad déjalo vacío (se conserva el valor anterior). No inventes nada ni uses datos que solo diga el entrenador.",
+      "- En lesiones, alimentación y material devuelve el valor completo ya fusionado (lo anterior + lo nuevo), conciso.",
+      "- notasNuevas: detalles útiles que no encajan en los campos (horarios, motivación, contexto personal, gustos, eventos como una competición). Frase corta.",
+      "- progresoNuevo: hitos del mensaje del alumno con fecha de hoy (" + todayIso + "): pesos, marcas, tiempos, logros, rachas de entreno, estado de ánimo/energía relevantes. Cada uno una frase corta con el dato concreto. Lista vacía si no hay.",
+      "- resumenActualizado: SOLO si hay 'MENSAJES ANTIGUOS A RESUMIR'; fusiona el resumen previo con esos mensajes en máximo " +
+        String(MAX_SUMMARY_CHARS) +
+        " caracteres (hechos, decisiones, preferencias, evolución). Si no hay mensajes antiguos, déjalo vacío.",
+    ].join("\n");
+
+    const payload = [
+      `FICHA ACTUAL:\n${JSON.stringify(profile)}`,
+      `RESUMEN PREVIO:\n${member.memorySummary ?? ""}`,
+      toSummarize.length > 0
+        ? `MENSAJES ANTIGUOS A RESUMIR:\n${toSummarize.map((m) => `${m.role === "user" ? "Alumno" : "Entrenador"}: ${m.text}`).join("\n")}`
+        : "MENSAJES ANTIGUOS A RESUMIR: (ninguno)",
+      `MENSAJE DEL ALUMNO:\n${userText}`,
+      `RESPUESTA DEL ENTRENADOR:\n${coachReply}`,
+    ].join("\n\n");
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: instruction }] },
+        contents: [{ role: "user", parts: [{ text: payload }] }],
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 1500,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+    if (!response.ok) {
+      console.error("Gemini memory error", response.status);
+      return false;
+    }
+    const data = (await response.json()) as GeminiResponse;
+    const raw =
+      data.candidates?.[0]?.content?.parts
+        ?.map((part) => part.text ?? "")
+        .join("") ?? "";
+    const parsed = extractJsonObject(raw);
+    if (parsed === null) return false;
+
+    const next: CoachProfile = { ...profile, progreso: [...profile.progreso] };
+    for (const field of MEMORY_SCALAR_FIELDS) {
+      const value = asText(parsed[field]);
+      if (value !== "") next[field] = value;
+    }
+    const newNote = asText(parsed.notasNuevas);
+    if (newNote !== "" && !next.notas.includes(newNote)) {
+      next.notas = (next.notas === "" ? newNote : `${next.notas} | ${newNote}`).slice(
+        -MAX_NOTES_CHARS,
+      );
+    }
+    const newProgress = parsed.progresoNuevo;
+    if (Array.isArray(newProgress)) {
+      for (const item of newProgress) {
+        if (item === null || typeof item !== "object") continue;
+        const entry = item as Record<string, unknown>;
+        const text = asText(entry.text);
+        if (text === "") continue;
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(asText(entry.date))
+          ? asText(entry.date)
+          : todayIso;
+        if (next.progreso.some((e) => e.text === text)) continue;
+        next.progreso.push({ date, text });
+      }
+      next.progreso = next.progreso.slice(-MAX_PROGRESS_ENTRIES);
+    }
+    member.profile = next;
+
+    if (toSummarize.length > 0) {
+      const summary = asText(parsed.resumenActualizado);
+      if (summary !== "") {
+        member.memorySummary = summary.slice(0, MAX_SUMMARY_CHARS);
+        member.unsummarized = [];
+      }
+    }
+    return true;
+  } catch (error) {
+    console.error("Memory update failed", error);
+    return false;
+  }
+}
+
 interface GeminiResponse {
   candidates?: Array<{
     content?: {
@@ -201,6 +462,8 @@ async function callGeminiForMember(
   const memberContext = [
     member.name !== "" ? `\nNombre del alumno: ${member.name}.` : "",
     `\nMes actual del alumno en el programa: Mes ${String(member.currentMonth || 1)}.`,
+    `\n\n${profileToText(member)}`,
+    `\n\n${MEMORY_USAGE_RULES}`,
   ].join("");
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -250,6 +513,7 @@ export async function generateWeeklyCheckIn(
     "[INSTRUCCIÓN INTERNA DEL ENTRENADOR — NO LA REPITAS AL ALUMNO]",
     "Escribe un mensaje breve, cercano y natural de seguimiento semanal para este alumno por Telegram (máximo 5-6 líneas).",
     "Salúdale por su nombre si lo tienes, pregúntale cómo ha llevado los entrenamientos y las comidas esta semana, cómo se nota de energía y si está a gusto con el plan actual o le gustaría ajustar algún ejercicio o comida.",
+    "Apóyate en su ficha y su progreso: retoma lo que te contó (lesiones, objetivo, últimos hitos o marcas), felicita un avance concreto si lo hay y pregúntale por ello; no le preguntes datos que ya tienes.",
     "No menciones tecnología ni automatización. Habla como su entrenador personal de Social Gym.",
   ].join("\n");
   return callGeminiForMember(member, prompt, 400);
@@ -263,6 +527,7 @@ export async function generateMonthlyPlanUpdate(
     "[INSTRUCCIÓN INTERNA DEL ENTRENADOR — NO LA REPITAS AL ALUMNO]",
     `Acaba de empezar el Mes ${String(nextMonth)} de entrenamiento del alumno en Coach Online Social Gym.`,
     "Prepara y envíale directamente por Telegram su nuevo bloque mensual actualizado:",
+    "- Parte de su FICHA y su PROGRESO (objetivo, días y tiempo disponibles, material, lesiones, alimentación, marcas e hitos): ajusta cargas y volumen a su evolución real, reconoce sus logros del mes anterior y respeta molestias y preferencias.",
     "- Ten muy en cuenta su objetivo, días disponibles, molestias y todo el feedback del historial del mes anterior (si aún no dio muchos datos, propón una progresión equilibrada de 3-4 días y pídele confirmar si quiere adaptar algún detalle).",
     "- Incluye: 1) Resumen del foco del Mes " +
       String(nextMonth) +
@@ -288,10 +553,7 @@ export async function sendMonthlyPlanUpdateForMember(
   member.lastPlanSentAt = nowIso;
   member.lastCheckInAt = nowIso;
   member.lastRepliedAt = nowIso;
-  member.history = [
-    ...member.history,
-    { role: "coach" as const, text: planText, at: nowIso },
-  ].slice(-MAX_HISTORY_MESSAGES);
+  appendHistory(member, [{ role: "coach" as const, text: planText, at: nowIso }]);
   await saveCoachMember(member);
   return true;
 }
@@ -460,12 +722,12 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         }
 
         const nowIso = new Date().toISOString();
-        member.history = [
-          ...member.history,
+        appendHistory(member, [
           { role: "user" as const, text: combinedText, at: firstPending.receivedAt },
           { role: "coach" as const, text: reply, at: nowIso },
-        ].slice(-MAX_HISTORY_MESSAGES);
+        ]);
         member.pendingMessages = [];
+        await updateMemberMemory(member, combinedText, reply);
         member.lastRepliedAt = nowIso;
         await saveCoachMember(member);
         result.replied += 1;
@@ -497,10 +759,9 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         const nowIso = new Date().toISOString();
         member.lastCheckInAt = nowIso;
         member.lastRepliedAt = nowIso;
-        member.history = [
-          ...member.history,
+        appendHistory(member, [
           { role: "coach" as const, text: checkInText, at: nowIso },
-        ].slice(-MAX_HISTORY_MESSAGES);
+        ]);
         await saveCoachMember(member);
         result.checkInsSent += 1;
       }

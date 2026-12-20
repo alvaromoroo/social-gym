@@ -14,8 +14,10 @@ export interface CoachStickyBarProps {
 }
 
 /**
- * Mobile only: while the Coach card is on screen but its own price block is
- * not, a bottom bar keeps price + button visible (the card is too tall to stick).
+ * Floating bottom bar with price + button. It shows whenever the Coach price
+ * card is not fully visible (below the fixed header) while the pricing
+ * section is on screen: on mobile the card sits under a long list, on desktop
+ * the sticky card leaves with its container.
  */
 export function CoachStickyBar({
   productId,
@@ -27,24 +29,34 @@ export function CoachStickyBar({
   useEffect(() => {
     const hero = document.getElementById("coach-online");
     const aside = document.getElementById("coach-precio");
-    if (hero === null || aside === null) return;
+    const section = document.getElementById("pagos");
+    const nav = document.querySelector("header nav");
+    if (hero === null || aside === null || section === null) return;
 
-    let heroOn = false;
-    let asideOn = false;
-    const update = (): void => {
-      setVisible(heroOn && !asideOn);
+    let frame = 0;
+    const measure = (): void => {
+      frame = 0;
+      const vh = window.innerHeight;
+      const headerBottom = nav?.getBoundingClientRect().bottom ?? 0;
+      const heroRect = hero.getBoundingClientRect();
+      const asideRect = aside.getBoundingClientRect();
+      const sectionRect = section.getBoundingClientRect();
+      const asideFullyVisible =
+        asideRect.top >= headerBottom - 1 && asideRect.bottom <= vh;
+      const heroReached = heroRect.top < vh * 0.9;
+      const sectionOn = sectionRect.bottom > vh * 0.6;
+      setVisible(heroReached && sectionOn && !asideFullyVisible);
     };
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === hero) heroOn = entry.isIntersecting;
-        if (entry.target === aside) asideOn = entry.isIntersecting;
-      }
-      update();
-    });
-    observer.observe(hero);
-    observer.observe(aside);
+    const schedule = (): void => {
+      if (frame === 0) frame = window.requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -56,17 +68,19 @@ export function CoachStickyBar({
       aria-hidden={!visible}
       inert={!visible}
     >
-      <p className={styles.coachBarText}>
-        <span>Prueba gratis</span>
-        <strong>{"9,99\u00a0€ primer\u00a0mes"}</strong>
-      </p>
-      <CheckoutButton
-        productId={productId}
-        label="Empezar mi prueba gratis"
-        className={styles.coachBarCta}
-        value={value}
-        contentName={contentName}
-      />
+      <div className={styles.coachBarInner}>
+        <p className={styles.coachBarText}>
+          <span>Prueba gratis</span>
+          <strong>{"9,99\u00a0€ primer\u00a0mes"}</strong>
+        </p>
+        <CheckoutButton
+          productId={productId}
+          label="Empezar mi prueba gratis"
+          className={styles.coachBarCta}
+          value={value}
+          contentName={contentName}
+        />
+      </div>
     </div>
   );
 }

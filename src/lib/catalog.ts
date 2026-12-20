@@ -308,7 +308,7 @@ export const catalog = [
     id: "coach-online",
     name: "Coach Online Social Gym",
     description:
-      "Todos los planes PDF incluidos desde el día 1 (valorados en 49 €), plan actualizado cada mes, seguimiento semanal y soporte privado diario en tu chat personal. Sin permanencia.",
+      "Todos los PDF personalizados para ti desde el día 1 (valorados en 49 €), que cambian y se actualizan cada mes con tu progreso, seguimiento semanal y soporte privado diario en tu chat personal. Sin permanencia.",
     amountCents: 2900,
     currency: "eur",
     type: "coach",

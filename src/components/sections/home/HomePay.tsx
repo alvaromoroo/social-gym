@@ -39,7 +39,7 @@ const onlineProducts = onlineOrder
 const coachProduct = catalog.find((product) => product.id === "coach-online");
 
 const coachHighlights = [
-  "Todos los planes PDF incluidos desde el día 1 (valorados en 49 €)",
+  "Todos los PDF personalizados para ti desde el día 1 y actualizados cada mes (valorados en 49 €)",
   "Plan actualizado cada mes según tu evolución y resultados",
   "Seguimiento semanal para ver cómo vas y si estás a gusto",
   "Resolución de dudas diarias en tu chat privado con tu coach",

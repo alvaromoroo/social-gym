@@ -67,7 +67,7 @@ export function PlanSelector({
       <p className={styles.onlineDesc}>{selected.description}</p>
       <CheckoutButton
         productId={selected.id}
-        label={`Comprar · ${String(euros)}\u00a0€`}
+        label="Empezar hoy"
         className={styles.cardCta}
         value={euros}
         contentName={selected.name}

@@ -79,8 +79,7 @@ export function CoachStickyBar({
     >
       <div className={styles.coachBarInner}>
         <p className={styles.coachBarText}>
-          Prueba GRATIS · <s>{"9,99\u00a0€"}</s>{" "}
-          <strong>{"0\u00a0€ hoy"}</strong>
+          Prueba GRATIS · <s>{"9,99\u00a0€"}</s> primer mes
         </p>
         <CheckoutButton
           productId={productId}

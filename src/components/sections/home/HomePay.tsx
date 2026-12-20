@@ -145,7 +145,6 @@ export function HomePay(): ReactElement {
                     <s className={styles.coachPriceAmount}>
                       {"9,99\u00a0€"}
                     </s>
-                    <span className={styles.coachToday}>{"0\u00a0€ hoy"}</span>
                   </span>
                   <span className={styles.coachPriceLabel}>primer mes</span>
                 </p>
@@ -179,7 +178,7 @@ export function HomePay(): ReactElement {
               <p className={styles.cardNote}>{pass.note}</p>
               <CheckoutButton
                 productId={pass.id}
-                label={`Pagar ${pass.price}`}
+                label="Empezar hoy"
                 className={styles.cardCta}
                 contentName={pass.name}
               />
@@ -209,7 +208,7 @@ export function HomePay(): ReactElement {
                   <p className={styles.hyroxPrice}>{`${String(euros)} €`}</p>
                   <CheckoutButton
                     productId={product.id}
-                    label={`COMPRAR · ${String(euros)} €`}
+                    label="Empezar hoy"
                     className={styles.hyroxCta}
                     value={euros}
                     contentName={product.name}
@@ -245,7 +244,7 @@ export function HomePay(): ReactElement {
                 <p className={styles.onlineDesc}>{packProduct.description}</p>
                 <CheckoutButton
                   productId={packProduct.id}
-                  label={`Comprar · ${String(packProduct.amountCents / 100)}\u00a0€`}
+                  label="Empezar hoy"
                   className={styles.cardCta}
                   value={packProduct.amountCents / 100}
                   contentName={packProduct.name}

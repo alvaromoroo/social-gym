@@ -595,13 +595,6 @@
   text-decoration-thickness: 2px;
 }
 
-.coachToday {
-  font-family: var(--font-nav);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--pay-accent);
-}
-
 .coachPriceLabel {
   display: block;
   font-family: var(--font-nav);
@@ -715,11 +708,6 @@
   color: #8a8f9c;
   font-weight: 500;
   text-decoration: line-through;
-}
-
-.coachBarText strong {
-  font-weight: 800;
-  color: var(--pay-ink);
 }
 
 .coachBarInner {

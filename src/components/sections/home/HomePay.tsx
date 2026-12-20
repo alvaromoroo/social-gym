@@ -129,9 +129,7 @@ export function HomePay(): ReactElement {
                   {"9,99\u00a0€"}
                   <span>el primer mes</span>
                 </p>
-                <p className={styles.coachThen}>
-                  {"después 29,99\u00a0€/mes"}
-                </p>
+                <p className={styles.coachThen}>{"después 29,99\u00a0€/mes"}</p>
                 <CheckoutButton
                   productId={coachProduct.id}
                   label={"Empezar con mi Coach\n29,99\u00a0€/mes"}

@@ -53,13 +53,23 @@ const planOptions: PlanOption[] = [
 
 const coachProduct = catalog.find((product) => product.id === "coach-online");
 
-const coachPrograms = [
+const coachGoals = [
+  "Perder peso",
+  "Ganar fuerza",
+  "Ponerte en forma",
+  "HYROX (opcional)",
+];
+
+const coachEveryday = [
   "Plan de Fuerza · 8 Semanas",
   "Plan Pérdida de Peso · 8 Semanas",
-  "Plan de Alimentación HYROX",
-  "Plan Oficial 8 Semanas HYROX (Open, Pro y Parejas)",
-  "Guía de Estrategia, Ritmos y Transiciones HYROX",
-  "Simulacro HYROX",
+];
+
+const coachPrograms = [
+  "Alimentación para competir",
+  "Plan oficial de 8 semanas (Open, Pro y Parejas)",
+  "Guía de estrategia, ritmos y transiciones",
+  "Simulacro de competición",
 ];
 
 const coachExtras = [
@@ -108,9 +118,24 @@ export function HomePay(): ReactElement {
                 </p>
                 <h2 id="coach-online-titulo">{coachProduct.name}</h2>
                 <p className={styles.coachDesc}>
-                  Todo lo que necesitas para llegar a tu objetivo, con un
-                  entrenador de verdad a tu lado cada día.
+                  Perder peso, ganar fuerza o ponerte en forma a tu ritmo, con
+                  un entrenador de verdad a tu lado cada día.
                 </p>
+
+                <fieldset className={styles.coachGoals}>
+                  <legend>Tú eliges tu objetivo</legend>
+                  {coachGoals.map((goal, i) => (
+                    <label key={goal}>
+                      <input
+                        type="radio"
+                        name="coach-objetivo"
+                        value={goal}
+                        defaultChecked={i === 0}
+                      />
+                      <span>{goal}</span>
+                    </label>
+                  ))}
+                </fieldset>
 
                 <div className={styles.coachService}>
                   <p className={styles.coachServiceTitle}>
@@ -125,15 +150,44 @@ export function HomePay(): ReactElement {
                   Incluye todos los planes de esta página
                 </p>
                 <ul className={styles.coachList}>
-                  {coachPrograms.map((item) => (
-                    <li key={item}>{item}</li>
+                  {coachEveryday.map((item) => (
+                    <li key={item}>
+                      <span>{item}</span>
+                    </li>
                   ))}
+                </ul>
+                <p className={styles.coachHyroxNote}>
+                  Y si algún día te animas con HYROX, también lo preparamos
+                  contigo:
+                </p>
+                <ul className={styles.coachList}>
+                  {coachPrograms.map((item) => {
+                    const cut = item.indexOf(" (");
+                    return (
+                      <li key={item}>
+                        <span>
+                          {cut === -1 ? (
+                            item
+                          ) : (
+                            <>
+                              {item.slice(0, cut)}
+                              <span style={{ display: "block" }}>
+                                {item.slice(cut + 1)}
+                              </span>
+                            </>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 <p className={styles.coachListTitle}>Y además</p>
                 <ul className={styles.coachList}>
                   {coachExtras.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                      <span>{item}</span>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -142,9 +196,7 @@ export function HomePay(): ReactElement {
                 <p className={styles.coachTrial}>Prueba gratis</p>
                 <p className={styles.coachPriceBlock}>
                   <span className={styles.coachPriceRow}>
-                    <s className={styles.coachPriceAmount}>
-                      {"9,99\u00a0€"}
-                    </s>
+                    <s className={styles.coachPriceAmount}>{"9,99\u00a0€"}</s>
                   </span>
                   <span className={styles.coachPriceLabel}>primer mes</span>
                 </p>

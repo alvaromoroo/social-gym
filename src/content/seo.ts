@@ -67,6 +67,14 @@ export const pageSeo = {
     primaryKeyword: "plan entrenamiento hyrox",
     secondaryKeywords: ["programa hyrox 8 semanas", "guia hyrox"],
   },
+  "/coach": {
+    title: "Tu chat con tu coach | Social Gym",
+    description:
+      "Chat privado con tu entrenador de Coach Online Social Gym. Acceso exclusivo para alumnos.",
+    path: "/coach",
+    primaryKeyword: "",
+    secondaryKeywords: [],
+  },
   "/gracias": {
     title: "Pago confirmado | Social Gym",
     description:

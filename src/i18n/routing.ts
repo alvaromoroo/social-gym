@@ -43,6 +43,7 @@ export const routing = defineRouting({
     "/oferta-7-dias": { es: "/oferta-7-dias", en: "/7-day-offer" },
     "/hyrox-programas": { es: "/hyrox-programas", en: "/hyrox-programs" },
     "/gracias": { es: "/gracias", en: "/thanks" },
+    "/coach": "/coach",
     "/disciplinas": { es: "/disciplinas", en: "/disciplines" },
     "/disciplinas/hyrox": {
       es: "/disciplinas/hyrox",

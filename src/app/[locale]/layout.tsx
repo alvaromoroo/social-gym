@@ -92,7 +92,7 @@ export default async function LocaleLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var p=location.pathname.replace(/\\/(es|en)(?=\\/|$)/,'')||'/';var r=document.documentElement;if(p==='/pagar'||p==='/pay'||p==='/membresias'||p==='/memberships'||p==='/pase-prueba'||p==='/trial-pass'||p==='/oferta-7-dias'||p==='/7-day-offer'||p==='/gracias'||p==='/thanks'){r.setAttribute('data-conversion','light');}if(p==='/hyrox-programas'||p==='/hyrox-programs'){r.setAttribute('data-conversion','hyrox');}if(p==='/pase-prueba'||p==='/trial-pass'||p==='/oferta-7-dias'||p==='/7-day-offer'||p==='/hyrox-programas'||p==='/hyrox-programs'||p==='/gracias'||p==='/thanks'){r.setAttribute('data-landing','');}})();",
+              "(function(){var p=location.pathname.replace(/\\/(es|en)(?=\\/|$)/,'')||'/';var r=document.documentElement;if(p==='/pagar'||p==='/pay'||p==='/membresias'||p==='/memberships'||p==='/pase-prueba'||p==='/trial-pass'||p==='/oferta-7-dias'||p==='/7-day-offer'||p==='/gracias'||p==='/thanks'||p==='/coach'){r.setAttribute('data-conversion','light');}if(p==='/hyrox-programas'||p==='/hyrox-programs'){r.setAttribute('data-conversion','hyrox');}if(p==='/pase-prueba'||p==='/trial-pass'||p==='/oferta-7-dias'||p==='/7-day-offer'||p==='/hyrox-programas'||p==='/hyrox-programs'||p==='/gracias'||p==='/thanks'||p==='/coach'){r.setAttribute('data-landing','');}})();",
           }}
         />
         <NextIntlClientProvider>

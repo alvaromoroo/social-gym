@@ -42,7 +42,7 @@ const coachHighlights = [
   "Todos los planes PDF incluidos desde el día 1 (valorados en 49 €)",
   "Plan actualizado cada mes según tu evolución y resultados",
   "Seguimiento semanal para ver cómo vas y si estás a gusto",
-  "Resolución de dudas diarias en chat privado por Telegram",
+  "Resolución de dudas diarias en tu chat privado con tu coach",
   "Entreno y alimentación adaptados a tu objetivo y horario",
   "Sin permanencia: menos de 1 €/día, cancela en 1 clic",
 ];
@@ -180,7 +180,7 @@ export function HomePay(): ReactElement {
                   <span>/mes</span>
                 </p>
                 <p className={styles.coachNote}>
-                  Descarga los 8 PDFs al instante + abre tu chat privado en Telegram.
+                  Descarga los 8 PDFs al instante + abre tu chat privado con tu coach.
                 </p>
                 <CheckoutButton
                   productId={coachProduct.id}

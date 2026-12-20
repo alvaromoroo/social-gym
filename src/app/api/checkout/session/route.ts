@@ -69,6 +69,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const name = session.customer_details?.name ?? session.metadata?.["name"] ?? "";
 
     let coachTelegramUrl = "";
+    let coachChatUrl = "";
     if (product?.id === "coach-online") {
       try {
         const token = createCoachToken(session.id);
@@ -84,6 +85,7 @@ export async function GET(request: Request): Promise<NextResponse> {
           console.warn("Could not persist coach token in Blobs", err);
         });
         coachTelegramUrl = telegramCoachDeepLink(token);
+        coachChatUrl = `/coach?t=${encodeURIComponent(token)}`;
       } catch (err) {
         console.error("Failed generating coach link", err);
       }
@@ -112,6 +114,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       downloads,
       digitalUnlocked: downloads.length > 0,
       coachTelegramUrl: coachTelegramUrl || undefined,
+      coachChatUrl: coachChatUrl || undefined,
     });
   } catch (error) {
     console.error("Session lookup failed", error);

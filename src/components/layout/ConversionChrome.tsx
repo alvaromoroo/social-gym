@@ -9,6 +9,7 @@ const LANDING = new Set([
   "/oferta-7-dias",
   "/hyrox-programas",
   "/gracias",
+  "/coach",
 ]);
 
 const LIGHT = new Set(["/membresias", "/pagar"]);

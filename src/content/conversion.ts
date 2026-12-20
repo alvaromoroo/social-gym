@@ -21,7 +21,7 @@ export const conversion = {
     onlineKicker: "Entrena desde cualquier punto de España",
     onlineTitle: "Programas Online y Coach Privado",
     onlineLead:
-      "Planes descargables en PDF para empezar hoy mismo o seguimiento privado mensual con tu Coach Online por Telegram.",
+      "Planes descargables en PDF para empezar hoy mismo o seguimiento privado mensual con tu Coach Online en un chat personal.",
     hyroxMore: "Ver la tienda HYROX →",
   },
   trial: {
@@ -160,10 +160,10 @@ export const conversion = {
       "Tus archivos están listos. Guárdalos en el móvil o en el ordenador. Si un enlace falla, escríbenos y te lo reenviamos.",
     coachTitle: "Pago confirmado. Activa tu Coach Online.",
     coachLead:
-      "Tu suscripción mensual a Coach Online Social Gym ya está activa. Abre Telegram para iniciar tu seguimiento privado.",
-    coachCta: "Abrir mi Coach Online en Telegram",
+      "Tu suscripción mensual a Coach Online Social Gym ya está activa. Abre tu chat privado y elige a tu entrenador o entrenadora para empezar.",
+    coachCta: "Abrir mi chat con tu coach",
     coachSteps: [
-      "Pulsa el botón superior para abrir tu chat privado en Telegram y toca «Iniciar».",
+      "Pulsa el botón superior para abrir tu chat privado y elige con quién prefieres entrenar: Dani o Lucía.",
       "Cuéntanos tu objetivo, días disponibles y peso/altura; recibirás tus primeras pautas personalizadas en unos 30 minutos.",
     ],
     upsellEyebrow: "Oferta 7 días",

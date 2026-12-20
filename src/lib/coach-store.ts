@@ -177,7 +177,7 @@ async function callGeminiForMember(
     return null;
   }
 
-  const model = process.env.COACH_AI_MODEL ?? "gemini-2.5-flash";
+  const model = process.env.COACH_AI_MODEL ?? "gemini-3.5-flash-lite";
   const contents: Array<{
     role: "user" | "model";
     parts: Array<{ text: string }>;

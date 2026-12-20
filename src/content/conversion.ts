@@ -19,9 +19,9 @@ export const conversion = {
     hyroxLead:
       "Plan de 8 semanas, alimentación HYROX, guía de estrategia y pack completo. Pagas y descargas al momento.",
     onlineKicker: "Entrena desde cualquier punto de España",
-    onlineTitle: "Programas Online y Coach Privado",
+    onlineTitle: "Programas online en PDF",
     onlineLead:
-      "Planes descargables en PDF para empezar hoy mismo o seguimiento privado mensual con tu entrenador por WhatsApp.",
+      "Planes descargables en PDF para empezar hoy mismo. Todos están incluidos en el Coach Online.",
     hyroxMore: "Ver la tienda HYROX →",
   },
   trial: {

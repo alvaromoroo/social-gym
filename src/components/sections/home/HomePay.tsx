@@ -38,13 +38,20 @@ const onlineProducts = onlineOrder
 
 const coachProduct = catalog.find((product) => product.id === "coach-online");
 
-const coachHighlights = [
-  "Todos los PDF personalizados para ti desde el día 1 y actualizados cada mes (valorados en 49 €)",
+const coachPrograms = [
+  "Plan de Fuerza · 8 Semanas",
+  "Plan Pérdida de Peso · 8 Semanas",
+  "Plan de Alimentación HYROX",
+  "Plan Oficial 8 Semanas HYROX (Open, Pro y Parejas)",
+  "Guía de Estrategia, Ritmos y Transiciones HYROX",
+  "Simulacro HYROX",
+];
+
+const coachExtras = [
+  "Todos los PDF personalizados para ti desde el día 1",
   "Plan actualizado cada mes según tu evolución y resultados",
-  "Seguimiento semanal para ver cómo vas y si estás a gusto",
-  "Resolución de dudas diarias por WhatsApp con tu entrenador",
   "Entreno y alimentación adaptados a tu objetivo y horario",
-  "2 días gratis con tarjeta; cancela cuando quieras desde tu cuenta",
+  "Dudas resueltas por WhatsApp con tu entrenador, a cualquier hora",
 ];
 
 export function HomePay(): ReactElement {
@@ -55,9 +62,12 @@ export function HomePay(): ReactElement {
       <div className={styles.shell}>
         <p className={styles.kicker}>{copy.kicker}</p>
         <h1 className={styles.title} id="pagos-titulo">
-          {copy.passesTitle}
+          Elige cómo quieres entrenar
         </h1>
-        <p className={styles.lead}>{copy.lead}</p>
+        <p className={styles.lead}>
+          Entrena con tu coach personal o prueba el club con un bono. Pago
+          seguro con tarjeta, Apple Pay o Google Pay.
+        </p>
 
         <ul className={styles.trust}>
           {copy.trust.map((row) => (
@@ -69,6 +79,76 @@ export function HomePay(): ReactElement {
           ))}
         </ul>
 
+        {coachProduct !== undefined ? (
+          <article
+            className={styles.coachHero}
+            id="coach-online"
+            aria-labelledby="coach-online-titulo"
+          >
+            <p className={styles.coachRibbon}>Recomendado · Más completo</p>
+            <div className={styles.coachGrid}>
+              <div className={styles.coachMain}>
+                <p className={styles.coachEyebrow}>
+                  Tu entrenador personal · Marcos
+                </p>
+                <h2 id="coach-online-titulo">{coachProduct.name}</h2>
+                <p className={styles.coachDesc}>
+                  Todo lo que necesitas para llegar a tu objetivo, con un
+                  entrenador de verdad a tu lado cada día.
+                </p>
+
+                <div className={styles.coachService}>
+                  <p className={styles.coachServiceTitle}>
+                    Servicio personalizado 24/7 por WhatsApp
+                  </p>
+                  <p className={styles.coachServiceText}>
+                    con seguimiento diario de tu entrenador
+                  </p>
+                </div>
+
+                <p className={styles.coachListTitle}>
+                  Incluye todo lo anterior: los programas de esta página
+                </p>
+                <ul className={styles.coachList}>
+                  {coachPrograms.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+
+                <p className={styles.coachListTitle}>Y además</p>
+                <ul className={styles.coachList}>
+                  {coachExtras.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className={styles.coachAside}>
+                <p className={styles.coachTrial}>2 días gratis</p>
+                <p className={styles.coachPrice}>
+                  {"9,99\u00a0€"}
+                  <span>el primer mes</span>
+                </p>
+                <p className={styles.coachThen}>
+                  {"después 29,99\u00a0€/mes"}
+                </p>
+                <CheckoutButton
+                  productId={coachProduct.id}
+                  label={"Empezar con mi Coach\n29,99\u00a0€/mes"}
+                  className={styles.coachCta}
+                  value={coachProduct.amountCents / 100}
+                  contentName={coachProduct.name}
+                />
+                <p className={styles.coachNote}>
+                  Con tarjeta, sin cargo durante los 2 días de prueba. Cancela
+                  cuando quieras desde tu cuenta. Oferta por tiempo limitado.
+                </p>
+              </div>
+            </div>
+          </article>
+        ) : null}
+
+        <h2 className={styles.passesTitle}>{copy.passesTitle}</h2>
         <div className={styles.grid}>
           {homePasses.map((pass) => (
             <article key={pass.id} className={styles.card}>
@@ -159,39 +239,6 @@ export function HomePay(): ReactElement {
               );
             })}
           </div>
-
-          {coachProduct !== undefined ? (
-            <article className={styles.coachCard} id="coach-online">
-              <div className={styles.coachMain}>
-                <p className={styles.coachBadge}>
-                  La opción más rentable · Todo incluido por menos de 1 €/día
-                </p>
-                <h3>{coachProduct.name}</h3>
-                <p className={styles.coachDesc}>{coachProduct.description}</p>
-                <ul className={styles.coachList}>
-                  {coachHighlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className={styles.coachAside}>
-                <p className={styles.coachPrice}>
-                  {"9,99 €"}
-                  <span>el primer mes</span>
-                </p>
-                <p className={styles.coachNote}>
-                  2 días gratis, después 9,99 € el primer mes y 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Oferta por tiempo limitado.
-                </p>
-                <CheckoutButton
-                  productId={coachProduct.id}
-                  label="Empezar con mi Coach · 29,99 €/mes"
-                  className={styles.cardCta}
-                  value={coachProduct.amountCents / 100}
-                  contentName={coachProduct.name}
-                />
-              </div>
-            </article>
-          ) : null}
         </div>
       </div>
     </section>

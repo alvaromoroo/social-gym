@@ -60,6 +60,15 @@ export function CoachStickyBar({
     };
   }, []);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (visible) root.setAttribute("data-coach-bar", "");
+    else root.removeAttribute("data-coach-bar");
+    return () => {
+      root.removeAttribute("data-coach-bar");
+    };
+  }, [visible]);
+
   return (
     <div
       className={

@@ -668,7 +668,7 @@
   left: 0;
   z-index: 30;
   /* Right gap keeps the floating WhatsApp button clear of the CTA. */
-  padding: 10px 76px calc(10px + env(safe-area-inset-bottom, 0px)) 16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--pay-line);
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 -8px 24px rgba(17, 19, 24, 0.08);
@@ -713,6 +713,11 @@
 }
 
 @media (min-width: 760px) {
+  .coachBar {
+    /* Right gap keeps the floating WhatsApp button clear of the CTA. */
+    padding-right: 130px;
+  }
+
   .coachBarInner > div {
     flex: 0 0 280px;
   }

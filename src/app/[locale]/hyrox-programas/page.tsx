@@ -55,7 +55,7 @@ export default async function HyroxProgramasPage({
                 </p>
                 <CheckoutButton
                   productId={product.id}
-                  label={`Comprar · ${String(product.amountCents / 100)} €`}
+                  label="Empezar hoy"
                   value={product.amountCents / 100}
                   contentName={product.name}
                 />

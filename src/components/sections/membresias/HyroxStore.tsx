@@ -42,7 +42,7 @@ export function HyroxStore(): ReactElement {
             <p className={styles.planPitch}>{product.description}</p>
             <CheckoutButton
               productId={product.id}
-              label={`Comprar · ${String(product.amountCents / 100)} €`}
+              label="Empezar hoy"
               className={styles.planAction}
               value={product.amountCents / 100}
               contentName={product.name}

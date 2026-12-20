@@ -94,7 +94,7 @@ export default async function OfertaSieteDiasPage({
             <p className={styles.body}>{copy.upsellBody}</p>
             <CheckoutButton
               productId="mensual"
-              label="Pasar a mensual · 50 €"
+              label="Pasar a mensual"
               value={50}
               contentName="Cuota Mensual"
             />

@@ -83,7 +83,7 @@ export default async function PasePruebaPage({
             <p className={styles.body}>{copy.reverseBody}</p>
             <CheckoutButton
               productId="mensual"
-              label="Pasar a mensual · 50 €"
+              label="Pasar a mensual"
               value={50}
               contentName="Cuota Mensual"
             />

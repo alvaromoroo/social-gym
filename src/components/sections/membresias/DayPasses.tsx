@@ -48,7 +48,7 @@ export function DayPasses(): ReactElement {
             {mode === "stripe" ? (
               <CheckoutButton
                 productId={pass.id}
-                label={`Comprar ${pass.name.toLowerCase()}`}
+                label="Empezar hoy"
                 className={styles.planAction}
                 contentName={pass.name}
               />

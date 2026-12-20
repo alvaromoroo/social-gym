@@ -158,9 +158,9 @@ export const conversion = {
     digitalTitle: "Pago confirmado. Descarga ahora.",
     digitalLead:
       "Tus archivos están listos. Guárdalos en el móvil o en el ordenador. Si un enlace falla, escríbenos y te lo reenviamos.",
-    coachTitle: "Pago confirmado. Activa tu Coach Online.",
+    coachTitle: "Listo. Activa tu Coach Online.",
     coachLead:
-      "Tu suscripción mensual a Coach Online Social Gym ya está activa. Abre WhatsApp y escribe a Marcos, tu entrenador, para empezar tu seguimiento privado.",
+      "Tu prueba de 2 días gratis ya está activa: 2 días gratis, después 9,99 € el primer mes y 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Abre WhatsApp y escribe a Marcos, tu entrenador, para empezar tu seguimiento privado.",
     coachCta: "Escribir a Marcos por WhatsApp",
     coachSteps: [
       "Pulsa el botón superior: se abre tu chat con Marcos en WhatsApp con tu código ya escrito. Solo tienes que enviarlo.",

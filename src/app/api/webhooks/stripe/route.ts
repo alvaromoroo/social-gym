@@ -49,6 +49,11 @@ export async function POST(request: Request): Promise<NextResponse> {
         handleInvoicePaymentFailed(event.data.object);
         break;
       }
+      case "customer.subscription.trial_will_end": {
+        // Informational: the trial ends in ~3 days (here, within the 2-day trial it fires at once).
+        console.info("Trial will end", event.data.object.id);
+        break;
+      }
       case "customer.subscription.deleted": {
         await fulfillSubscriptionDeleted(event.data.object);
         break;

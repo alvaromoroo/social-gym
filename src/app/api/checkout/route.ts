@@ -57,6 +57,35 @@ function lineItem(
   return { price_data: priceData, quantity: 1 };
 }
 
+const COACH_FIRST_MONTH_COUPON = "coach-online-primer-mes-999";
+
+/**
+ * Coupon of (recurring price - first cycle price), duration "once". Attached to a
+ * subscription that starts with a free trial it is applied to the first
+ * invoice with an amount, i.e. the one after the trial (verified in Stripe test mode).
+ */
+async function firstCycleCoupon(
+  stripe: Stripe,
+  product: NonNullable<ReturnType<typeof getProduct>>,
+): Promise<string> {
+  const amountOff = product.amountCents - (product.firstCycleCents ?? 0);
+  const id = `${COACH_FIRST_MONTH_COUPON}-${String(amountOff)}`;
+  try {
+    const existing = await stripe.coupons.retrieve(id);
+    if (existing.valid) return existing.id;
+  } catch {
+    // not created yet
+  }
+  const coupon = await stripe.coupons.create({
+    id,
+    amount_off: amountOff,
+    currency: "eur",
+    duration: "once",
+    name: "Primer mes 9,99 EUR",
+  });
+  return coupon.id;
+}
+
 async function upsellDiscount(
   stripe: Stripe,
   previousSessionId: string,
@@ -153,6 +182,29 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (product.mode === "payment") params.customer_creation = "always";
   if (product.mode === "subscription") {
     params.subscription_data = { metadata };
+    if (product.trialDays !== undefined) {
+      params.subscription_data.trial_period_days = product.trialDays;
+      params.payment_method_collection = "always";
+    }
+  }
+
+  let firstCycleDiscount = false;
+  if (
+    product.mode === "subscription" &&
+    product.trialDays !== undefined &&
+    product.firstCycleCents !== undefined
+  ) {
+    try {
+      params.discounts = [{ coupon: await firstCycleCoupon(stripe, product) }];
+      params.allow_promotion_codes = false;
+      firstCycleDiscount = true;
+    } catch (error) {
+      console.error("First cycle coupon failed", error);
+      return NextResponse.json(
+        { error: "No se ha podido iniciar el pago. Inténtalo de nuevo." },
+        { status: 502 },
+      );
+    }
   }
 
   if (
@@ -170,7 +222,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     } catch (error) {
       console.error("Upsell coupon failed", error);
     }
-  } else if (body.couponCode) {
+  } else if (body.couponCode && !firstCycleDiscount) {
     params.discounts = [{ coupon: body.couponCode }];
     params.allow_promotion_codes = false;
   }

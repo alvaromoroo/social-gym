@@ -113,7 +113,9 @@ export function ThanksClient({
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.lead}>{lead}</p>
       <p className={styles.body}>
-        {`${order.productName} · ${order.amountTotal.toFixed(2).replace(".", ",")} €`}
+        {coach
+          ? `${order.productName} · 2 días gratis, después 9,99 € el primer mes y 29,99 €/mes`
+          : `${order.productName} · ${order.amountTotal.toFixed(2).replace(".", ",")} €`}
       </p>
 
       {coach ? (

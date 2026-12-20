@@ -73,7 +73,9 @@ export async function fulfillCheckoutSession(
   const phone = customerPhone(session);
   const eventId = meta(session, "eventId") || session.id;
   const value =
-    typeof session.amount_total === "number" ? session.amount_total / 100 : 0;
+    typeof session.amount_total === "number" && session.amount_total > 0
+      ? session.amount_total / 100
+      : (product?.firstCycleCents ?? 0) / 100;
   const customerId =
     typeof session.customer === "string"
       ? session.customer

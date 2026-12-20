@@ -44,7 +44,7 @@ const coachHighlights = [
   "Seguimiento semanal para ver cómo vas y si estás a gusto",
   "Resolución de dudas diarias por WhatsApp con tu entrenador",
   "Entreno y alimentación adaptados a tu objetivo y horario",
-  "Sin permanencia: menos de 1 €/día, cancela en 1 clic",
+  "2 días gratis con tarjeta; cancela cuando quieras desde tu cuenta",
 ];
 
 export function HomePay(): ReactElement {
@@ -176,15 +176,15 @@ export function HomePay(): ReactElement {
               </div>
               <div className={styles.coachAside}>
                 <p className={styles.coachPrice}>
-                  {`${String(coachProduct.amountCents / 100)} €`}
-                  <span>/mes</span>
+                  {"9,99 €"}
+                  <span>el primer mes</span>
                 </p>
                 <p className={styles.coachNote}>
-                  Descarga los 8 PDFs al instante + escribe a tu entrenador por WhatsApp.
+                  2 días gratis, después 9,99 € el primer mes y 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Oferta por tiempo limitado.
                 </p>
                 <CheckoutButton
                   productId={coachProduct.id}
-                  label="Empezar con mi Coach · 29 €/mes"
+                  label="Empezar con mi Coach · 29,99 €/mes"
                   className={styles.cardCta}
                   value={coachProduct.amountCents / 100}
                   contentName={coachProduct.name}

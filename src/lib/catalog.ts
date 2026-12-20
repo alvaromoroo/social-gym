@@ -42,6 +42,10 @@ export interface CatalogProduct {
   /** Virtuagym membership definition activated on purchase (gym products only). */
   virtuagymMembershipId?: number;
   collectPhone: boolean;
+  /** Free trial days (card required, nothing charged during the trial). */
+  trialDays?: number;
+  /** Amount in cents charged for the first billing cycle after the trial. */
+  firstCycleCents?: number;
   /** Digital files unlocked after payment. */
   downloads?: readonly DigitalDownload[];
 }
@@ -318,8 +322,8 @@ export const catalog = [
     id: "coach-online",
     name: "Coach Online Social Gym",
     description:
-      "Todos los PDF personalizados para ti desde el día 1 (valorados en 49 €), que cambian y se actualizan cada mes con tu progreso, seguimiento semanal y soporte privado diario por WhatsApp con tu entrenador. Sin permanencia.",
-    amountCents: 2900,
+      "Todos los PDF personalizados para ti desde el día 1 (valorados en 49 €), que cambian y se actualizan cada mes con tu progreso, seguimiento semanal y soporte privado diario por WhatsApp con tu entrenador. 2 días gratis, después 9,99 € el primer mes y 29,99 €/mes.",
+    amountCents: 2999,
     currency: "eur",
     type: "coach",
     mode: "subscription",
@@ -327,6 +331,8 @@ export const catalog = [
     intervalCount: 1,
     priceEnv: "STRIPE_PRICE_COACH_ONLINE",
     collectPhone: false,
+    trialDays: 2,
+    firstCycleCents: 999,
     downloads: [
       hyroxAlimentacionDownload,
       fuerzaDownload,

@@ -97,7 +97,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       productName: product?.name ?? productId,
       productType: product?.type ?? session.metadata?.["productType"] ?? "",
       amountTotal:
-        typeof session.amount_total === "number"
+        typeof session.amount_total === "number" && session.amount_total > 0
           ? eurosFromCents(session.amount_total)
           : product
             ? eurosFromCents(product.amountCents)

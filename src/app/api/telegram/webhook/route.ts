@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 
 import {
+  COACH_CHANGE_REGEX,
+  type CoachMemberRecord,
+  answerCallbackQuery,
+  applyCoachChoice,
   getCoachMember,
+  isCoachId,
+  removeMessageKeyboard,
+  sendCoachChoicePrompt,
   getCoachToken,
   isSubscriptionActive,
   saveCoachMember,
@@ -13,6 +20,14 @@ import { getStripe, stripeConfigured } from "@/lib/stripe";
 export const runtime = "nodejs";
 
 interface TelegramUpdate {
+  callback_query?: {
+    id?: string;
+    data?: string;
+    message?: {
+      message_id?: number;
+      chat?: { id?: number };
+    };
+  };
   message?: {
     chat?: {
       id?: number;
@@ -23,15 +38,8 @@ interface TelegramUpdate {
   };
 }
 
-const WELCOME_MESSAGE = [
-  "¡Hola! Bienvenido a Coach Online Social Gym.",
-  "A partir de ahora trabajamos juntos por aquí: entrenamientos, progresiones, alimentación y cualquier duda que tengas sobre tu rutina o tu preparación HYROX.",
-  "Para empezar a ajustarlo todo a ti, cuéntame en un mensaje:",
-  "1. Tu objetivo principal (fuerza, perder grasa, preparar HYROX o mejorar forma general).",
-  "2. Tu nivel actual y cuántos días a la semana puedes entrenar.",
-  "3. Tu peso, altura y si tienes alguna molestia o lesión.",
-  "En cuanto lo lea te preparo tus primeras pautas.",
-].join("\n\n");
+const WELCOME_INTRO =
+  "¡Hola! Bienvenido a Coach Online Social Gym 💪 A partir de ahora trabajamos juntos por aquí: entrenamientos, progresiones, alimentación y cualquier duda sobre tu rutina o tu preparación HYROX.";
 
 const INACTIVE_MESSAGE =
   "Hola, este canal es exclusivo para alumnos activos de Coach Online Social Gym. Si quieres activar o renovar tu seguimiento personalizado, puedes hacerlo aquí: https://socialgym.club/pagar";
@@ -50,6 +58,37 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     update = (await request.json()) as TelegramUpdate;
   } catch {
+    return NextResponse.json({ ok: true });
+  }
+
+  const callback = update.callback_query;
+  if (callback?.id !== undefined) {
+    const cbChatRaw = callback.message?.chat?.id;
+    const data = callback.data ?? "";
+    if (cbChatRaw === undefined || !data.startsWith("coach:")) {
+      await answerCallbackQuery(callback.id);
+      return NextResponse.json({ ok: true });
+    }
+    const cbChatId = String(cbChatRaw);
+    const choice = data.slice("coach:".length);
+    try {
+      const member = await getCoachMember(cbChatId);
+      if (member === null || member.status !== "active" || !isCoachId(choice)) {
+        await answerCallbackQuery(
+          callback.id,
+          "Activa tu Coach Online para elegir entrenador.",
+        );
+        return NextResponse.json({ ok: true });
+      }
+      await answerCallbackQuery(callback.id);
+      if (callback.message?.message_id !== undefined) {
+        await removeMessageKeyboard(cbChatId, callback.message.message_id);
+      }
+      await applyCoachChoice(member, choice);
+    } catch (error) {
+      console.error("Telegram coach choice failed", error);
+      await answerCallbackQuery(callback.id);
+    }
     return NextResponse.json({ ok: true });
   }
 
@@ -74,10 +113,14 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (token === "") {
       const existing = await getCoachMember(chatId).catch(() => null);
       if (existing?.status === "active") {
-        await sendTelegramMessage(
-          chatId,
-          "¡Hola de nuevo! Tu acceso a Coach Online Social Gym sigue activo. Escríbeme cómo van tus entrenamientos esta semana y lo revisamos.",
-        );
+        if (existing.coachId === undefined) {
+          await sendCoachChoicePrompt(existing, WELCOME_INTRO);
+        } else {
+          await sendTelegramMessage(
+            chatId,
+            "¡Hola de nuevo! Tu acceso a Coach Online Social Gym sigue activo. Escríbeme cómo van tus entrenamientos esta semana y lo revisamos.",
+          );
+        }
       } else {
         await sendTelegramMessage(chatId, INACTIVE_MESSAGE);
       }
@@ -127,7 +170,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       const existing = await getCoachMember(chatId).catch(() => null);
       const nowIso = new Date().toISOString();
 
-      await saveCoachMember({
+      const record: CoachMemberRecord = {
+        ...(existing ?? {}),
         chatId,
         sessionId: session.id,
         customerId:
@@ -150,9 +194,17 @@ export async function POST(request: Request): Promise<NextResponse> {
         lastPlanSentAt: existing?.lastPlanSentAt ?? nowIso,
         history: existing?.history ?? [],
         pendingMessages: existing?.pendingMessages ?? [],
-      });
+      };
+      await saveCoachMember(record);
 
-      await sendTelegramMessage(chatId, WELCOME_MESSAGE);
+      if (record.coachId === undefined) {
+        await sendCoachChoicePrompt(record, WELCOME_INTRO);
+      } else {
+        await sendTelegramMessage(
+          chatId,
+          "¡Hola de nuevo! Tu acceso a Coach Online Social Gym sigue activo. Escríbeme cómo van tus entrenamientos esta semana y lo revisamos.",
+        );
+      }
     } catch (error) {
       console.error("Telegram /start activation failed", error);
       await sendTelegramMessage(
@@ -172,10 +224,28 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: true });
     }
 
+    if (COACH_CHANGE_REGEX.test(text)) {
+      await sendCoachChoicePrompt(
+        member,
+        "Claro, puedes cambiar cuando quieras. Conservo todo lo que me has contado y tu progreso.",
+      );
+      return NextResponse.json({ ok: true });
+    }
+
     member.pendingMessages = [
       ...member.pendingMessages,
       { text, receivedAt: new Date().toISOString() },
     ].slice(-10);
+
+    // Existing clients without a chosen coach: ask once, on their next message.
+    if (member.coachId === undefined && member.coachChoiceAsked !== true) {
+      await saveCoachMember(member);
+      await sendCoachChoicePrompt(
+        member,
+        "¡Hola! Ahora puedes elegir con quién prefieres entrenar. Tu mensaje lo tengo guardado y te respondo enseguida.",
+      );
+      return NextResponse.json({ ok: true });
+    }
 
     await saveCoachMember(member);
   } catch (error) {

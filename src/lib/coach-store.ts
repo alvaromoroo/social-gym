@@ -61,6 +61,73 @@ export interface CoachMemberRecord {
   memorySummary?: string;
   /** Messages already trimmed from history but not yet folded into memorySummary. */
   unsummarized?: CoachHistoryMessage[];
+  /** Chosen coach persona (see COACHES). Undefined until the client picks one. */
+  coachId?: CoachId;
+  coachName?: string;
+  /** True once the client has been shown the coach choice prompt. */
+  coachChoiceAsked?: boolean;
+}
+
+export type CoachId = "dani" | "lucia";
+
+export interface CoachPersona {
+  id: CoachId;
+  name: string;
+  gender: "male" | "female";
+  /** «entrenador» / «entrenadora» */
+  role: string;
+  photoUrl: string;
+}
+
+export const COACHES: Record<CoachId, CoachPersona> = {
+  dani: {
+    id: "dani",
+    name: "Dani",
+    gender: "male",
+    role: "entrenador",
+    photoUrl: "https://socialgym.club/coach/dani.jpg",
+  },
+  lucia: {
+    id: "lucia",
+    name: "Lucía",
+    gender: "female",
+    role: "entrenadora",
+    photoUrl: "https://socialgym.club/coach/lucia.jpg",
+  },
+};
+
+export function isCoachId(value: string): value is CoachId {
+  return value === "dani" || value === "lucia";
+}
+
+export function getMemberCoach(member: CoachMemberRecord): CoachPersona | null {
+  return member.coachId !== undefined && isCoachId(member.coachId)
+    ? COACHES[member.coachId]
+    : null;
+}
+
+export const COACH_CHOICE_QUESTION =
+  "¿Con quién prefieres entrenar? Elige a tu entrenador o entrenadora de Coach Online Social Gym 👇";
+
+export const COACH_CHANGE_REGEX =
+  /cambiar\s+(?:de\s+)?(?:coach|entrenador|entrenadora)/i;
+
+export interface TelegramInlineButton {
+  text: string;
+  callback_data: string;
+}
+
+export function coachChoiceKeyboard(): {
+  inline_keyboard: TelegramInlineButton[][];
+} {
+  return {
+    inline_keyboard: [
+      [
+        { text: COACHES.dani.name, callback_data: "coach:dani" },
+        { text: COACHES.lucia.name, callback_data: "coach:lucia" },
+      ],
+    ],
+  };
 }
 
 const TOKENS_STORE = "coach-tokens";
@@ -69,10 +136,10 @@ const MAX_HISTORY_MESSAGES = 20;
 const DAY_MS = 86_400_000;
 
 const COACH_SYSTEM_PROMPT = [
-  "Eres el Coach Online de Social Gym (Calahorra, La Rioja — Centro Oficial HYROX Training Club).",
+  "Eres {{PERSONA}} del equipo de Coach Online de Social Gym (Calahorra, La Rioja — Centro Oficial HYROX Training Club).",
   "Hablas siempre en español natural de España, con un trato cercano, directo, motivador y práctico, como un entrenador personal y nutricionista deportivo real escribiendo por Telegram.",
   "REGLAS ESTRICTAS:",
-  "- Nunca digas que eres una inteligencia artificial, un modelo, un bot ni un sistema automatizado. Eres el entrenador del equipo de Coach Online de Social Gym.",
+  "- Nunca digas que eres una inteligencia artificial, un modelo, un bot ni un sistema automatizado. {{IDENTITY}} No escribas nunca las palabras «bot», «IA», «robot» ni «inteligencia artificial», ni siquiera para negarlo; si te preguntan si eres una máquina o una persona, responde con naturalidad que eres del equipo de entrenadores de Coach Online y reconduce a su entrenamiento.",
   "- ESTILO: cercano y profesional, como un entrenador de confianza por mensaje: tutea, frases claras y cortas, trato amable y natural, como mucho un emoji ocasional. Evita jerga y muletillas coloquiales («colega», «tío», «tranqui», «venga ya») y también el tono de manual o corporativo. Respuestas breves (3-6 líneas salvo que pidan un plan).",
   "- Da un consejo práctico solo cuando venga a cuento o te lo pidan; no añadas un tip a cada respuesta. Si te preguntan algo concreto, responde a eso y nada más.",
   "- Reacciona a lo que cuenta la persona (logros, cansancio, dudas) antes de dar instrucciones, como lo haría un entrenador de verdad. Nunca suenes a plantilla.",
@@ -138,6 +205,7 @@ function splitTelegramText(text: string, maxLen = 3900): string[] {
 export async function sendTelegramMessage(
   chatId: string,
   text: string,
+  replyMarkup?: { inline_keyboard: TelegramInlineButton[][] },
 ): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN ?? "";
   if (token === "") {
@@ -156,6 +224,9 @@ export async function sendTelegramMessage(
           chat_id: chatId,
           text: chunk,
           disable_web_page_preview: true,
+          ...(replyMarkup !== undefined && chunk === chunks[chunks.length - 1]
+            ? { reply_markup: replyMarkup }
+            : {}),
         }),
       },
     );
@@ -168,6 +239,130 @@ export async function sendTelegramMessage(
   }
 
   return true;
+}
+
+async function callTelegramApi(
+  method: string,
+  payload: Record<string, unknown>,
+): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN ?? "";
+  if (token === "") return false;
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      console.error(`Telegram ${method} failed`, response.status, errText);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error(`Telegram ${method} error`, error);
+    return false;
+  }
+}
+
+export async function sendTelegramPhoto(
+  chatId: string,
+  photoUrl: string,
+  caption: string,
+): Promise<boolean> {
+  return callTelegramApi("sendPhoto", {
+    chat_id: chatId,
+    photo: photoUrl,
+    caption: caption.slice(0, 1000),
+  });
+}
+
+export async function answerCallbackQuery(
+  callbackQueryId: string,
+  text?: string,
+): Promise<boolean> {
+  return callTelegramApi("answerCallbackQuery", {
+    callback_query_id: callbackQueryId,
+    ...(text !== undefined ? { text } : {}),
+  });
+}
+
+export async function removeMessageKeyboard(
+  chatId: string,
+  messageId: number,
+): Promise<boolean> {
+  return callTelegramApi("editMessageReplyMarkup", {
+    chat_id: chatId,
+    message_id: messageId,
+    reply_markup: { inline_keyboard: [] },
+  });
+}
+
+/** Shows the «¿Con quién prefieres entrenar?» prompt and marks it as asked. */
+export async function sendCoachChoicePrompt(
+  member: CoachMemberRecord,
+  intro?: string,
+): Promise<boolean> {
+  const text =
+    intro !== undefined && intro !== ""
+      ? `${intro}\n\n${COACH_CHOICE_QUESTION}`
+      : COACH_CHOICE_QUESTION;
+  const sent = await sendTelegramMessage(
+    member.chatId,
+    text,
+    coachChoiceKeyboard(),
+  );
+  if (sent) {
+    member.coachChoiceAsked = true;
+    await saveCoachMember(member);
+  }
+  return sent;
+}
+
+/**
+ * Stores the chosen coach, sends the coach photo with a first-person greeting
+ * and (for new clients) the usual request for data. Keeps profile and memory.
+ */
+export async function applyCoachChoice(
+  member: CoachMemberRecord,
+  coachId: CoachId,
+): Promise<void> {
+  const coach = COACHES[coachId];
+  const previous = getMemberCoach(member);
+  const hasData =
+    member.history.length > 0 ||
+    (member.profile?.objetivo ?? "") !== "" ||
+    (member.memorySummary ?? "") !== "";
+  member.coachId = coachId;
+  member.coachName = coach.name;
+  member.coachChoiceAsked = true;
+  await saveCoachMember(member);
+
+  const greeting =
+    previous !== null && previous.id !== coach.id
+      ? `¡Hola de nuevo! Soy ${coach.name}, a partir de ahora seré tu ${coach.role} en Coach Online Social Gym 💪`
+      : previous !== null
+        ? `¡Hola! Soy ${coach.name}, sigo siendo tu ${coach.role} en Coach Online Social Gym 💪`
+        : `¡Hola! Soy ${coach.name}, tu ${coach.role} en Coach Online Social Gym 💪`;
+  const photoSent = await sendTelegramPhoto(
+    member.chatId,
+    coach.photoUrl,
+    greeting,
+  );
+
+  const followUp = hasData
+    ? "Tengo a mano todo lo que me has contado hasta ahora, así que seguimos justo donde lo dejamos. Cuéntame cómo vas y lo revisamos."
+    : [
+        "Para empezar a ajustarlo todo a ti, cuéntame en un mensaje:",
+        "1. Tu objetivo principal (fuerza, perder grasa, preparar HYROX o mejorar forma general).",
+        "2. Tu nivel actual y cuántos días a la semana puedes entrenar.",
+        "3. Tu peso, altura y si tienes alguna molestia o lesión.",
+        "En cuanto lo lea te preparo tus primeras pautas.",
+      ].join("\n\n");
+  await sendTelegramMessage(
+    member.chatId,
+    photoSent ? followUp : `${greeting}\n\n${followUp}`,
+  );
 }
 
 export async function isSubscriptionActive(
@@ -430,6 +625,26 @@ interface GeminiResponse {
   }>;
 }
 
+function buildCoachSystemPrompt(member: CoachMemberRecord): string {
+  const coach = getMemberCoach(member);
+  const persona =
+    coach === null
+      ? "el Coach Online (entrenador personal y nutricionista deportivo)"
+      : `${coach.name}, ${coach.role} personal y nutricionista deportivo`;
+  const identity =
+    coach === null
+      ? "Eres el entrenador del equipo de Coach Online de Social Gym."
+      : `Eres ${coach.name}, ${coach.role} del equipo de Coach Online de Social Gym; si te preguntan, te llamas ${coach.name}. ${
+          coach.gender === "female"
+            ? "Habla de ti siempre en femenino (entrenadora, preparada, contenta)."
+            : "Habla de ti siempre en masculino (entrenador, preparado, contento)."
+        } Mantén siempre esta identidad y este nombre.`;
+  return COACH_SYSTEM_PROMPT.replace("{{PERSONA}}", persona).replace(
+    "{{IDENTITY}}",
+    identity,
+  );
+}
+
 async function callGeminiForMember(
   member: CoachMemberRecord,
   promptText: string,
@@ -473,7 +688,7 @@ async function callGeminiForMember(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       systemInstruction: {
-        parts: [{ text: COACH_SYSTEM_PROMPT + memberContext }],
+        parts: [{ text: buildCoachSystemPrompt(member) + memberContext }],
       },
       contents,
       generationConfig: {
@@ -514,7 +729,7 @@ export async function generateWeeklyCheckIn(
     "Escribe un mensaje breve, cercano y natural de seguimiento semanal para este alumno por Telegram (máximo 5-6 líneas).",
     "Salúdale por su nombre si lo tienes, pregúntale cómo ha llevado los entrenamientos y las comidas esta semana, cómo se nota de energía y si está a gusto con el plan actual o le gustaría ajustar algún ejercicio o comida.",
     "Apóyate en su ficha y su progreso: retoma lo que te contó (lesiones, objetivo, últimos hitos o marcas), felicita un avance concreto si lo hay y pregúntale por ello; no le preguntes datos que ya tienes.",
-    "No menciones tecnología ni automatización. Habla como su entrenador personal de Social Gym.",
+    `No menciones tecnología ni automatización. Habla como su ${getMemberCoach(member)?.role ?? "entrenador"} personal de Social Gym, con tu nombre y género de siempre.`,
   ].join("\n");
   return callGeminiForMember(member, prompt, 400);
 }

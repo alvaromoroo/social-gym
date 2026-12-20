@@ -7,6 +7,11 @@ import {
   fulfillSubscriptionDeleted,
   handleInvoicePaymentFailed,
 } from "@/lib/fulfillment";
+import {
+  entryFromCheckoutSession,
+  entryFromInvoice,
+  logPaymentToSheet,
+} from "@/lib/sheet-log";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -38,10 +43,17 @@ export async function POST(request: Request): Promise<NextResponse> {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object;
+        // Antes del alta: aunque falle otra cosa, el cobro queda en la hoja (no bloquea).
+        await logPaymentToSheet(
+          entryFromCheckoutSession(session, event.livemode),
+        );
         await fulfillCheckoutSession(session);
         break;
       }
       case "invoice.paid": {
+        await logPaymentToSheet(
+          entryFromInvoice(event.data.object, event.livemode),
+        );
         await fulfillInvoicePaid(event.data.object);
         break;
       }

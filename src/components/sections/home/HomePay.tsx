@@ -263,15 +263,6 @@ export function HomePay(): ReactElement {
           </div>
         ) : null}
 
-        <div className={styles.navidadStrip}>
-          <p className={styles.navidadStripText}>
-            <strong>Promo Navidad:</strong> ¿Vuelves a Calahorra unos días? 10
-            días con sala, clases y zona HYROX por 29&nbsp;€.
-          </p>
-          <Link className={styles.navidadStripLink} href="/navidad">
-            Ver bono Navidad →
-          </Link>
-        </div>
 
         <h2 className={styles.passesTitle}>{copy.passesTitle}</h2>
         <div className={`${styles.grid} ${styles.gridFour}`}>

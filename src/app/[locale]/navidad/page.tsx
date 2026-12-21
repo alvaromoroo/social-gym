@@ -14,7 +14,10 @@ import localStyles from "./Navidad.module.css";
 
 const seo = pageSeo["/navidad"];
 
-export const metadata: Metadata = buildMetadata(seo);
+export const metadata: Metadata = {
+  ...buildMetadata(seo),
+  robots: { index: false, follow: false },
+};
 
 const highlights = [
   "Acceso completo a sala de musculación y fuerza",

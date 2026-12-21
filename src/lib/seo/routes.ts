@@ -61,7 +61,6 @@ const staticRoutes = [
   { path: "/alta", priority: 0.8, changeFrequency: "weekly" },
   { path: "/pase-prueba", priority: 0.7, changeFrequency: "weekly" },
   { path: "/oferta-7-dias", priority: 0.7, changeFrequency: "weekly" },
-  { path: "/navidad", priority: 0.7, changeFrequency: "weekly" },
   { path: "/hyrox-programas", priority: 0.8, changeFrequency: "weekly" },
   { path: "/disciplinas", priority: 0.8, changeFrequency: "monthly" },
   { path: "/horarios", priority: 0.7, changeFrequency: "weekly" },

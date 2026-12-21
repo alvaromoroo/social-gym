@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
+import { getProduct, type CatalogProductId } from "@/lib/catalog";
 import {
   addDaysYmd,
   calculateMonthlyProration,
@@ -35,6 +37,26 @@ const eur = (c: number) =>
 const per = (m: number) =>
   m === 1 ? "/mes" : m === 12 ? "/año" : `/${m} meses`;
 
+const BONO_GROUPS: { title: string; ids: CatalogProductId[]; note: Record<string, string> }[] = [
+  {
+    title: "Bonos de días",
+    ids: ["bono-1-dia", "bono-7-dias", "bono-navidad-10-dias"],
+    note: {
+      "bono-1-dia": "Un día completo con sala, clases y HYROX",
+      "bono-7-dias": "Siete días seguidos con todo incluido",
+      "bono-navidad-10-dias": "Diez días con todas las clases y HYROX",
+    },
+  },
+  {
+    title: "Bonos de acceso + clases",
+    ids: ["bono-5-accesos", "bono-15-accesos"],
+    note: {
+      "bono-5-accesos": "Cinco entradas a sala y clases",
+      "bono-15-accesos": "Quince entradas a tu ritmo",
+    },
+  },
+];
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function CardMigration({
@@ -54,6 +76,9 @@ export function CardMigration({
   const [planId, setPlanId] = useState(
     plans.some((p) => p.id === initialPlan) ? initialPlan : "mensual",
   );
+  const [mode, setMode] = useState<"cuota" | "bono">("cuota");
+  const [bonoId, setBonoId] = useState<CatalogProductId>("bono-1-dia");
+  const bono = getProduct(bonoId);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -242,6 +267,69 @@ export function CardMigration({
           </p>
         </div>
 
+        <div className={s.tabs} role="tablist" aria-label="Tipo de pago">
+          <button type="button" role="tab" aria-selected={mode === "cuota"} className={mode === "cuota" ? s.tab + " " + s.tabOn : s.tab} onClick={() => setMode("cuota")}>
+            Cuota automática
+          </button>
+          <button type="button" role="tab" aria-selected={mode === "bono"} className={mode === "bono" ? s.tab + " " + s.tabOn : s.tab} onClick={() => setMode("bono")}>
+            Bonos de días y accesos
+          </button>
+        </div>
+
+        {mode === "bono" ? (
+          <section className={s.card}>
+            <p className={s.label}>1. Elige tu bono</p>
+            {BONO_GROUPS.map((g) => (
+              <div key={g.title} className={s.bonoGroup}>
+                <p className={s.groupTitle}>{g.title}</p>
+                <div className={s.plans} role="radiogroup" aria-label={g.title}>
+                  {g.ids.map((id) => {
+                    const p = getProduct(id);
+                    if (!p) return null;
+                    return (
+                      <button type="button" role="radio" aria-checked={id === bonoId} key={id} className={id === bonoId ? s.plan + " " + s.planOn : s.plan} onClick={() => setBonoId(id)}>
+                        <span>{p.name.replace(" · 10 días con clases", " 10 días")}</span>
+                        <b>{eur(p.amountCents)}</b>
+                        <small className={s.planNote}>{g.note[id]}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            <p className={s.label}>2. Pago único y acceso</p>
+            {bono ? (
+              <div className={s.breakdown}>
+                <div className={s.bRow}>
+                  <span className={s.bWhen}>{bono.name}</span>
+                  <strong className={s.bAmt}>{eur(bono.amountCents)}</strong>
+                </div>
+                <p className={s.bDesc}>
+                  Pago único, sin renovación. Al pagar recibes tu acceso por
+                  email y entras con tu QR desde hoy.
+                </p>
+              </div>
+            ) : null}
+            <CheckoutButton
+              productId={bonoId}
+              label={"Comprar " + (bono ? bono.name + " · " + eur(bono.amountCents) : "bono")}
+              className={s.cta}
+              value={bono ? bono.amountCents / 100 : undefined}
+              contentName={bono?.name}
+            />
+            <p className={s.trust}>
+              Pago seguro con Stripe: tarjeta, Apple Pay o Google Pay.
+            </p>
+            <p className={s.peace}>
+              ¿Vas a venir a menudo? La cuota mensual de 50 € sale más a cuenta
+              y se renueva sola.{" "}
+              <button type="button" className={s.linkBtn} onClick={() => setMode("cuota")}>
+                Ver cuotas
+              </button>
+            </p>
+          </section>
+        ) : (
         <form className={s.card} onSubmit={submit}>
           <p className={s.label}>1. Elige tu cuota</p>
           <div className={s.plans} role="radiogroup" aria-label="Cuota">
@@ -572,6 +660,7 @@ export function CardMigration({
             ataduras · Cancela cuando quieras.
           </p>
         </form>
+        )}
 
         <div className={s.reviews}>
           <GoogleRatingBadge />

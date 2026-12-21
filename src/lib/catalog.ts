@@ -142,6 +142,7 @@ export const catalog = [
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_NAVIDAD_10_DIAS",
+    virtuagymMembershipId: 424965,
     collectPhone: true,
   },
   {

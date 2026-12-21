@@ -38,6 +38,7 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/empezar": { es: "/empezar", en: "/start" },
+    "/alta": { es: "/alta", en: "/register" },
     "/membresias": { es: "/membresias", en: "/memberships" },
     "/pase-prueba": { es: "/pase-prueba", en: "/trial-pass" },
     "/oferta-7-dias": { es: "/oferta-7-dias", en: "/7-day-offer" },

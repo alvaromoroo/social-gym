@@ -11,6 +11,38 @@ import type { CatalogProductId } from "@/lib/catalog";
 
 import styles from "./Conversion.module.css";
 
+export const MEMBER_PREFILL_STORAGE_KEY = "sg_member_prefill";
+
+interface MemberPrefill {
+  email?: string;
+  name?: string;
+  phone?: string;
+}
+
+function readMemberPrefill(): MemberPrefill {
+  if (typeof window === "undefined") return {};
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery: MemberPrefill = {
+    email: params.get("email")?.trim() || undefined,
+    name: params.get("name")?.trim() || undefined,
+    phone: params.get("phone")?.trim() || undefined,
+  };
+  let fromStorage: MemberPrefill = {};
+  try {
+    const raw = window.sessionStorage.getItem(MEMBER_PREFILL_STORAGE_KEY);
+    if (raw) {
+      fromStorage = JSON.parse(raw) as MemberPrefill;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return {
+    email: fromQuery.email ?? fromStorage.email,
+    name: fromQuery.name ?? fromStorage.name,
+    phone: fromQuery.phone ?? fromStorage.phone,
+  };
+}
+
 export interface CheckoutButtonProps {
   productId: CatalogProductId;
   label: string;
@@ -74,6 +106,7 @@ export function CheckoutButton({
     setBusy(true);
     setNotice("");
     const attribution = captureAttribution();
+    const prefill = readMemberPrefill();
     const eventId = newEventId();
     await trackInitiate(eventId, productId, contentName, value);
 
@@ -83,6 +116,9 @@ export function CheckoutButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId,
+          email: prefill.email,
+          name: prefill.name,
+          phone: prefill.phone,
           utm: {
             utm_source: attribution.utm_source,
             utm_medium: attribution.utm_medium,

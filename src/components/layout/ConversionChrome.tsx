@@ -12,7 +12,7 @@ const LANDING = new Set([
   "/coach",
 ]);
 
-const LIGHT = new Set(["/membresias", "/empezar"]);
+const LIGHT = new Set(["/membresias", "/empezar", "/alta"]);
 
 export function ConversionChrome({
   header,

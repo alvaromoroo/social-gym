@@ -5,6 +5,7 @@ import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { conversion, dayPasses } from "@/content/conversion";
 import { Link } from "@/i18n/navigation";
 import { catalog } from "@/lib/catalog";
+import { COACH_ONLINE_ENABLED } from "@/lib/features";
 
 import { CoachStickyBar } from "./CoachStickyBar";
 import { PlanSelector, type PlanOption } from "./PlanSelector";
@@ -15,7 +16,8 @@ const homePasses = dayPasses.filter(
   (pass) =>
     pass.id === "bono-1-dia" ||
     pass.id === "bono-7-dias" ||
-    pass.id === "bono-5-accesos",
+    pass.id === "bono-5-accesos" ||
+    pass.id === "bono-15-accesos",
 );
 
 const hyroxOrder = [
@@ -51,7 +53,9 @@ const planOptions: PlanOption[] = [
       ];
 });
 
-const coachProduct = catalog.find((product) => product.id === "coach-online");
+const coachProduct = COACH_ONLINE_ENABLED
+  ? catalog.find((product) => product.id === "coach-online")
+  : undefined;
 
 const coachGoals = ["Perder peso", "Ganar fuerza", "Ponerte en forma"];
 
@@ -100,8 +104,9 @@ export function HomePay(): ReactElement {
           Elige cómo quieres entrenar
         </h1>
         <p className={styles.lead}>
-          Entrena con tu coach personal o prueba el club con un bono. Pago
-          seguro con tarjeta, Apple Pay o Google Pay.
+          {COACH_ONLINE_ENABLED
+            ? "Entrena con tu coach personal o prueba el club con un bono. Pago seguro con tarjeta, Apple Pay o Google Pay."
+            : "Elige tu cuota mensual, prueba el club con un bono o empieza tu plan de entrenamiento. Pago seguro con tarjeta, Apple Pay o Google Pay."}
         </p>
 
         <ul className={styles.trust}>
@@ -114,7 +119,28 @@ export function HomePay(): ReactElement {
           ))}
         </ul>
 
-        {coachProduct !== undefined ? (
+        <div className={styles.altaBanner}>
+          <div className={styles.altaBannerCopy}>
+            <p className={styles.altaBannerEyebrow}>Nuevos socios · 1 minuto</p>
+            <p className={styles.altaBannerTitle}>
+              ¿Eres nuevo en Social Gym? Date de alta en 1 minuto
+            </p>
+            <p className={styles.altaBannerDesc}>
+              Crea tu ficha de socio online, recibe tu acceso QR y entra en el
+              sorteo mensual del club.
+            </p>
+          </div>
+          <div className={styles.altaBannerActions}>
+            <Link className={styles.altaBannerBtn} href="/alta">
+              Darme de alta
+            </Link>
+            <a className={styles.altaBannerSecondary} href="#planes">
+              Ver cuotas
+            </a>
+          </div>
+        </div>
+
+        {COACH_ONLINE_ENABLED && coachProduct !== undefined ? (
           <div className={styles.coachStack}>
             <article
               className={styles.coachHero}
@@ -236,7 +262,7 @@ export function HomePay(): ReactElement {
         ) : null}
 
         <h2 className={styles.passesTitle}>{copy.passesTitle}</h2>
-        <div className={styles.grid}>
+        <div className={`${styles.grid} ${styles.gridFour}`}>
           {homePasses.map((pass) => (
             <article key={pass.id} className={styles.card}>
               <h2>{pass.name}</h2>
@@ -292,7 +318,11 @@ export function HomePay(): ReactElement {
         <div className={styles.online} id="programas-online">
           <p className={styles.kicker}>{copy.onlineKicker}</p>
           <h2 className={styles.onlineTitle}>{copy.onlineTitle}</h2>
-          <p className={styles.onlineLead}>{copy.onlineLead}</p>
+          <p className={styles.onlineLead}>
+            {COACH_ONLINE_ENABLED
+              ? copy.onlineLead
+              : "Planes estructurados para empezar hoy mismo desde cualquier punto de España."}
+          </p>
 
           <div className={styles.onlineGrid}>
             <PlanSelector options={planOptions} />

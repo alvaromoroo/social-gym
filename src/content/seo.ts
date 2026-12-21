@@ -24,6 +24,14 @@ export const pageSeo = {
       "centro de entrenamiento calahorra",
     ],
   },
+  "/alta": {
+    title: "Alta de nuevo socio en 1 minuto | Social Gym Calahorra",
+    description:
+      "Date de alta online en Social Gym Calahorra en 1 minuto. Completa tus datos, activa tu acceso con QR y entra en el sorteo mensual.",
+    path: "/alta",
+    primaryKeyword: "alta gimnasio calahorra",
+    secondaryKeywords: ["registro social gym", "hacerse socio social gym"],
+  },
   "/empezar": {
     title: "Pagar online · bonos y HYROX | Social Gym Calahorra",
     description:

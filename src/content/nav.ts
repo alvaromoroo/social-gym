@@ -10,6 +10,11 @@ const pagar = {
   href: "/empezar",
 } satisfies NavItem;
 
+const alta = {
+  label: "Alta nueva",
+  href: "/alta",
+} satisfies NavItem;
+
 const horarios = { label: "Horarios", href: "/horarios" } satisfies NavItem;
 const contacto = { label: "Contacto", href: "/contacto" } satisfies NavItem;
 
@@ -19,10 +24,11 @@ export const mainNav = [
   contacto,
 ] satisfies NavItem[];
 
-export const headerNav = [pagar] satisfies NavItem[];
+export const headerNav = [alta, pagar] satisfies NavItem[];
 
 export const menuNav = [
   pagar,
+  alta,
   disciplinas,
   horarios,
   contacto,

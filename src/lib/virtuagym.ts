@@ -1,5 +1,5 @@
 /**
- * Virtuagym member upsert after a gym pass or membership purchase.
+ * Virtuagym member upsert after a gym pass, membership purchase, or /alta signup.
  *
  * Idempotent: looks the member up by email, then creates or updates.
  * Invitation is triggered by Virtuagym when the club has auto-invite on,
@@ -12,7 +12,14 @@
 export interface VirtuagymMemberInput {
   email: string;
   name?: string;
+  firstname?: string;
+  lastname?: string;
   phone?: string;
+  dni?: string;
+  street?: string;
+  zipCode?: string;
+  place?: string;
+  socialHandle?: string;
   externalId: string;
 }
 
@@ -36,15 +43,24 @@ function credentials(): { apiKey: string; clubSecret: string } | null {
   return { apiKey, clubSecret };
 }
 
-function splitName(name: string | undefined): {
+function splitName(
+  name: string | undefined,
+  explicitFirst?: string,
+  explicitLast?: string,
+): {
   firstname: string;
   lastname: string;
 } {
+  const first = (explicitFirst ?? "").trim();
+  const last = (explicitLast ?? "").trim();
+  if (first !== "" && last !== "") {
+    return { firstname: first, lastname: last };
+  }
   const trimmed = (name ?? "").trim();
-  if (trimmed === "") return { firstname: "Socio", lastname: "Social Gym" };
+  if (trimmed === "") return { firstname: first || "Socio", lastname: last || "Social Gym" };
   const parts = trimmed.split(/\s+/);
-  const firstname = parts[0] ?? "Socio";
-  const lastname = parts.slice(1).join(" ") || "Social Gym";
+  const firstname = first || parts[0] || "Socio";
+  const lastname = last || parts.slice(1).join(" ") || "Social Gym";
   return { firstname, lastname };
 }
 
@@ -96,8 +112,19 @@ export async function upsertVirtuagymMember(
     return { skipped: true };
   }
 
-  const { firstname, lastname } = splitName(input.name);
-  const payload = {
+  const { firstname, lastname } = splitName(
+    input.name,
+    input.firstname,
+    input.lastname,
+  );
+
+  const noteParts: string[] = [];
+  if (input.dni) noteParts.push(`DNI/NIE: ${input.dni}`);
+  if (input.socialHandle) {
+    noteParts.push(`RRSS (sorteo mensual): ${input.socialHandle}`);
+  }
+
+  const payload: Record<string, unknown> = {
     firstname,
     lastname,
     email: input.email,
@@ -108,6 +135,12 @@ export async function upsertVirtuagymMember(
     country: "ES",
     active: true,
   };
+
+  if (input.street) payload.street = input.street;
+  if (input.zipCode) payload.zip_code = input.zipCode;
+  if (input.place) payload.place = input.place;
+  if (input.dni) payload.member_code = input.dni;
+  if (noteParts.length > 0) payload.notes = noteParts.join(" · ");
 
   try {
     const existing = await findByEmail(input.email, creds);

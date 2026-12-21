@@ -21,7 +21,7 @@ export const membresias = {
   ],
   plansHeading: "Elige tu cuota",
   plansMeta: "La mensual es la más cómoda · mismo acceso en todas",
-  planAction: "Pagar ahora",
+  planAction: "Empezar hoy",
   plansFootnote:
     "IVA incluido · Stripe · Apple Pay, Google Pay o tarjeta · alta al instante",
   compareHeading: "Qué incluye cada una",

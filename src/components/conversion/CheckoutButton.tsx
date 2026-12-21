@@ -1,15 +1,20 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
+import { useLocale } from "next-intl";
 
 import {
   captureAttribution,
   newEventId,
   readAttribution,
 } from "@/lib/attribution";
-import type { CatalogProductId } from "@/lib/catalog";
+import { getProduct, type CatalogProductId } from "@/lib/catalog";
 
 import styles from "./Conversion.module.css";
+import {
+  QuickCheckoutModal,
+  type CheckoutCustomerData,
+} from "./QuickCheckoutModal";
 
 export const MEMBER_PREFILL_STORAGE_KEY = "sg_member_prefill";
 
@@ -19,14 +24,19 @@ interface MemberPrefill {
   phone?: string;
 }
 
-function readMemberPrefill(): MemberPrefill {
+function readQueryPrefill(): MemberPrefill {
   if (typeof window === "undefined") return {};
   const params = new URLSearchParams(window.location.search);
-  const fromQuery: MemberPrefill = {
+  return {
     email: params.get("email")?.trim() || undefined,
     name: params.get("name")?.trim() || undefined,
     phone: params.get("phone")?.trim() || undefined,
   };
+}
+
+function readMemberPrefill(): MemberPrefill {
+  if (typeof window === "undefined") return {};
+  const fromQuery = readQueryPrefill();
   let fromStorage: MemberPrefill = {};
   try {
     const raw = window.sessionStorage.getItem(MEMBER_PREFILL_STORAGE_KEY);
@@ -41,6 +51,21 @@ function readMemberPrefill(): MemberPrefill {
     name: fromQuery.name ?? fromStorage.name,
     phone: fromQuery.phone ?? fromStorage.phone,
   };
+}
+
+function saveMemberPrefill(customer: CheckoutCustomerData): void {
+  try {
+    window.sessionStorage.setItem(
+      MEMBER_PREFILL_STORAGE_KEY,
+      JSON.stringify({
+        email: customer.email,
+        name: customer.name,
+        phone: customer.phone,
+      }),
+    );
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export interface CheckoutButtonProps {
@@ -99,14 +124,20 @@ export function CheckoutButton({
   value,
   contentName,
 }: CheckoutButtonProps): ReactElement {
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [prefillHint, setPrefillHint] = useState<MemberPrefill>({});
 
-  async function start(): Promise<void> {
-    setBusy(true);
-    setNotice("");
+  const product = getProduct(productId);
+  const isGymProduct =
+    product?.type === "gym_pass" || product?.type === "membership";
+
+  async function runCheckout(
+    customer: MemberPrefill,
+  ): Promise<string | null> {
     const attribution = captureAttribution();
-    const prefill = readMemberPrefill();
     const eventId = newEventId();
     await trackInitiate(eventId, productId, contentName, value);
 
@@ -116,9 +147,10 @@ export function CheckoutButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId,
-          email: prefill.email,
-          name: prefill.name,
-          phone: prefill.phone,
+          locale,
+          email: customer.email,
+          name: customer.name,
+          phone: customer.phone,
           utm: {
             utm_source: attribution.utm_source,
             utm_medium: attribution.utm_medium,
@@ -139,16 +171,32 @@ export function CheckoutButton({
         preview?: boolean;
       };
       if (!response.ok || data.url === undefined) {
-        setNotice(
+        return (
           data.error ??
-            "El pago no está disponible ahora. Escríbenos por WhatsApp.",
+          "El pago no está disponible ahora. Escríbenos por WhatsApp."
         );
-        setBusy(false);
-        return;
       }
       window.location.href = data.url;
+      return null;
     } catch {
-      setNotice("No se ha podido iniciar el pago. Inténtalo de nuevo.");
+      return "No se ha podido iniciar el pago. Inténtalo de nuevo.";
+    }
+  }
+
+  async function handleClick(): Promise<void> {
+    const queryPrefill = readQueryPrefill();
+    if (isGymProduct && product !== undefined && !queryPrefill.email) {
+      setPrefillHint(readMemberPrefill());
+      setNotice("");
+      setModalOpen(true);
+      return;
+    }
+
+    setBusy(true);
+    setNotice("");
+    const err = await runCheckout(readMemberPrefill());
+    if (err !== null) {
+      setNotice(err);
       setBusy(false);
     }
   }
@@ -160,12 +208,25 @@ export function CheckoutButton({
         type="button"
         disabled={busy}
         onClick={() => {
-          void start();
+          void handleClick();
         }}
       >
         {busy ? "Abriendo pago…" : label}
       </button>
       {notice !== "" ? <p className={styles.preview}>{notice}</p> : null}
+      {product !== undefined && modalOpen ? (
+        <QuickCheckoutModal
+          open={modalOpen}
+          product={product}
+          initialEmail={prefillHint.email}
+          initialPhone={prefillHint.phone}
+          onClose={() => setModalOpen(false)}
+          onProceedCheckout={async (customer) => {
+            saveMemberPrefill(customer);
+            return runCheckout(customer);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

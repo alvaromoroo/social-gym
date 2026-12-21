@@ -134,6 +134,7 @@ export function NavOverlay({ children }: NavOverlayProps): ReactElement {
       if (disposed) return;
 
       const splits: InstanceType<typeof SplitText>[] = [];
+      const trailingBoxes: HTMLElement[] = [];
 
       const rootStyles = getComputedStyle(document.documentElement);
       const ctaStart = readRgb(
@@ -157,12 +158,31 @@ export function NavOverlay({ children }: NavOverlayProps): ReactElement {
         const [firstChar, ...trailingChars] = chars;
         if (firstChar === undefined) return;
 
+        const firstMask = firstChar.parentElement;
         const trailingCharBox = document.createElement("span");
         trailingCharBox.className = styles.itemBody ?? "";
-        trailingChars.forEach((char) => {
-          const mask = char.parentElement;
-          if (mask !== null) trailingCharBox.appendChild(mask);
-        });
+        trailingBoxes.push(trailingCharBox);
+
+        // Move every node after firstMask in DOM order, preserving inter-word spaces
+        // where they belong instead of leaving whitespace stranded after firstChar.
+        const childNodes = Array.from(itemLabel.childNodes);
+        const startIdx = firstMask ? childNodes.indexOf(firstMask) + 1 : 1;
+        for (let nodeIdx = startIdx; nodeIdx < childNodes.length; nodeIdx += 1) {
+          const node = childNodes[nodeIdx];
+          if (node === undefined) continue;
+          if (node.nodeType === Node.TEXT_NODE) {
+            if (/\s/.test(node.textContent ?? "")) {
+              const space = document.createElement("span");
+              space.className = styles.itemSpace ?? "";
+              space.setAttribute("aria-hidden", "true");
+              space.textContent = "\u00a0";
+              trailingCharBox.appendChild(space);
+            }
+            node.remove();
+          } else {
+            trailingCharBox.appendChild(node);
+          }
+        }
         itemLabel.after(trailingCharBox);
 
         // The arrow rides inside the unfold box so the width tween reveals it
@@ -324,6 +344,7 @@ export function NavOverlay({ children }: NavOverlayProps): ReactElement {
         compact.removeEventListener("change", syncSpeed);
         timeline.kill();
         flickerSplit?.revert();
+        trailingBoxes.forEach((box) => box.remove());
         splits.forEach((split) => split.revert());
         menu.removeAttribute("data-ready");
       };

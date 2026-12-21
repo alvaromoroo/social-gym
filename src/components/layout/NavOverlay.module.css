@@ -165,8 +165,8 @@
   }
 }
 
-/* Keep the space in multi-word labels (e.g. "Pago online") clearly visible. */
-.menuItem [data-item-label] {
-  white-space: pre;
-  word-spacing: 0.18em;
+/* Preserve natural word spacing inside SplitText multi-word menu labels. */
+.itemSpace {
+  display: inline-block;
+  width: 0.28em;
 }

@@ -110,6 +110,15 @@ export function HomePay(): ReactElement {
             ? "Entrena con tu coach personal o prueba el club con un bono. Pago seguro con tarjeta, Apple Pay o Google Pay."
             : "Elige tu cuota mensual, prueba el club con un bono o empieza tu plan de entrenamiento. Pago seguro con tarjeta, Apple Pay o Google Pay."}
         </p>
+        <p style={{ marginTop: 12, fontSize: 14, color: "#3a3d45" }}>
+          ¿Primera vez en Social Gym Fitness Club?{" "}
+          <a
+            href="/primera-visita"
+            style={{ color: "#6E4BF0", fontWeight: 700, textDecoration: "underline" }}
+          >
+            Prueba tu 1ª visita por 2,99 € (solo online) + 2º día o clase gratis
+          </a>
+        </p>
 
         <ul className={styles.trust}>
           {copy.trust.map((row) => (

@@ -23,7 +23,7 @@ export function GoogleRatingBadge({ variant = "light", size = "md", locale = "es
   const dark = variant === "dark";
   const g = size === "sm" ? 16 : 18;
   const st = size === "sm" ? 13 : 14;
-  const label = locale === "en" ? "Rated on Google" : "Valorado en Google";
+  const label = locale === "en" ? "Verified Google reviews" : "Reseñas verificadas en Google";
   const base = dark
     ? "bg-white/[0.08] border border-white/15 backdrop-blur-sm text-white"
     : "bg-white border border-black/[0.08] shadow-[0_2px_10px_rgba(17,19,24,0.06)] text-[#111318]";
@@ -31,7 +31,7 @@ export function GoogleRatingBadge({ variant = "light", size = "md", locale = "es
     <div
       className={"inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 leading-none " + (size === "sm" ? "text-[12px] " : "text-[13px] ") + base + " " + className}
       role="img"
-      aria-label={locale === "en" ? "4.9 out of 5 stars, rated on Google" : "4,9 de 5 estrellas, valorado en Google"}
+      aria-label={locale === "en" ? "4.9 out of 5 stars, verified Google reviews" : "4,9 de 5 estrellas, reseñas verificadas en Google"}
     >
       <GoogleG s={g} />
       <span className="inline-flex items-center gap-0.5 !bg-transparent !m-0 !border-0 !p-0 !rounded-none !shadow-none !whitespace-nowrap">

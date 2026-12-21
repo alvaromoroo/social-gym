@@ -103,8 +103,11 @@ export async function GET(request: Request): Promise<NextResponse> {
             ? eurosFromCents(product.amountCents)
             : 0,
       currency: "EUR",
+      name,
       email,
       customerId,
+      memberGoal: session.metadata?.["member_goal"] ?? "",
+      firstVisitPromo: session.metadata?.["first_visit_promo"] === "true",
       upsellEligible,
       upsellCredit:
         upsellEligible && typeof session.amount_total === "number"

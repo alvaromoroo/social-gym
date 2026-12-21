@@ -705,6 +705,12 @@ export function CardMigration({
         <div className={s.reviews}>
           <GoogleRatingBadge />
         </div>
+        <p className={s.trust}>
+          ¿Es tu primera vez en el club?{" "}
+          <a href="/primera-visita" className={s.linkBtn}>
+            Ven a probar por 2,99 € (solo online)
+          </a>
+        </p>
       </div>
     </main>
   );

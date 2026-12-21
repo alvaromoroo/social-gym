@@ -5,6 +5,7 @@ import { useLayoutEffect, type ReactElement, type ReactNode } from "react";
 import { usePathname } from "@/i18n/navigation";
 
 const LANDING = new Set([
+  "/primera-visita",
   "/pase-prueba",
   "/oferta-7-dias",
   "/navidad",

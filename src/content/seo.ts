@@ -40,6 +40,18 @@ export const pageSeo = {
     primaryKeyword: "alta gimnasio calahorra",
     secondaryKeywords: ["registro social gym", "hacerse socio social gym"],
   },
+  "/primera-visita": {
+    title: "Pase 1ª visita · 2,99 € (solo online) | Social Gym Fitness Club",
+    description:
+      "Ven a entrenar tu primera vez a Social Gym Fitness Club por 2,99 € solo online y llévate una 2ª visita o clase dirigida gratis la semana siguiente en tu app.",
+    path: "/primera-visita",
+    primaryKeyword: "probar gimnasio calahorra",
+    secondaryKeywords: [
+      "primera visita social gym",
+      "pase dia gimnasio calahorra",
+      "clases hyrox calahorra",
+    ],
+  },
   "/empezar": {
     title: "Pagar online · bonos y HYROX | Social Gym Calahorra",
     description:

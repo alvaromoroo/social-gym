@@ -41,6 +41,7 @@ export const routing = defineRouting({
     "/alta": { es: "/alta", en: "/register" },
     "/bienvenida": { es: "/bienvenida", en: "/welcome" },
     "/membresias": { es: "/membresias", en: "/memberships" },
+    "/primera-visita": { es: "/primera-visita", en: "/first-visit" },
     "/pase-prueba": { es: "/pase-prueba", en: "/trial-pass" },
     "/oferta-7-dias": { es: "/oferta-7-dias", en: "/7-day-offer" },
     "/navidad": { es: "/navidad", en: "/christmas" },

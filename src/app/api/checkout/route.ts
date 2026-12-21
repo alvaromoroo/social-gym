@@ -23,6 +23,11 @@ interface CheckoutBody {
   eventId?: string;
   couponCode?: string;
   previousSessionId?: string;
+  goal?: string;
+  marketingConsent?: boolean;
+  firstVisitPromo?: boolean;
+  successPath?: string;
+  cancelPath?: string;
 }
 
 function clip(value: string | undefined, max = 450): string {
@@ -167,11 +172,34 @@ export async function POST(request: Request): Promise<NextResponse> {
     phone: clip(body.phone),
   };
 
+  const isFirstVisit =
+    product.id === "pase-primera-visita" || body.firstVisitPromo === true;
+  if (isFirstVisit) {
+    metadata["first_visit_promo"] = "true";
+    metadata["member_name"] = clip(body.name);
+    metadata["member_phone"] = clip(body.phone);
+    metadata["member_goal"] = clip(body.goal);
+    metadata["marketing_consent"] =
+      body.marketingConsent === false ? "false" : "true";
+    metadata["gift_next_week"] = "day_or_class";
+  }
+
+  const safePath = (raw: string | undefined, fallback: string): string => {
+    if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return fallback;
+    return raw;
+  };
+  const defaultSuccess = "/gracias?session_id={CHECKOUT_SESSION_ID}";
+  const defaultCancel = product.id.startsWith("hyrox-")
+    ? "/hyrox-programas"
+    : product.id === "pase-primera-visita"
+      ? "/primera-visita"
+      : "/empezar";
+
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: product.mode,
     locale: "es",
-    success_url: `${origin}/gracias?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}${product.id.startsWith("hyrox-") ? "/hyrox-programas" : "/empezar"}`,
+    success_url: `${origin}${safePath(body.successPath, defaultSuccess)}`,
+    cancel_url: `${origin}${safePath(body.cancelPath, defaultCancel)}`,
     line_items: [lineItem(product)],
     metadata,
     billing_address_collection: "auto",

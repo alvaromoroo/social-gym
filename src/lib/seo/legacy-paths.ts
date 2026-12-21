@@ -9,6 +9,7 @@
 export const legacyPaths: Readonly<Record<string, string>> = {
   "/politica-de-privacidad": "/privacidad",
   "/politica-de-cookies": "/cookies",
+  "/prueba": "/primera-visita",
   "/tarifas": "/empezar",
   "/precios": "/empezar",
   "/clases": "/disciplinas",

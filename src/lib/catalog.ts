@@ -9,6 +9,7 @@
 export type ProductType = "gym_pass" | "membership" | "digital" | "coach";
 
 export type CatalogProductId =
+  | "pase-primera-visita"
   | "bono-1-dia"
   | "bono-7-dias"
   | "bono-navidad-10-dias"
@@ -108,6 +109,19 @@ const perdidaPesoDownload: DigitalDownload = {
 };
 
 export const catalog = [
+  {
+    id: "pase-primera-visita",
+    name: "Pase 1ª visita · Social Gym (solo online)",
+    description:
+      "1 día completo en Social Gym Fitness Club + 2ª visita o clase dirigida de regalo la semana siguiente en tu app.",
+    amountCents: 299,
+    currency: "eur",
+    type: "gym_pass",
+    mode: "payment",
+    priceEnv: "STRIPE_PRICE_PASE_PRIMERA_VISITA",
+    virtuagymMembershipId: 383489,
+    collectPhone: true,
+  },
   {
     id: "bono-1-dia",
     name: "Bono 1 día",

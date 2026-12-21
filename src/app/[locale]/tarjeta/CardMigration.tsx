@@ -60,7 +60,11 @@ export function CardMigration({ plans, ok, initialPlan, locale }: { plans: PlanO
       <span className={s.badge}>Pago mensual automático</span>
       <h1 className={s.h1}>Activa tu pago mensual con tarjeta</h1>
       <p className={s.sub}>Mantén tu cuota habitual de 50 €/mes (o elige trimestral, semestral o anual) y olvídate del recibo bancario. Tarjeta, Apple Pay o Google Pay.</p>
-      <p className={s.zero}>0 € hoy · Tu primer cobro con tarjeta será el día 1 del próximo mes para que no pagues doble.</p>
+      <ol className={s.steps}>
+        <li><b>Hoy no pagas nada (0 €).</b> Este mes ya lo tienes pagado: hoy solo dejas tu tarjeta guardada de forma segura.</li>
+        <li><b>Primer cobro el {first}.</b> Tu cuota con tarjeta empieza el día 1 del próximo mes, así nunca pagas doble.</li>
+        <li><b>Te quitamos del recibo bancario.</b> Damos de baja tu recibo anterior para que el día 1 solo se cobre tu tarjeta.</li>
+      </ol>
 
       <div className={s.card}>
         <p className={s.label}>Seguimos mejorando Social Gym</p>
@@ -88,7 +92,7 @@ export function CardMigration({ plans, ok, initialPlan, locale }: { plans: PlanO
         <label className={s.field}>Teléfono<input name="phone" type="tel" required minLength={9} autoComplete="tel" /></label>
         {error ? <p className={s.error}>{error}</p> : null}
         <button className={s.cta} disabled={loading}>{loading ? "Abriendo pago seguro…" : "Activar pago con tarjeta"}</button>
-        <p className={s.trust}>Pago seguro con Stripe (tarjeta, Apple Pay o Google Pay) · Sin ataduras · Al activarlo te damos de baja automáticamente de la remesa bancaria del mes que viene.</p>
+        <p className={s.trust}>Pago seguro con Stripe (tarjeta, Apple Pay o Google Pay) · Sin ataduras · Cancela cuando quieras.</p>
       </form>
       <div className={s.reviews}><GoogleRatingBadge /></div>
     </div></main>

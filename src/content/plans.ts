@@ -21,7 +21,7 @@ export const plans = [
     months: 1,
     durationLabel: "1 mes",
     periodLabel: "al mes",
-    badge: "Recomendada",
+    badge: "",
     pitch:
       "Pagas con tarjeta, se renueva sola y entras con el QR. Sin colas y sin renovar a mano.",
     monthlyLabel: "50,00 € al mes",
@@ -33,7 +33,7 @@ export const plans = [
       "Todas las clases dirigidas",
       "Se autorrenueva cada mes",
     ],
-    highlighted: true,
+    highlighted: false,
     productId: "a200b6e5769ada04db734a5e84032ce49ba8",
   },
   {
@@ -44,7 +44,7 @@ export const plans = [
     months: 3,
     durationLabel: "3 meses",
     periodLabel: "cada 3 meses",
-    badge: "Ahorras un 7 %",
+    badge: "Recomendada",
     pitch:
       "El tiempo justo para que entrenar deje de costarte y empiece a apetecerte.",
     monthlyLabel: "46,67 € al mes",
@@ -56,7 +56,7 @@ export const plans = [
       "Todas las clases dirigidas",
       "Se autorrenueva cada 3 meses",
     ],
-    highlighted: false,
+    highlighted: true,
     productId: "f2740c4d8cb727d87c0e456d95022cd155ab",
   },
   {

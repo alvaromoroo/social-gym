@@ -257,3 +257,162 @@ export async function endVirtuagymMembership(input: {
     );
   }
 }
+
+
+export interface VirtuagymRenewalLookup {
+  found: boolean;
+  firstName?: string;
+  renewalDate?: string;
+  planLabel?: string;
+}
+
+interface VirtuagymMemberDetail extends VirtuagymMember {
+  firstname?: string;
+  first_name?: string;
+  active?: boolean;
+  end_date?: string;
+  renewal_date?: string;
+  next_payment_date?: string;
+  membership_end_date?: string;
+  paid_until?: string;
+  memberships?: VirtuagymMembershipRecord[];
+}
+
+interface VirtuagymMembershipRecord {
+  active?: boolean;
+  status?: string;
+  name?: string;
+  title?: string;
+  membership_name?: string;
+  end_date?: string;
+  next_billing_date?: string;
+  renewal_date?: string;
+  paid_until?: string;
+  contract_end_date?: string;
+}
+
+function normalizeYmd(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (trimmed === "") return undefined;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const es = /^(\d{2})[/-](\d{2})[/-](\d{4})$/.exec(trimmed);
+  if (es) return `${es[3]}-${es[2]}-${es[1]}`;
+  return undefined;
+}
+
+function isFutureMadridYmd(ymd: string): boolean {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  return ymd > today;
+}
+
+function extractMembershipRenewal(
+  records: VirtuagymMembershipRecord[] | undefined,
+): { renewalDate?: string; planLabel?: string } {
+  if (!Array.isArray(records) || records.length === 0) return {};
+  const sorted = [...records].sort((a, b) => {
+    const aActive = a.active === true || a.status === "active" ? 1 : 0;
+    const bActive = b.active === true || b.status === "active" ? 1 : 0;
+    return bActive - aActive;
+  });
+  for (const rec of sorted) {
+    const candidate =
+      normalizeYmd(rec.next_billing_date) ??
+      normalizeYmd(rec.renewal_date) ??
+      normalizeYmd(rec.paid_until) ??
+      normalizeYmd(rec.end_date) ??
+      normalizeYmd(rec.contract_end_date);
+    if (candidate && isFutureMadridYmd(candidate)) {
+      const label = (rec.membership_name ?? rec.name ?? rec.title ?? "").trim().slice(0, 80);
+      return { renewalDate: candidate, planLabel: label || undefined };
+    }
+  }
+  return {};
+}
+
+/**
+ * Busca de forma segura un socio por email en Virtuagym y trata de leer la fecha
+ * de renovación/vencimiento de su cuota activa.
+ * Nunca expone datos sensibles (solo firstName, renewalDate y planLabel).
+ */
+export async function lookupVirtuagymMemberRenewal(
+  email: string,
+): Promise<VirtuagymRenewalLookup> {
+  const creds = credentials();
+  if (creds === null) {
+    return { found: false };
+  }
+
+  try {
+    const url = `${endpoint("/member", creds)}&email=${encodeURIComponent(email)}`;
+    const response = await fetch(url, {
+      method: "GET",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return { found: false };
+
+    const body = (await response.json()) as {
+      result?: VirtuagymMemberDetail[];
+    };
+    const member = body.result?.[0];
+    if (!member) return { found: false };
+
+    const firstName = (member.firstname ?? member.first_name ?? "")
+      .trim()
+      .split(/\s+/)[0]
+      ?.slice(0, 40);
+
+    // 1) Comprobar si el propio objeto member ya incluye fechas o memberships.
+    let { renewalDate, planLabel } = extractMembershipRenewal(member.memberships);
+    if (!renewalDate) {
+      const direct =
+        normalizeYmd(member.next_payment_date) ??
+        normalizeYmd(member.renewal_date) ??
+        normalizeYmd(member.paid_until) ??
+        normalizeYmd(member.membership_end_date) ??
+        normalizeYmd(member.end_date);
+      if (direct && isFutureMadridYmd(direct)) {
+        renewalDate = direct;
+      }
+    }
+
+    // 2) Si no vino en /member y hay member_id, consultar endpoint de membresías del socio.
+    if (!renewalDate && typeof member.member_id === "number") {
+      const path = membershipPath(
+        process.env.VIRTUAGYM_MEMBERSHIPS_LOOKUP_PATH ??
+          "/member/{memberId}/memberships",
+        member.member_id,
+      );
+      try {
+        const mRes = await fetch(endpoint(path, creds), {
+          method: "GET",
+          signal: AbortSignal.timeout(4000),
+        });
+        if (mRes.ok) {
+          const mBody = (await mRes.json()) as {
+            result?: VirtuagymMembershipRecord[];
+          };
+          const extracted = extractMembershipRenewal(mBody.result);
+          renewalDate = extracted.renewalDate;
+          planLabel = extracted.planLabel ?? planLabel;
+        }
+      } catch {
+        // Fallback silencioso: devolvemos found: true sin fecha para activar el selector manual.
+      }
+    }
+
+    return {
+      found: true,
+      firstName: firstName || undefined,
+      renewalDate,
+      planLabel,
+    };
+  } catch (error) {
+    console.warn(
+      "Virtuagym renewal lookup failed",
+      error instanceof Error ? error.message : error,
+    );
+    return { found: false };
+  }
+}

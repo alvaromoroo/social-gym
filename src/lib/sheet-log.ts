@@ -31,6 +31,11 @@ export interface SheetLogEntry {
   email: string;
   kind: SheetLogKind;
   livemode: boolean;
+  needsInvoice?: boolean;
+  invoiceName?: string;
+  invoiceTaxId?: string;
+  invoiceAddress?: string;
+  renewalDate?: string;
 }
 
 const REQUEST_TIMEOUT_MS = 8000;
@@ -56,7 +61,22 @@ function madridParts(unixSeconds: number): { date: string; time: string } {
   return { date, time };
 }
 
-/** Fila para un checkout completado (bonos, planes, Coach: primer pago o prueba gratis). */
+function invoiceMetaFromRecord(meta: Stripe.Metadata | null | undefined) {
+  if (!meta || meta["needs_invoice"] !== "true") return {};
+  const addressParts = [
+    meta["invoice_address"],
+    meta["invoice_postal_code"],
+    meta["invoice_city"],
+  ].filter(Boolean);
+  return {
+    needsInvoice: true,
+    invoiceName: meta["invoice_name"] || undefined,
+    invoiceTaxId: meta["invoice_tax_id"] || undefined,
+    invoiceAddress: addressParts.join(", ") || undefined,
+  };
+}
+
+/** Fila para un checkout completado (bonos, planes, Coach, migración SEPA->tarjeta). */
 export function entryFromCheckoutSession(
   session: Stripe.Checkout.Session,
   livemode: boolean,
@@ -64,28 +84,45 @@ export function entryFromCheckoutSession(
   if (session.payment_status !== "paid" && session.status !== "complete") {
     return undefined;
   }
-  const productId = session.metadata?.["productId"] ?? "";
+  const isMigration = session.metadata?.["migration_from_sepa"] === "true";
+  const productId =
+    session.metadata?.["productId"] ?? session.metadata?.["plan_id"] ?? "";
   const product = getProduct(productId);
   const cents = session.amount_total ?? 0;
   const isTrial =
     cents === 0 &&
-    session.mode === "subscription" &&
-    (product?.trialDays ?? 0) > 0;
+    (session.mode === "setup" ||
+      (session.mode === "subscription" &&
+        ((product?.trialDays ?? 0) > 0 || isMigration)));
   const { date, time } = madridParts(session.created);
+  const invoiceFields = invoiceMetaFromRecord(session.metadata);
+  const invoiceSuffix = invoiceFields.needsInvoice
+    ? ` [FACTURA: ${invoiceFields.invoiceTaxId ?? "sí"}]`
+    : "";
+  const baseProductName = product?.name ?? (productId || "Compra online");
   return {
     id: session.id,
     date,
     time,
-    product: product?.name ?? (productId || "Compra online"),
+    product: isMigration
+      ? `Migración tarjeta · ${baseProductName}${invoiceSuffix}`
+      : `${baseProductName}${invoiceSuffix}`,
     amount: cents / 100,
-    name: session.customer_details?.name ?? session.metadata?.["name"] ?? "",
+    name:
+      session.customer_details?.name ??
+      session.metadata?.["member_name"] ??
+      session.metadata?.["name"] ??
+      "",
     email:
       session.customer_details?.email ??
       session.customer_email ??
+      session.metadata?.["member_email"] ??
       session.metadata?.["email"] ??
       "",
     kind: isTrial ? "prueba" : "primer pago",
     livemode,
+    renewalDate: session.metadata?.["renewal_date"] || undefined,
+    ...invoiceFields,
   };
 }
 
@@ -102,7 +139,8 @@ export function entryFromInvoice(
   if (cents <= 0) return undefined;
 
   const subscriptionMeta = invoice.parent?.subscription_details?.metadata;
-  const productId = subscriptionMeta?.["productId"] ?? "";
+  const productId =
+    subscriptionMeta?.["productId"] ?? subscriptionMeta?.["plan_id"] ?? "";
   const product = getProduct(productId);
   const lineDescription = invoice.lines?.data?.[0]?.description ?? "";
   // Coach: el primer cobro tras la prueba gratis (9,99 €) no es una renovación.
@@ -112,16 +150,21 @@ export function entryFromInvoice(
     product.firstCycleCents !== product.amountCents;
   const paidAt = invoice.status_transitions?.paid_at ?? invoice.created;
   const { date, time } = madridParts(paidAt);
+  const invoiceFields = invoiceMetaFromRecord(subscriptionMeta);
+  const invoiceSuffix = invoiceFields.needsInvoice
+    ? ` [FACTURA ANFIX: ${invoiceFields.invoiceTaxId ?? "sí"}]`
+    : "";
   return {
     id: invoice.id ?? "",
     date,
     time,
-    product: product?.name ?? (lineDescription || "Suscripción"),
+    product: `${product?.name ?? (lineDescription || "Suscripción")}${invoiceSuffix}`,
     amount: cents / 100,
-    name: invoice.customer_name ?? "",
-    email: invoice.customer_email ?? "",
+    name: invoice.customer_name ?? subscriptionMeta?.["member_name"] ?? "",
+    email: invoice.customer_email ?? subscriptionMeta?.["member_email"] ?? "",
     kind: isFirstAfterTrial ? "primer pago" : "renovación",
     livemode,
+    ...invoiceFields,
   };
 }
 

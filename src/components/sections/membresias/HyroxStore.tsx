@@ -1,3 +1,4 @@
+import { PackIncludes } from "@/components/ui/PackIncludes";
 import type { ReactElement } from "react";
 
 import { CheckoutButton } from "@/components/conversion/CheckoutButton";
@@ -39,7 +40,7 @@ export function HyroxStore(): ReactElement {
             <p className={styles.planPrice}>
               <span>{`${String(product.amountCents / 100)} €`}</span>
             </p>
-            <p className={styles.planPitch}>{product.description}</p>
+            {"includes" in product && product.includes ? <PackIncludes items={product.includes} tone="dark" /> : <p className={styles.planPitch}>{product.description}</p>}
             <CheckoutButton
               productId={product.id}
               label="Empezar hoy"

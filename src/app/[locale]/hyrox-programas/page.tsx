@@ -1,3 +1,4 @@
+import { PackIncludes } from "@/components/ui/PackIncludes";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 
@@ -49,7 +50,7 @@ export default async function HyroxProgramasPage({
             {products.map((product) => (
               <article key={product.id} className={styles.card}>
                 <h3>{product.name}</h3>
-                <p className={styles.body}>{product.description}</p>
+                {"includes" in product && product.includes ? <PackIncludes items={product.includes} /> : <p className={styles.body}>{product.description}</p>}
                 <p className={styles.price}>
                   {`${String(product.amountCents / 100)} €`}
                 </p>

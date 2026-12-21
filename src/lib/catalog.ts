@@ -31,6 +31,8 @@ export interface CatalogProduct {
   id: CatalogProductId;
   name: string;
   description: string;
+  /** Optional detailed list of what the product includes. */
+  includes?: readonly { title: string; detail: string }[];
   /** Amount in euro cents. */
   amountCents: number;
   currency: "eur";
@@ -317,6 +319,14 @@ export const catalog = [
     name: "Pack Completo Social Gym + HYROX",
     description:
       "Todos los planes: Alimentación HYROX, Fuerza, Pérdida de Peso, Open/Pro/Parejas, Guía y Simulacro.",
+    includes: [
+      { title: "Plan de Alimentación HYROX", detail: "pautas, cargas y timing para rendir al máximo" },
+      { title: "Plan de Fuerza e Hipertrofia", detail: "progresiones semanales listas para aplicar" },
+      { title: "Plan de Pérdida de Peso", detail: "nutrición y entrenamiento sostenibles" },
+      { title: "Programación HYROX Open, Pro y Parejas", detail: "sesiones estructuradas por categoría" },
+      { title: "Guía Completa de Competición", detail: "estrategia de estaciones, transiciones y ritmos" },
+      { title: "Protocolo de Simulacro Oficial", detail: "test completo para llegar preparado al día de carrera" },
+    ],
     amountCents: 4900,
     currency: "eur",
     type: "digital",

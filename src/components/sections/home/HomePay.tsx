@@ -1,3 +1,4 @@
+import { PackIncludes } from "@/components/ui/PackIncludes";
 import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import type { ReactElement } from "react";
 
@@ -348,7 +349,7 @@ export function HomePay(): ReactElement {
                 <p className={styles.onlinePrice}>
                   {`${String(packProduct.amountCents / 100)}\u00a0€`}
                 </p>
-                <p className={styles.onlineDesc}>{packProduct.description}</p>
+                {packProduct.includes ? <PackIncludes items={packProduct.includes} /> : <p className={styles.onlineDesc}>{packProduct.description}</p>}
                 <CheckoutButton
                   productId={packProduct.id}
                   label="Empezar hoy"

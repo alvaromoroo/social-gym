@@ -76,6 +76,7 @@ export function CardMigration({
   const [planId, setPlanId] = useState(
     plans.some((p) => p.id === initialPlan) ? initialPlan : "mensual",
   );
+  const [member, setMember] = useState<"socio" | "nuevo">("socio");
   const [mode, setMode] = useState<"cuota" | "bono">("cuota");
   const [bonoId, setBonoId] = useState<CatalogProductId>("bono-1-dia");
   const bono = getProduct(bonoId);
@@ -356,6 +357,43 @@ export function CardMigration({
             ))}
           </div>
 
+          <div className={s.tabs} role="radiogroup" aria-label="Tipo de cliente">
+            <button type="button" role="radio" aria-checked={member === "socio"} className={member === "socio" ? s.tab + " " + s.tabOn : s.tab} onClick={() => setMember("socio")}>
+              Ya soy socio
+            </button>
+            <button type="button" role="radio" aria-checked={member === "nuevo"} className={member === "nuevo" ? s.tab + " " + s.tabOn : s.tab} onClick={() => setMember("nuevo")}>
+              Soy nuevo
+            </button>
+          </div>
+
+          {member === "nuevo" ? (
+            <>
+              <p className={s.label}>2. Tu alta en Social Gym</p>
+              <div className={s.breakdown}>
+                <div className={s.bRow}>
+                  <span className={s.bWhen}>Hoy</span>
+                  <strong className={s.bAmt}>{eur(plan.amountCents)}</strong>
+                </div>
+                <p className={s.bDesc}>
+                  Primer pago de tu {plan.name.toLowerCase()}. Se renueva
+                  automáticamente {per(plan.months).replace("/", "cada ")} y
+                  entras con tu QR desde hoy.
+                </p>
+              </div>
+              <CheckoutButton
+                productId={plan.id as CatalogProductId}
+                label={"Darme de alta · " + eur(plan.amountCents) + per(plan.months)}
+                className={s.cta}
+                value={plan.amountCents / 100}
+                contentName={plan.name}
+              />
+              <p className={s.trust}>
+                Te pedimos nombre, email y teléfono en el siguiente paso. Pago
+                seguro con Stripe: tarjeta, Apple Pay o Google Pay.
+              </p>
+            </>
+          ) : (
+            <>
           <p className={s.label}>2. Tus datos y fecha de renovación</p>
 
           <label className={s.field}>
@@ -659,6 +697,8 @@ export function CardMigration({
             Pago seguro con Stripe (tarjeta, Apple Pay o Google Pay) · Sin
             ataduras · Cancela cuando quieras.
           </p>
+            </>
+          )}
         </form>
         )}
 

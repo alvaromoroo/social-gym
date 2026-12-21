@@ -59,7 +59,7 @@ export function DisciplinesCarousel(): ReactElement {
                       <br />
                       {disciplinas.cta.headlineBottom}
                     </h2>
-                    <Link className={styles.ctaAction} href="/pagar">
+                    <Link className={styles.ctaAction} href="/empezar">
                       {disciplinas.cta.action}
                       <span aria-hidden>→</span>
                     </Link>

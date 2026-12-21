@@ -7,7 +7,7 @@ const disciplinas = {
 
 const pagar = {
   label: "Pago online",
-  href: "/pagar",
+  href: "/empezar",
 } satisfies NavItem;
 
 const horarios = { label: "Horarios", href: "/horarios" } satisfies NavItem;

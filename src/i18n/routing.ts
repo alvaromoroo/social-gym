@@ -37,7 +37,7 @@ export const routing = defineRouting({
   // `src/lib/seo/routes.ts` fails the build if they drift apart.
   pathnames: {
     "/": "/",
-    "/pagar": { es: "/pagar", en: "/pay" },
+    "/empezar": { es: "/empezar", en: "/start" },
     "/membresias": { es: "/membresias", en: "/memberships" },
     "/pase-prueba": { es: "/pase-prueba", en: "/trial-pass" },
     "/oferta-7-dias": { es: "/oferta-7-dias", en: "/7-day-offer" },

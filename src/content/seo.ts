@@ -24,11 +24,11 @@ export const pageSeo = {
       "centro de entrenamiento calahorra",
     ],
   },
-  "/pagar": {
+  "/empezar": {
     title: "Pagar online · bonos y HYROX | Social Gym Calahorra",
     description:
       "Paga online en Social Gym Calahorra: bono 1 día 9 €, bono 7 días 25 €, 5 accesos y programas HYROX. Stripe, alta al instante y acceso con QR.",
-    path: "/pagar",
+    path: "/empezar",
     primaryKeyword: "pagar gimnasio calahorra",
     secondaryKeywords: ["bono gimnasio calahorra", "pago online social gym"],
   },

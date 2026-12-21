@@ -171,7 +171,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     mode: product.mode,
     locale: "es",
     success_url: `${origin}/gracias?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}${product.id.startsWith("hyrox-") ? "/hyrox-programas" : "/pagar"}`,
+    cancel_url: `${origin}${product.id.startsWith("hyrox-") ? "/hyrox-programas" : "/empezar"}`,
     line_items: [lineItem(product)],
     metadata,
     billing_address_collection: "auto",

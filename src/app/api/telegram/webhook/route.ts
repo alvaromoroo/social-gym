@@ -26,7 +26,7 @@ interface TelegramUpdate {
 }
 
 const INACTIVE_MESSAGE =
-  "Hola, este canal es exclusivo para alumnos activos de Coach Online Social Gym. Si quieres activar o renovar tu seguimiento personalizado, puedes hacerlo aquí: https://socialgym.club/pagar";
+  "Hola, este canal es exclusivo para alumnos activos de Coach Online Social Gym. Si quieres activar o renovar tu seguimiento personalizado, puedes hacerlo aquí: https://socialgym.club/empezar";
 
 export async function POST(request: Request): Promise<NextResponse> {
   const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET ?? "";
@@ -79,7 +79,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!verifyCoachToken(token)) {
       await sendTelegramMessage(
         chatId,
-        "Ese enlace de acceso no es válido. Entra desde el botón de tu página de confirmación o activa tu Coach Online en https://socialgym.club/pagar",
+        "Ese enlace de acceso no es válido. Entra desde el botón de tu página de confirmación o activa tu Coach Online en https://socialgym.club/empezar",
       );
       return NextResponse.json({ ok: true });
     }

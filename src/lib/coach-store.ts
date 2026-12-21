@@ -1058,7 +1058,7 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         member.pendingMessages = [];
         await deliverToMember(
           member,
-          "Hola, hemos visto que tu suscripción de Coach Online Social Gym no está activa en este momento. Cuando quieras retomar el seguimiento puedes reactivarla aquí: https://socialgym.club/pagar",
+          "Hola, hemos visto que tu suscripción de Coach Online Social Gym no está activa en este momento. Cuando quieras retomar el seguimiento puedes reactivarla aquí: https://socialgym.club/empezar",
           "notice",
         );
         await saveCoachMember(member);

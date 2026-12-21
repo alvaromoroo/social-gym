@@ -57,7 +57,7 @@ export interface RouteEntry {
 
 const staticRoutes = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
-  { path: "/pagar", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/empezar", priority: 0.9, changeFrequency: "weekly" },
   { path: "/pase-prueba", priority: 0.7, changeFrequency: "weekly" },
   { path: "/oferta-7-dias", priority: 0.7, changeFrequency: "weekly" },
   { path: "/hyrox-programas", priority: 0.8, changeFrequency: "weekly" },

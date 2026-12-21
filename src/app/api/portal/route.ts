@@ -58,7 +58,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${siteOrigin()}/pagar`,
+      return_url: `${siteOrigin()}/empezar`,
     });
 
     return NextResponse.json({ url: portal.url });

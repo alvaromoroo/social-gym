@@ -214,7 +214,7 @@ export function CoachChat(): ReactElement {
         <div className={styles.noticeCard}>
           <h1 className={styles.noticeTitle}>{copy.title}</h1>
           <p className={styles.noticeBody}>{copy.body}</p>
-          <Link className={styles.primary} href="/pagar">
+          <Link className={styles.primary} href="/empezar">
             Ver Coach Online
           </Link>
         </div>

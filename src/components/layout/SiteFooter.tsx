@@ -87,7 +87,7 @@ export function SiteFooter(): ReactElement {
         </span>
         <Link
           className={`${styles.bottomAction} ${styles.line}`}
-          href="/pagar"
+          href="/empezar"
         >
           {footer.action}
           <span aria-hidden>→</span>

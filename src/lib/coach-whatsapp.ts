@@ -27,7 +27,7 @@ const MAX_IDS = 30;
 const CODE_PATTERN = /sg_[a-f0-9]{24}_[a-f0-9]{24}/;
 
 const INACTIVE_MESSAGE =
-  "Hola, este chat es exclusivo para alumnos activos de Coach Online Social Gym. Si quieres activar tu seguimiento personalizado, puedes hacerlo aquí: https://socialgym.club/pagar";
+  "Hola, este chat es exclusivo para alumnos activos de Coach Online Social Gym. Si quieres activar tu seguimiento personalizado, puedes hacerlo aquí: https://socialgym.club/empezar";
 const UNSUPPORTED_MESSAGE =
   "De momento solo puedo leer mensajes de texto. ¿Me lo cuentas por escrito?";
 

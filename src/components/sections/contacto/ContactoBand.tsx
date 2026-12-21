@@ -14,7 +14,6 @@ const EMBED_URL = `https://www.google.com/maps?q=${String(site.address.lat)},${S
 export async function ContactoBand(): Promise<ReactElement> {
   const t = await getTranslations("Contacto");
   const rating = site.reviews.rating.toLocaleString("es-ES");
-  const count = site.reviews.count.toLocaleString("es-ES");
 
   return (
     <div className={styles.band}>
@@ -31,7 +30,7 @@ export async function ContactoBand(): Promise<ReactElement> {
           </span>
         </h2>
         <p className={styles.reviewBody}>
-          {contacto.reviewsBody.replace("{count}", count)}
+          {contacto.reviewsBody}
         </p>
         <a
           className={`${styles.reviewAction} ${styles.line}`}

@@ -37,7 +37,7 @@ export const contacto = {
     "También puedes pasarte sin cita en cualquier momento del horario.",
 
   reviewsHeadline: "{rating} sobre 5",
-  reviewsBody: "{count} reseñas en Google de gente que entrena aquí.",
+  reviewsBody: "Reseñas verificadas en Google de gente que entrena aquí.",
   reviewsAction: "Leer las reseñas",
 
   mapHeading: "Estamos en C. Viacampo 12 bis",

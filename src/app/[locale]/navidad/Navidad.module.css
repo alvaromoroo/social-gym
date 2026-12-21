@@ -1,0 +1,253 @@
+/* Dedicated Christmas promo landing — clean white premium aesthetic */
+
+.heroCard {
+  margin-top: 28px;
+  padding: clamp(24px, 4vw, 36px);
+  border: 1px solid rgba(17, 19, 24, 0.12);
+  border-top: 3px solid #6e4bf0;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(17, 19, 24, 0.05);
+}
+
+.heroCardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(17, 19, 24, 0.08);
+}
+
+.heroCardBadge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 75, 240, 0.25);
+  background: rgba(110, 75, 240, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6e4bf0;
+}
+
+.heroCardTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3vw, 1.95rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #111318;
+}
+
+.heroCardPriceWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+@media (min-width: 640px) {
+  .heroCardPriceWrap {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+.heroCardPrice {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #111318;
+}
+
+.heroCardPriceNote {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5c6170;
+}
+
+.checklist {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .checklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 24px;
+  }
+}
+
+.checkItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: #111318;
+}
+
+.checkMark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(110, 75, 240, 0.1);
+  color: #6e4bf0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.heroCardFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .heroCardFooter {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.heroCardHint {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #5c6170;
+}
+
+.secondaryGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+@media (min-width: 640px) {
+  .secondaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.secondaryCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid rgba(17, 19, 24, 0.1);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.secondaryHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.secondaryTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #111318;
+}
+
+.secondaryPrice {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  color: #111318;
+  white-space: nowrap;
+}
+
+.secondaryDesc {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #5c6170;
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid rgba(17, 19, 24, 0.16);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111318;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.secondaryCta:hover {
+  border-color: #6e4bf0;
+  color: #6e4bf0;
+  transform: translateY(-1px);
+}
+
+.altaStrip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 16px 20px;
+  border: 1px solid rgba(17, 19, 24, 0.08);
+  border-radius: 14px;
+  background: #f6f7f9;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #5c6170;
+}
+
+@media (min-width: 640px) {
+  .altaStrip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.altaStrip p {
+  margin: 0;
+}
+
+.altaLink {
+  color: #6e4bf0;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.altaLink:hover {
+  text-decoration: underline;
+}

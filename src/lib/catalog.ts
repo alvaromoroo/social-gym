@@ -11,6 +11,7 @@ export type ProductType = "gym_pass" | "membership" | "digital" | "coach";
 export type CatalogProductId =
   | "bono-1-dia"
   | "bono-7-dias"
+  | "bono-navidad-10-dias"
   | "bono-5-accesos"
   | "bono-15-accesos"
   | "mensual"
@@ -129,6 +130,18 @@ export const catalog = [
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_7_DIAS",
     virtuagymMembershipId: 408613,
+    collectPhone: true,
+  },
+  {
+    id: "bono-navidad-10-dias",
+    name: "Bono Navidad · 10 días con clases",
+    description:
+      "Diez días completos en Social Gym Calahorra: sala de entrenamiento, todas las clases dirigidas y zona oficial HYROX.",
+    amountCents: 2900,
+    currency: "eur",
+    type: "gym_pass",
+    mode: "payment",
+    priceEnv: "STRIPE_PRICE_BONO_NAVIDAD_10_DIAS",
     collectPhone: true,
   },
   {

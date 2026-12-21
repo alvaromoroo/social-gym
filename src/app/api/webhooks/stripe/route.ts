@@ -43,6 +43,22 @@ export async function POST(request: Request): Promise<NextResponse> {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object;
+        if (session.metadata?.["migration_from_sepa"] === "true") {
+          // Socio existente que pasa de recibo SEPA a tarjeta: no se crea alta nueva.
+          console.info("[SEPA->tarjeta] migración completada", JSON.stringify({
+            session: session.id,
+            subscription: session.subscription,
+            customer: session.customer,
+            plan_id: session.metadata["plan_id"],
+            member_name: session.metadata["member_name"],
+            member_email: session.metadata["member_email"],
+            member_phone: session.metadata["member_phone"],
+            first_charge_at: session.metadata["first_charge_at"],
+            livemode: event.livemode,
+          }));
+          await logPaymentToSheet(entryFromCheckoutSession(session, event.livemode));
+          break;
+        }
         // Antes del alta: aunque falle otra cosa, el cobro queda en la hoja (no bloquea).
         await logPaymentToSheet(
           entryFromCheckoutSession(session, event.livemode),

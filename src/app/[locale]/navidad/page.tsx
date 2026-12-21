@@ -27,13 +27,13 @@ function getProofItems(locale: string) {
     return [
       { value: "4.9 ★", label: "Verified Google reviews" },
       { value: "365 days", label: "Open every day of the year" },
-      { value: "Classes included", label: "All group classes and HYROX zone" },
+      { value: "Unlimited classes", label: "All group classes and HYROX zone" },
     ];
   }
   return [
     { value: "4,9 ★", label: "Reseñas verificadas en Google" },
     { value: "365 días", label: "Abierto todos los días del año" },
-    { value: "Clases incluidas", label: "Todas las clases dirigidas y zona HYROX" },
+    { value: "Clases ilimitadas", label: "Todas las clases dirigidas y zona HYROX" },
   ];
 }
 

@@ -36,6 +36,8 @@ export interface SheetLogEntry {
   invoiceTaxId?: string;
   invoiceAddress?: string;
   renewalDate?: string;
+  sepaCancelPending?: boolean;
+  phone?: string;
 }
 
 const REQUEST_TIMEOUT_MS = 8000;
@@ -100,12 +102,15 @@ export function entryFromCheckoutSession(
     ? ` [FACTURA: ${invoiceFields.invoiceTaxId ?? "sí"}]`
     : "";
   const baseProductName = product?.name ?? (productId || "Compra online");
+  const renewalSuffix = session.metadata?.["renewal_date"]
+    ? ` (ren. ${session.metadata["renewal_date"]})`
+    : "";
   return {
     id: session.id,
     date,
     time,
     product: isMigration
-      ? `Migración tarjeta · ${baseProductName}${invoiceSuffix}`
+      ? `[DAR DE BAJA RECIBO SEPA] Migración tarjeta · ${baseProductName}${renewalSuffix}${invoiceSuffix}`
       : `${baseProductName}${invoiceSuffix}`,
     amount: cents / 100,
     name:
@@ -122,6 +127,11 @@ export function entryFromCheckoutSession(
     kind: isTrial ? "prueba" : "primer pago",
     livemode,
     renewalDate: session.metadata?.["renewal_date"] || undefined,
+    sepaCancelPending: isMigration ? true : undefined,
+    phone:
+      session.metadata?.["member_phone"] ||
+      session.customer_details?.phone ||
+      undefined,
     ...invoiceFields,
   };
 }

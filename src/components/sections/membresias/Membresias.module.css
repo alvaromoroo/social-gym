@@ -440,9 +440,14 @@
 .planTop {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
+}
+
+.planTop > div {
+  min-width: 0;
 }
 
 .planIndex {
@@ -480,12 +485,8 @@
 
 .plan[data-featured] .planBadge {
   border-color: transparent;
-  background: linear-gradient(
-    90deg,
-    var(--color-accent),
-    var(--color-accent-alt)
-  );
-  color: var(--color-ink);
+  background: var(--color-accent);
+  color: #ffffff;
 }
 
 .planPrice {
@@ -1419,5 +1420,120 @@
   .ctaAction {
     width: 100%;
     justify-content: center;
+  }
+}
+
+
+/* --------------------------------------------------------- customer portal */
+
+.portalCard {
+  max-width: 780px;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--color-hairline-strong, rgba(17, 19, 24, 0.14));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised, #ffffff);
+  box-shadow: 0 12px 32px rgba(17, 19, 24, 0.05);
+}
+
+.portalForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px) auto;
+  gap: 14px;
+  align-items: end;
+  margin-top: 22px;
+}
+
+.portalField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.portalLabel {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.portalInput {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-hairline-strong, rgba(17, 19, 24, 0.2));
+  border-radius: 12px;
+  background: var(--color-surface, #f6f7f9);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.portalInput::placeholder {
+  color: var(--color-ink-muted);
+}
+
+.portalInput:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(from var(--color-accent) r g b / 0.18);
+  background: var(--color-surface-raised, #ffffff);
+}
+
+.portalButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #ffffff;
+  font-family: var(--font-nav);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(110, 75, 240, 0.28);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.portalButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 26px rgba(110, 75, 240, 0.38);
+}
+
+.portalButton:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.portalNotice {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #b42318;
+}
+
+.portalSuccess {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #067647;
+  font-weight: 600;
+}
+
+@media (max-width: 44rem) {
+  .portalForm {
+    grid-template-columns: 1fr;
+  }
+
+  .portalButton {
+    width: 100%;
   }
 }

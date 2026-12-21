@@ -22,24 +22,27 @@ function today(): string {
   );
 }
 
-function meta(session: Stripe.Checkout.Session, key: string): string {
-  return session.metadata?.[key] ?? "";
+function meta(
+  metadata: Stripe.Metadata | null | undefined,
+  key: string,
+): string {
+  return metadata?.[key] ?? "";
 }
 
 function customerEmail(session: Stripe.Checkout.Session): string {
   return (
     session.customer_details?.email ??
     session.customer_email ??
-    meta(session, "email")
+    meta(session.metadata, "email")
   );
 }
 
 function customerName(session: Stripe.Checkout.Session): string {
-  return session.customer_details?.name ?? meta(session, "name");
+  return session.customer_details?.name ?? meta(session.metadata, "name");
 }
 
 function customerPhone(session: Stripe.Checkout.Session): string {
-  return session.customer_details?.phone ?? meta(session, "phone");
+  return session.customer_details?.phone ?? meta(session.metadata, "phone");
 }
 
 function splitName(name: string): { firstName?: string; lastName?: string } {
@@ -51,27 +54,77 @@ function splitName(name: string): { firstName?: string; lastName?: string } {
   };
 }
 
+async function persistSessionMeta(
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+  patch: Record<string, string>,
+): Promise<void> {
+  const next: Stripe.Metadata = { ...(session.metadata ?? {}), ...patch };
+  session.metadata = next;
+  try {
+    await stripe.checkout.sessions.update(session.id, { metadata: next });
+  } catch (err) {
+    console.warn(
+      "[fulfillment] Could not update checkout session metadata:",
+      session.id,
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
+async function persistInvoiceMeta(
+  stripe: Stripe,
+  invoice: Stripe.Invoice,
+  patch: Record<string, string>,
+): Promise<void> {
+  const next: Stripe.Metadata = { ...(invoice.metadata ?? {}), ...patch };
+  invoice.metadata = next;
+  try {
+    await stripe.invoices.update(invoice.id, { metadata: next });
+  } catch (err) {
+    console.warn(
+      "[fulfillment] Could not update invoice metadata:",
+      invoice.id,
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 /**
  * Fulfils a paid Checkout Session: Virtuagym for gym products, Telegram
  * activation token for Coach Online, and Meta Purchase for every product.
- * Safe to call twice — Stripe metadata records completion.
+ *
+ * Persistent idempotency: always retrieves the live Checkout Session from
+ * Stripe before acting (webhook retries resend the stale event snapshot),
+ * and persists step-by-step markers in Stripe metadata so no step repeats.
  */
 export async function fulfillCheckoutSession(
-  session: Stripe.Checkout.Session,
+  webhookSession: Stripe.Checkout.Session,
+  stripeEventId?: string,
 ): Promise<void> {
-  if (session.payment_status !== "paid" && session.status !== "complete") {
+  if (
+    webhookSession.payment_status !== "paid" &&
+    webhookSession.status !== "complete"
+  ) {
     return;
   }
 
   const stripe = getStripe();
-  if (meta(session, "fulfilled") === "1") return;
+  // Retrieve live session so retries see persisted metadata, not the stale event snapshot.
+  const session = await stripe.checkout.sessions
+    .retrieve(webhookSession.id)
+    .catch(() => webhookSession);
 
-  const productId = meta(session, "productId");
+  if (meta(session.metadata, "fulfilled") === "1") {
+    return;
+  }
+
+  const productId = meta(session.metadata, "productId");
   const product = getProduct(productId);
   const email = customerEmail(session);
   const name = customerName(session);
   const phone = customerPhone(session);
-  const eventId = meta(session, "eventId") || session.id;
+  const eventId = meta(session.metadata, "eventId") || session.id;
   const value =
     typeof session.amount_total === "number" && session.amount_total > 0
       ? session.amount_total / 100
@@ -86,42 +139,85 @@ export async function fulfillCheckoutSession(
     (product.type === "gym_pass" || product.type === "membership") &&
     email !== ""
   ) {
-    // Throws on failure so the webhook answers 500 and Stripe retries.
-    const member = await upsertVirtuagymMember({
-      email,
-      name,
-      phone,
-      externalId: customerId,
-    });
+    let memberId: number | undefined;
+    let skipped = false;
+
+    if (meta(session.metadata, "vgMemberSynced") === "1") {
+      const savedId = Number(meta(session.metadata, "vgMemberId"));
+      memberId = Number.isFinite(savedId) && savedId > 0 ? savedId : undefined;
+    } else {
+      const member = await upsertVirtuagymMember({
+        email,
+        name,
+        phone,
+        externalId: customerId,
+      });
+      skipped = member.skipped;
+      memberId = member.memberId;
+      if (!skipped && memberId !== undefined) {
+        await persistSessionMeta(stripe, session, {
+          vgMemberSynced: "1",
+          vgMemberId: String(memberId),
+        });
+      }
+    }
+
     const membershipId = product.virtuagymMembershipId;
     if (
-      !member.skipped &&
-      member.memberId !== undefined &&
+      !skipped &&
+      memberId !== undefined &&
       membershipId !== undefined &&
       membershipAssignmentEnabled() &&
-      meta(session, "vgAssigned") !== "1"
+      meta(session.metadata, "vgAssigned") !== "1"
     ) {
-      await assignVirtuagymMembership({
-        memberId: member.memberId,
-        membershipId,
-        startDate: today(),
-        reference: session.id,
-      });
-      // Persist right away so a retry never grants the pass twice.
-      await stripe.checkout.sessions.update(session.id, {
-        metadata: { ...session.metadata, vgAssigned: "1" },
-      });
-      session.metadata = { ...session.metadata, vgAssigned: "1" };
-    } else if (!member.skipped && !membershipAssignmentEnabled()) {
+      try {
+        await assignVirtuagymMembership({
+          memberId,
+          membershipId,
+          startDate: today(),
+          reference: session.id,
+        });
+        await persistSessionMeta(stripe, session, {
+          vgAssigned: "1",
+          vgAssignStatus: "assigned",
+        });
+      } catch (assignErr) {
+        // Log clearly and mark manual_required instead of throwing infinite 3-day Stripe retries
+        // on an already-paid order whose member record is already synced.
+        console.error(
+          "[VIRTUAGYM_ASSIGN_FAILED] Pago completado pero falló asignación de membresía; asignar a mano:",
+          JSON.stringify({
+            sessionId: session.id,
+            memberId,
+            membershipId,
+            productId: product.id,
+            email,
+            error:
+              assignErr instanceof Error ? assignErr.message : String(assignErr),
+          }),
+        );
+        await persistSessionMeta(stripe, session, {
+          vgAssignStatus: "manual_required",
+        });
+      }
+    } else if (!skipped && !membershipAssignmentEnabled()) {
       console.warn(
         "Virtuagym membership NOT assigned (VIRTUAGYM_ASSIGN_ENABLED!=1): assign manually",
         session.id,
         product.id,
       );
+      if (meta(session.metadata, "vgAssignStatus") === "") {
+        await persistSessionMeta(stripe, session, {
+          vgAssignStatus: "manual_disabled",
+        });
+      }
     }
   }
 
-  if (product?.id === "coach-online") {
+  if (
+    product?.id === "coach-online" &&
+    meta(session.metadata, "coachTokenSaved") !== "1"
+  ) {
     try {
       const token = createCoachToken(session.id);
       const subscriptionId =
@@ -137,42 +233,57 @@ export async function fulfillCheckoutSession(
         email,
         createdAt: new Date().toISOString(),
       });
+      await persistSessionMeta(stripe, session, { coachTokenSaved: "1" });
     } catch (error) {
       console.error("Failed storing coach token on fulfillment", error);
     }
   }
 
-  const names = splitName(name);
-  await sendMetaEvent({
-    eventName: "Purchase",
-    eventId,
-    eventSourceUrl: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://socialgym.club"}/gracias`,
-    user: {
-      email: email || undefined,
-      phone: phone || undefined,
-      firstName: names.firstName,
-      lastName: names.lastName,
-      fbp: meta(session, "fbp") || undefined,
-      fbc: meta(session, "fbc") || undefined,
-    },
-    custom: {
-      currency: "EUR",
-      value,
-      content_name: product?.name ?? productId,
-      content_ids: productId === "" ? undefined : [productId],
-      content_type: "product",
-    },
-  });
+  if (meta(session.metadata, "metaSent") !== "1") {
+    const names = splitName(name);
+    await sendMetaEvent({
+      eventName: "Purchase",
+      eventId,
+      eventSourceUrl: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://socialgym.club"}/gracias`,
+      user: {
+        email: email || undefined,
+        phone: phone || undefined,
+        firstName: names.firstName,
+        lastName: names.lastName,
+        fbp: meta(session.metadata, "fbp") || undefined,
+        fbc: meta(session.metadata, "fbc") || undefined,
+      },
+      custom: {
+        currency: "EUR",
+        value,
+        content_name: product?.name ?? productId,
+        content_ids: productId === "" ? undefined : [productId],
+        content_type: "product",
+      },
+    });
+    await persistSessionMeta(stripe, session, { metaSent: "1" });
+  }
 
-  await stripe.checkout.sessions.update(session.id, {
-    metadata: { ...session.metadata, fulfilled: "1" },
+  await persistSessionMeta(stripe, session, {
+    fulfilled: "1",
+    fulfilled_event_id: stripeEventId ?? session.id,
   });
 }
 
 export async function fulfillInvoicePaid(
-  invoice: Stripe.Invoice,
+  webhookInvoice: Stripe.Invoice,
+  stripeEventId?: string,
 ): Promise<void> {
-  if (invoice.billing_reason !== "subscription_cycle") return;
+  if (webhookInvoice.billing_reason !== "subscription_cycle") return;
+
+  const stripe = getStripe();
+  const invoice = await stripe.invoices
+    .retrieve(webhookInvoice.id)
+    .catch(() => webhookInvoice);
+
+  if (meta(invoice.metadata, "fulfilled") === "1") {
+    return;
+  }
 
   const email = invoice.customer_email ?? "";
   const parentSubscription = invoice.parent?.subscription_details?.subscription;
@@ -192,56 +303,102 @@ export async function fulfillInvoicePaid(
       : (invoice.customer?.id ?? "");
 
   if (isCoachSubscription) {
-    try {
-      await triggerMonthlyPlanBySubscription(subscriptionId ?? "", customerId);
-    } catch (error) {
-      console.error("Monthly coach plan renewal failed", error);
+    if (meta(invoice.metadata, "coachRenewed") !== "1") {
+      try {
+        await triggerMonthlyPlanBySubscription(subscriptionId ?? "", customerId);
+        await persistInvoiceMeta(stripe, invoice, { coachRenewed: "1" });
+      } catch (error) {
+        console.error("Monthly coach plan renewal failed", error);
+      }
     }
   } else if (email !== "") {
-    const member = await upsertVirtuagymMember({
-      email,
-      name: invoice.customer_name ?? undefined,
-      phone: invoice.customer_phone ?? undefined,
-      externalId: customerId || invoice.id,
-    });
+    let memberId: number | undefined;
+    let skipped = false;
+
+    if (meta(invoice.metadata, "vgMemberSynced") === "1") {
+      const savedId = Number(meta(invoice.metadata, "vgMemberId"));
+      memberId = Number.isFinite(savedId) && savedId > 0 ? savedId : undefined;
+    } else {
+      const member = await upsertVirtuagymMember({
+        email,
+        name: invoice.customer_name ?? undefined,
+        phone: invoice.customer_phone ?? undefined,
+        externalId: customerId || invoice.id,
+      });
+      skipped = member.skipped;
+      memberId = member.memberId;
+      if (!skipped && memberId !== undefined) {
+        await persistInvoiceMeta(stripe, invoice, {
+          vgMemberSynced: "1",
+          vgMemberId: String(memberId),
+        });
+      }
+    }
+
     const membershipId = getProduct(
       subscriptionMeta?.["productId"] ?? "",
     )?.virtuagymMembershipId;
     if (
-      !member.skipped &&
-      member.memberId !== undefined &&
+      !skipped &&
+      memberId !== undefined &&
       membershipId !== undefined &&
       membershipAssignmentEnabled() &&
-      invoice.metadata?.["vgExtended"] !== "1"
+      meta(invoice.metadata, "vgExtended") !== "1"
     ) {
-      await assignVirtuagymMembership({
-        memberId: member.memberId,
-        membershipId,
-        startDate: today(),
-        reference: invoice.id,
-      });
-      await getStripe().invoices.update(invoice.id, {
-        metadata: { ...invoice.metadata, vgExtended: "1" },
-      });
+      try {
+        await assignVirtuagymMembership({
+          memberId,
+          membershipId,
+          startDate: today(),
+          reference: invoice.id,
+        });
+        await persistInvoiceMeta(stripe, invoice, {
+          vgExtended: "1",
+          vgAssignStatus: "assigned",
+        });
+      } catch (assignErr) {
+        console.error(
+          "[VIRTUAGYM_ASSIGN_FAILED] Renovación pagada pero falló extensión de membresía; revisar a mano:",
+          JSON.stringify({
+            invoiceId: invoice.id,
+            memberId,
+            membershipId,
+            email,
+            error:
+              assignErr instanceof Error ? assignErr.message : String(assignErr),
+          }),
+        );
+        await persistInvoiceMeta(stripe, invoice, {
+          vgAssignStatus: "manual_required",
+        });
+      }
     }
   }
 
-  const value =
-    typeof invoice.amount_paid === "number" ? invoice.amount_paid / 100 : 0;
+  if (meta(invoice.metadata, "metaSent") !== "1") {
+    const value =
+      typeof invoice.amount_paid === "number" ? invoice.amount_paid / 100 : 0;
 
-  await sendMetaEvent({
-    eventName: "Purchase",
-    eventId: `invoice-${invoice.id}`,
-    user: {
-      email: email || undefined,
-      phone: invoice.customer_phone ?? undefined,
-    },
-    custom: {
-      currency: "EUR",
-      value,
-      content_name: subscriptionId ?? "membership-renewal",
-      content_type: "product",
-    },
+    await sendMetaEvent({
+      eventName: "Purchase",
+      eventId: `invoice-${invoice.id}`,
+      user: {
+        email: email || undefined,
+        phone: invoice.customer_phone ?? undefined,
+      },
+      custom: {
+        currency: "EUR",
+        value,
+        content_name: subscriptionId ?? "membership-renewal",
+        content_type: "product",
+      },
+    });
+    await persistInvoiceMeta(stripe, invoice, { metaSent: "1" });
+  }
+
+  await persistInvoiceMeta(stripe, invoice, {
+    fulfilled: "1",
+    fulfilled_event_id: stripeEventId ?? invoice.id,
   });
 }
 

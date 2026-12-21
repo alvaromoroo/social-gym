@@ -57,11 +57,7 @@ export function ThanksClient({
     const response = await fetch("/api/portal", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId,
-        customerId: order?.customerId,
-        email: order?.email,
-      }),
+      body: JSON.stringify({ sessionId }),
     });
     const data = (await response.json()) as { url?: string; error?: string };
     if (data.url) {

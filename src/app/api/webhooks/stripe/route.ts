@@ -19,13 +19,15 @@ import { getStripe, stripeConfigured } from "@/lib/stripe";
 export const runtime = "nodejs";
 
 /**
- * Crea la suscripción prorrateada al día 1 cuando el socio completa un Checkout mode="setup"
- * (renovación mensual en día != 1). Idempotente por migration_checkout_session_id.
+ * Crea la suscripción de migración cuando el socio completa un Checkout mode="setup".
+ * Garantiza que siempre se fije el payment_method como default del customer, se cree la
+ * suscripción con idempotencyKey basada en session.id y se aplique el prorrateo al día 1
+ * cuando corresponda.
  */
-async function createProratedMigrationSubscription(
+async function createMigrationSubscriptionFromSetup(
   stripe: Stripe,
   session: Stripe.Checkout.Session,
-): Promise<Stripe.Subscription | undefined> {
+): Promise<Stripe.Subscription> {
   const customerId =
     typeof session.customer === "string"
       ? session.customer
@@ -69,42 +71,187 @@ async function createProratedMigrationSubscription(
   }
 
   const renewalDate = session.metadata?.["renewal_date"] ?? "";
-  const trialEnd = renewalDate
+  const nowUnix = Math.floor(Date.now() / 1000);
+  const rawTrialEnd = renewalDate
     ? madridMorningUnix(renewalDate)
-    : Math.floor(Date.now() / 1000) + 86400;
+    : nowUnix + 86400;
+  // Si el socio tardó en completar el checkout y la fecha ya quedó atrás, aseguramos un trial_end futuro válido.
+  const trialEnd =
+    rawTrialEnd <= nowUnix + 300 ? nowUnix + 600 : rawTrialEnd;
 
   let priceId = process.env[product.priceEnv] ?? "";
   if (priceId === "") {
-    // Fallback sin Price ID en env: creamos un producto/precio recurrente de Stripe.
-    const createdProduct = await stripe.products.create({
-      name: product.name,
-      description: product.description,
-      metadata: { catalog_id: product.id },
-    });
-    const createdPrice = await stripe.prices.create({
-      product: createdProduct.id,
-      currency: product.currency,
-      unit_amount: product.amountCents,
-      recurring: {
-        interval: product.interval,
-        interval_count: product.intervalCount ?? 1,
+    const createdProduct = await stripe.products.create(
+      {
+        name: product.name,
+        description: product.description,
+        metadata: { catalog_id: product.id },
       },
-    });
+      { idempotencyKey: `migrate-prod-${product.id}-${session.id}` },
+    );
+    const createdPrice = await stripe.prices.create(
+      {
+        product: createdProduct.id,
+        currency: product.currency,
+        unit_amount: product.amountCents,
+        recurring: {
+          interval: product.interval,
+          interval_count: product.intervalCount ?? 1,
+        },
+      },
+      { idempotencyKey: `migrate-price-${product.id}-${session.id}` },
+    );
     priceId = createdPrice.id;
   }
 
-  return stripe.subscriptions.create({
+  const prorationToDay1 = session.metadata?.["proration_to_day_1"] === "true";
+
+  const createParams: Stripe.SubscriptionCreateParams = {
     customer: customerId,
     default_payment_method: paymentMethodId,
     items: [{ price: priceId, quantity: 1 }],
     trial_end: trialEnd,
-    billing_cycle_anchor_config: { day_of_month: 1 },
-    proration_behavior: "create_prorations",
+    ...(prorationToDay1
+      ? {
+          billing_cycle_anchor_config: { day_of_month: 1 },
+          proration_behavior: "create_prorations",
+        }
+      : {}),
     metadata: {
       ...(session.metadata ?? {}),
       migration_checkout_session_id: session.id,
+      sepa_cancel_pending: "true",
     },
+  };
+
+  return stripe.subscriptions.create(createParams, {
+    idempotencyKey: `migrate-sub-${session.id}`,
   });
+}
+
+/**
+ * Marca en Stripe Customer la baja pendiente del recibo SEPA y avisa al gimnasio
+ * por log estructurado y por email (Resend) si RESEND_API_KEY está configurado.
+ * Nunca lanza ni bloquea el webhook.
+ */
+async function markAndNotifySepaCancellation(
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+  subscriptionId: string | undefined,
+  livemode: boolean,
+): Promise<void> {
+  const customerId =
+    typeof session.customer === "string"
+      ? session.customer
+      : session.customer?.id;
+  const meta = session.metadata ?? {};
+  const memberName =
+    meta["member_name"] ?? session.customer_details?.name ?? "Socio";
+  const memberEmail =
+    meta["member_email"] ??
+    session.customer_details?.email ??
+    session.customer_email ??
+    "";
+  const memberPhone =
+    meta["member_phone"] ?? session.customer_details?.phone ?? "";
+  const planId = meta["plan_id"] ?? "mensual";
+  const renewalDate = meta["renewal_date"] ?? "";
+  const firstChargeAt = meta["first_charge_at"] ?? "";
+
+  if (customerId) {
+    try {
+      const existingCustomer = await stripe.customers.retrieve(customerId);
+      const existingMeta =
+        existingCustomer.deleted === true
+          ? {}
+          : (existingCustomer.metadata ?? {});
+      await stripe.customers.update(customerId, {
+        metadata: {
+          ...existingMeta,
+          sepa_cancel_pending: "true",
+          sepa_migrated_at: new Date().toISOString(),
+          migration_checkout_session_id: session.id,
+          ...(subscriptionId
+            ? { migration_subscription_id: subscriptionId }
+            : {}),
+          plan_id: planId,
+          renewal_date: renewalDate,
+          member_email: memberEmail,
+          member_phone: memberPhone,
+        },
+      });
+    } catch (err) {
+      console.warn(
+        "[DAR_DE_BAJA_RECIBO_SEPA] No se pudo actualizar metadata del customer:",
+        err instanceof Error ? err.message : err,
+      );
+    }
+  }
+
+  console.info(
+    "[DAR_DE_BAJA_RECIBO_SEPA]",
+    JSON.stringify({
+      action: "DAR_DE_BAJA_RECIBO_SEPA",
+      session: session.id,
+      mode: session.mode,
+      subscription: subscriptionId ?? "",
+      customer: customerId ?? "",
+      plan_id: planId,
+      renewal_date: renewalDate,
+      proration_to_day_1: meta["proration_to_day_1"],
+      member_name: memberName,
+      member_email: memberEmail,
+      member_phone: memberPhone,
+      first_charge_at: firstChargeAt,
+      needs_invoice: meta["needs_invoice"],
+      invoice_name: meta["invoice_name"],
+      invoice_tax_id: meta["invoice_tax_id"],
+      livemode,
+    }),
+  );
+
+  const apiKey = process.env.RESEND_API_KEY ?? "";
+  const notifyTo =
+    process.env.SEPA_NOTIFY_EMAIL ??
+    process.env.INVOICE_NOTIFY_EMAIL ??
+    "gestion@socialgym.club";
+  if (apiKey === "" || notifyTo === "") return;
+
+  const from =
+    process.env.WELCOME_EMAIL_FROM ?? "Social Gym <hola@socialgym.club>";
+  const subject = `⚠️ DAR DE BAJA RECIBO SEPA · ${memberName} (${planId})`;
+  const text = [
+    "Un socio ha pasado su cuota de recibo bancario SEPA a pago automático con tarjeta en Stripe.",
+    "ACCION NECESARIA: dar de baja su recibo bancario SEPA en Virtuagym / banco antes de su fecha de renovación para evitar doble cobro.",
+    "",
+    `- Socio: ${memberName}`,
+    `- Email: ${memberEmail}`,
+    `- Teléfono: ${memberPhone}`,
+    `- Plan elegido: ${planId}`,
+    `- Fecha de renovación / primer cobro tarjeta: ${renewalDate || firstChargeAt}`,
+    `- Prorrateo al día 1: ${meta["proration_to_day_1"] === "true" ? "Sí" : "No"}`,
+    `- Cliente Stripe: ${customerId ?? ""}`,
+    `- Suscripción Stripe: ${subscriptionId ?? ""}`,
+    `- Sesión Checkout: ${session.id}`,
+    `- Entorno: ${livemode ? "PRODUCCIÓN (Live)" : "PRUEBA (Test)"}`,
+  ].join("\n");
+
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to: [notifyTo], subject, text }),
+      signal: AbortSignal.timeout(6000),
+    });
+  } catch (err) {
+    console.warn(
+      "[DAR_DE_BAJA_RECIBO_SEPA] Email notify failed:",
+      err instanceof Error ? err.message : err,
+    );
+  }
 }
 
 /**
@@ -198,48 +345,58 @@ export async function POST(request: Request): Promise<NextResponse> {
       case "checkout.session.completed": {
         const session = event.data.object;
         if (session.metadata?.["migration_from_sepa"] === "true") {
-          let subscriptionId = session.subscription;
-          if (
-            session.mode === "setup" &&
-            session.metadata["proration_to_day_1"] === "true"
-          ) {
-            const sub = await createProratedMigrationSubscription(
+          const liveSession = await stripe.checkout.sessions
+            .retrieve(session.id)
+            .catch(() => session);
+
+          let subscriptionId =
+            typeof liveSession.subscription === "string"
+              ? liveSession.subscription
+              : liveSession.subscription?.id;
+
+          if (liveSession.mode === "setup") {
+            const sub = await createMigrationSubscriptionFromSetup(
               stripe,
-              session,
+              liveSession,
             );
-            subscriptionId = sub?.id ?? subscriptionId;
+            subscriptionId = sub.id;
           }
-          // Socio existente que pasa de recibo SEPA a tarjeta: no se crea alta nueva.
-          console.info(
-            "[SEPA->tarjeta] migración completada",
-            JSON.stringify({
-              session: session.id,
-              mode: session.mode,
-              subscription: subscriptionId,
-              customer: session.customer,
-              plan_id: session.metadata["plan_id"],
-              renewal_date: session.metadata["renewal_date"],
-              proration_to_day_1: session.metadata["proration_to_day_1"],
-              member_name: session.metadata["member_name"],
-              member_email: session.metadata["member_email"],
-              member_phone: session.metadata["member_phone"],
-              first_charge_at: session.metadata["first_charge_at"],
-              needs_invoice: session.metadata["needs_invoice"],
-              invoice_name: session.metadata["invoice_name"],
-              invoice_tax_id: session.metadata["invoice_tax_id"],
-              livemode: event.livemode,
-            }),
-          );
-          await logPaymentToSheet(
-            entryFromCheckoutSession(session, event.livemode),
-          );
+
+          if (liveSession.metadata?.["sepa_migration_processed"] !== "1") {
+            await markAndNotifySepaCancellation(
+              stripe,
+              liveSession,
+              subscriptionId,
+              event.livemode,
+            );
+            await logPaymentToSheet(
+              entryFromCheckoutSession(liveSession, event.livemode),
+            );
+            try {
+              await stripe.checkout.sessions.update(liveSession.id, {
+                metadata: {
+                  ...(liveSession.metadata ?? {}),
+                  sepa_cancel_pending: "true",
+                  sepa_migration_processed: "1",
+                  ...(subscriptionId
+                    ? { migration_subscription_id: subscriptionId }
+                    : {}),
+                },
+              });
+            } catch (err) {
+              console.warn(
+                "[SEPA->tarjeta] Could not persist session metadata:",
+                err instanceof Error ? err.message : err,
+              );
+            }
+          }
           break;
         }
         // Antes del alta: aunque falle otra cosa, el cobro queda en la hoja (no bloquea).
         await logPaymentToSheet(
           entryFromCheckoutSession(session, event.livemode),
         );
-        await fulfillCheckoutSession(session);
+        await fulfillCheckoutSession(session, event.id);
         break;
       }
       case "invoice.paid": {
@@ -247,7 +404,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           entryFromInvoice(event.data.object, event.livemode),
         );
         await notifyInvoiceForAnfix(event.data.object);
-        await fulfillInvoicePaid(event.data.object);
+        await fulfillInvoicePaid(event.data.object, event.id);
         break;
       }
       case "invoice.payment_failed": {
@@ -255,7 +412,6 @@ export async function POST(request: Request): Promise<NextResponse> {
         break;
       }
       case "customer.subscription.trial_will_end": {
-        // Informational: the trial ends in ~3 days (with the 1-day trial Stripe fires it at once).
         console.info("Trial will end", event.data.object.id);
         break;
       }

@@ -1,7 +1,7 @@
 /**
  * Virtuagym member upsert after a gym pass, membership purchase, or /alta signup.
  *
- * Idempotent: looks the member up by email, then creates or updates.
+ * Idempotent: looks the member up by exact email match, then creates or updates.
  * Invitation is triggered by Virtuagym when the club has auto-invite on,
  * and we also call activate_user with connect_to_existing so an existing
  * app account can be linked.
@@ -21,6 +21,12 @@ export interface VirtuagymMemberInput {
   place?: string;
   socialHandle?: string;
   externalId: string;
+  /**
+   * When false (public unauthenticated forms like /alta), an existing member
+   * with the same email will NOT be overwritten. Defaults to true for trusted
+   * server-side flows (e.g. Stripe webhooks).
+   */
+  allowUpdateExisting?: boolean;
 }
 
 interface VirtuagymMember {
@@ -43,6 +49,10 @@ function credentials(): { apiKey: string; clubSecret: string } | null {
   return { apiKey, clubSecret };
 }
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 function splitName(
   name: string | undefined,
   explicitFirst?: string,
@@ -57,7 +67,8 @@ function splitName(
     return { firstname: first, lastname: last };
   }
   const trimmed = (name ?? "").trim();
-  if (trimmed === "") return { firstname: first || "Socio", lastname: last || "Social Gym" };
+  if (trimmed === "")
+    return { firstname: first || "Socio", lastname: last || "Social Gym" };
   const parts = trimmed.split(/\s+/);
   const firstname = first || parts[0] || "Socio";
   const lastname = last || parts.slice(1).join(" ") || "Social Gym";
@@ -74,11 +85,15 @@ async function findByEmail(
   email: string,
   creds: { apiKey: string; clubSecret: string },
 ): Promise<VirtuagymMember | undefined> {
-  const url = `${endpoint("/member", creds)}&email=${encodeURIComponent(email)}`;
+  const normalized = normalizeEmail(email);
+  if (normalized === "") return undefined;
+  const url = `${endpoint("/member", creds)}&email=${encodeURIComponent(normalized)}`;
   const response = await fetch(url, { method: "GET" });
   if (!response.ok) return undefined;
   const body = (await response.json()) as VirtuagymListResponse;
-  return body.result?.[0];
+  return body.result?.find(
+    (m) => normalizeEmail(m.email ?? "") === normalized,
+  );
 }
 
 async function invite(
@@ -105,13 +120,14 @@ async function invite(
 
 export async function upsertVirtuagymMember(
   input: VirtuagymMemberInput,
-): Promise<{ skipped: boolean; memberId?: number }> {
+): Promise<{ skipped: boolean; memberId?: number; alreadyExists?: boolean }> {
   const creds = credentials();
   if (creds === null) {
     console.info("Virtuagym sync skipped: VIRTUAGYM_API_KEY is not set");
     return { skipped: true };
   }
 
+  const normalizedEmail = normalizeEmail(input.email);
   const { firstname, lastname } = splitName(
     input.name,
     input.firstname,
@@ -127,7 +143,7 @@ export async function upsertVirtuagymMember(
   const payload: Record<string, unknown> = {
     firstname,
     lastname,
-    email: input.email,
+    email: normalizedEmail,
     mobile: input.phone,
     phone: input.phone,
     external_id: input.externalId,
@@ -143,7 +159,18 @@ export async function upsertVirtuagymMember(
   if (noteParts.length > 0) payload.notes = noteParts.join(" · ");
 
   try {
-    const existing = await findByEmail(input.email, creds);
+    const existing = await findByEmail(normalizedEmail, creds);
+    if (
+      existing?.member_id !== undefined &&
+      input.allowUpdateExisting === false
+    ) {
+      return {
+        skipped: false,
+        memberId: existing.member_id,
+        alreadyExists: true,
+      };
+    }
+
     const path =
       existing?.member_id === undefined
         ? "/member/create_or_update"
@@ -168,7 +195,7 @@ export async function upsertVirtuagymMember(
     const memberId = result?.member_id ?? existing?.member_id;
 
     try {
-      await invite(input.email, memberId, creds);
+      await invite(normalizedEmail, memberId, creds);
     } catch (error) {
       console.error("Virtuagym invitation failed", error);
     }
@@ -258,7 +285,6 @@ export async function endVirtuagymMembership(input: {
   }
 }
 
-
 export interface VirtuagymRenewalLookup {
   found: boolean;
   firstName?: string;
@@ -303,7 +329,9 @@ function normalizeYmd(raw: unknown): string | undefined {
 }
 
 function isFutureMadridYmd(ymd: string): boolean {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+  }).format(new Date());
   return ymd > today;
 }
 
@@ -324,7 +352,9 @@ function extractMembershipRenewal(
       normalizeYmd(rec.end_date) ??
       normalizeYmd(rec.contract_end_date);
     if (candidate && isFutureMadridYmd(candidate)) {
-      const label = (rec.membership_name ?? rec.name ?? rec.title ?? "").trim().slice(0, 80);
+      const label = (rec.membership_name ?? rec.name ?? rec.title ?? "")
+        .trim()
+        .slice(0, 80);
       return { renewalDate: candidate, planLabel: label || undefined };
     }
   }
@@ -332,8 +362,8 @@ function extractMembershipRenewal(
 }
 
 /**
- * Busca de forma segura un socio por email en Virtuagym y trata de leer la fecha
- * de renovación/vencimiento de su cuota activa.
+ * Busca de forma segura un socio por email exacto en Virtuagym y trata de leer
+ * la fecha de renovación/vencimiento de su cuota activa.
  * Nunca expone datos sensibles (solo firstName, renewalDate y planLabel).
  */
 export async function lookupVirtuagymMemberRenewal(
@@ -344,8 +374,11 @@ export async function lookupVirtuagymMemberRenewal(
     return { found: false };
   }
 
+  const normalized = normalizeEmail(email);
+  if (normalized === "") return { found: false };
+
   try {
-    const url = `${endpoint("/member", creds)}&email=${encodeURIComponent(email)}`;
+    const url = `${endpoint("/member", creds)}&email=${encodeURIComponent(normalized)}`;
     const response = await fetch(url, {
       method: "GET",
       signal: AbortSignal.timeout(5000),
@@ -355,7 +388,9 @@ export async function lookupVirtuagymMemberRenewal(
     const body = (await response.json()) as {
       result?: VirtuagymMemberDetail[];
     };
-    const member = body.result?.[0];
+    const member = body.result?.find(
+      (m) => normalizeEmail(m.email ?? "") === normalized,
+    );
     if (!member) return { found: false };
 
     const firstName = (member.firstname ?? member.first_name ?? "")
@@ -364,7 +399,9 @@ export async function lookupVirtuagymMemberRenewal(
       ?.slice(0, 40);
 
     // 1) Comprobar si el propio objeto member ya incluye fechas o memberships.
-    let { renewalDate, planLabel } = extractMembershipRenewal(member.memberships);
+    let { renewalDate, planLabel } = extractMembershipRenewal(
+      member.memberships,
+    );
     if (!renewalDate) {
       const direct =
         normalizeYmd(member.next_payment_date) ??
@@ -398,7 +435,7 @@ export async function lookupVirtuagymMemberRenewal(
           planLabel = extracted.planLabel ?? planLabel;
         }
       } catch {
-        // Fallback silencioso: devolvemos found: true sin fecha para activar el selector manual.
+        // Silencioso: si este endpoint no existe en v1, el socio elige su fecha a mano.
       }
     }
 
@@ -408,11 +445,7 @@ export async function lookupVirtuagymMemberRenewal(
       renewalDate,
       planLabel,
     };
-  } catch (error) {
-    console.warn(
-      "Virtuagym renewal lookup failed",
-      error instanceof Error ? error.message : error,
-    );
+  } catch {
     return { found: false };
   }
 }

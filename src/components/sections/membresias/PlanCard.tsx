@@ -42,7 +42,9 @@ export function PlanCard({ plan, index, action }: PlanCardProps): ReactElement {
           </span>
           <span className={styles.planDuration}>{plan.durationLabel}</span>
         </div>
-        <span className={styles.planBadge}>{plan.badge}</span>
+        {plan.badge.trim() !== "" ? (
+          <span className={styles.planBadge}>{plan.badge}</span>
+        ) : null}
       </div>
 
       <p className={styles.planPrice}>

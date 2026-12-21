@@ -133,7 +133,18 @@ export async function POST(request: Request): Promise<NextResponse> {
       place: city,
       socialHandle,
       externalId: `web-alta-${dni}`,
+      allowUpdateExisting: false,
     });
+
+    if (result.alreadyExists) {
+      return NextResponse.json(
+        {
+          error:
+            "Ya existe una ficha registrada con ese correo. Si ya eres socio, entra desde la app o escríbenos por WhatsApp para actualizar tus datos.",
+        },
+        { status: 409 },
+      );
+    }
 
     const raffleEntered = socialHandle !== undefined;
     let welcomeEmailSent = false;

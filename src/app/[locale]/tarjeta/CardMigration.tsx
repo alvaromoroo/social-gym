@@ -6,7 +6,6 @@ import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import {
   addDaysYmd,
   calculateMonthlyProration,
-  firstOfNextMonthYmd,
   formatSpanishDayMonth,
   madridTodayYmd,
 } from "@/lib/migration";
@@ -49,7 +48,6 @@ export function CardMigration({
   initialPlan: string;
   locale: string;
 }) {
-  const defaultFirst = useMemo(() => firstOfNextMonthYmd(), []);
   const minDate = useMemo(() => addDaysYmd(madridTodayYmd(), 1), []);
   const maxDate = useMemo(() => addDaysYmd(madridTodayYmd(), 365), []);
 
@@ -60,19 +58,13 @@ export function CardMigration({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
-  // Fecha de renovación: auto-detectada por email o elegida manualmente
-  const [dateMode, setDateMode] = useState<"first" | "custom">("first");
-  const [customDate, setCustomDate] = useState(() => {
-    // Sugerencia inicial práctica al pulsar «Vence otro día»: día 10 del mes siguiente
-    const parts = defaultFirst.split("-");
-    return `${parts[0]}-${parts[1]}-10`;
-  });
+  // Fecha única de vencimiento: auto-rellenada si Virtuagym la devuelve o elegida en el selector
+  const [renewalDate, setRenewalDate] = useState("");
   const [lookupState, setLookupState] = useState<
     "idle" | "loading" | "detected" | "found_no_date" | "not_found"
   >("idle");
   const [detectedFirstName, setDetectedFirstName] = useState<string | undefined>();
   const [detectedPlanLabel, setDetectedPlanLabel] = useState<string | undefined>();
-  const [manualOverride, setManualOverride] = useState(false);
   const lastLookedUpEmail = useRef("");
 
   // Factura opcional
@@ -87,18 +79,20 @@ export function CardMigration({
   const [error, setError] = useState("");
 
   const plan = plans.find((p) => p.id === planId) ?? plans[0]!;
-  const effectiveRenewalYmd =
-    dateMode === "custom" && customDate >= minDate && customDate <= maxDate
-      ? customDate
-      : defaultFirst;
+  const hasValidDate = renewalDate >= minDate && renewalDate <= maxDate;
 
   const proration = useMemo(
-    () => calculateMonthlyProration(effectiveRenewalYmd, plan.amountCents),
-    [effectiveRenewalYmd, plan.amountCents],
+    () =>
+      hasValidDate
+        ? calculateMonthlyProration(renewalDate, plan.amountCents)
+        : null,
+    [hasValidDate, renewalDate, plan.amountCents],
   );
 
-  const renewalLabel = formatSpanishDayMonth(effectiveRenewalYmd);
-  const nextFirstLabel = formatSpanishDayMonth(proration.nextFirstYmd);
+  const renewalLabel = hasValidDate ? formatSpanishDayMonth(renewalDate) : "";
+  const nextFirstLabel = proration
+    ? formatSpanishDayMonth(proration.nextFirstYmd)
+    : "";
   const isMonthly = plan.id === "mensual";
 
   async function runLookup(targetEmail: string, force = false) {
@@ -121,14 +115,7 @@ export function CardMigration({
       if (data.found && data.renewalDate && data.renewalDate >= minDate) {
         setDetectedFirstName(data.firstName);
         setDetectedPlanLabel(data.planLabel);
-        const day = Number(data.renewalDate.split("-")[2]);
-        if (day === 1 && data.renewalDate === defaultFirst) {
-          setDateMode("first");
-        } else {
-          setCustomDate(data.renewalDate);
-          setDateMode("custom");
-        }
-        setManualOverride(false);
+        setRenewalDate(data.renewalDate);
         setLookupState("detected");
       } else if (data.found) {
         setDetectedFirstName(data.firstName);
@@ -160,6 +147,10 @@ export function CardMigration({
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!hasValidDate) {
+      setError("Indica la fecha en la que te vence tu cuota actual.");
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -172,7 +163,7 @@ export function CardMigration({
           email,
           phone,
           locale,
-          renewalDate: effectiveRenewalYmd,
+          renewalDate,
           needsInvoice,
           ...(needsInvoice
             ? {
@@ -233,10 +224,9 @@ export function CardMigration({
             solo dejas tu tarjeta guardada de forma segura.
           </li>
           <li>
-            <b>Primer cobro cuando te toque renovar.</b> Si ya renuevas el día
-            1, tu cuota empieza el 1 del mes que viene. Si renuevas otro día, se
-            ajusta solo la parte proporcional hasta el día 1 para unificar
-            pagos sin cobrar ni un día de más.
+            <b>Primer cobro cuando te toque renovar.</b> Se ajusta
+            automáticamente solo la parte proporcional hasta el día 1 para
+            unificar pagos sin cobrar ni un día de más.
           </li>
           <li>
             <b>Te quitamos del recibo bancario.</b> Damos de baja tu recibo
@@ -320,7 +310,7 @@ export function CardMigration({
             </div>
           </div>
 
-          {lookupState === "detected" && !manualOverride ? (
+          {lookupState === "detected" && hasValidDate ? (
             <div className={s.detectedBox} role="status">
               <div>
                 <b>
@@ -329,69 +319,37 @@ export function CardMigration({
                   {renewalLabel}.
                 </b>
                 <p>
-                  {detectedFirstName ? `Hola ${detectedFirstName}, hemos ` : "Hemos "}
-                  calculado abajo tu calendario exacto de cobros.
+                  {detectedFirstName ? `Hola ${detectedFirstName}, puedes ` : "Puedes "}
+                  modificar la fecha abajo si lo necesitas.
                 </p>
               </div>
-              <button
-                type="button"
-                className={s.linkBtn}
-                onClick={() => setManualOverride(true)}
-              >
-                Cambiar fecha
-              </button>
             </div>
-          ) : (
-            <div className={s.dateBlock}>
-              {lookupState === "found_no_date" ? (
-                <p className={s.helperNote}>
-                  {detectedFirstName
-                    ? `¡Hola, ${detectedFirstName}! Hemos encontrado tu ficha. `
-                    : "Hemos encontrado tu ficha. "}
-                  Indícanos qué día te vence tu cuota actual:
-                </p>
-              ) : (
-                <p className={s.fieldCaption}>
-                  ¿Qué día te vence tu cuota actual?
-                </p>
-              )}
-              <div className={s.toggleRow} role="radiogroup" aria-label="Fecha de renovación">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={dateMode === "first"}
-                  className={`${s.toggleBtn} ${dateMode === "first" ? s.toggleOn : ""}`}
-                  onClick={() => setDateMode("first")}
-                >
-                  Renueva el día 1 ({formatSpanishDayMonth(defaultFirst)})
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={dateMode === "custom"}
-                  className={`${s.toggleBtn} ${dateMode === "custom" ? s.toggleOn : ""}`}
-                  onClick={() => setDateMode("custom")}
-                >
-                  Vence otro día
-                </button>
-              </div>
+          ) : null}
 
-              {dateMode === "custom" ? (
-                <label className={s.field}>
-                  Fecha exacta en la que vence tu cuota actual
-                  <input
-                    type="date"
-                    name="renewalDate"
-                    value={customDate}
-                    min={minDate}
-                    max={maxDate}
-                    onChange={(e) => setCustomDate(e.target.value)}
-                    required
-                  />
-                </label>
-              ) : null}
-            </div>
-          )}
+          <div className={s.dateBlock}>
+            {lookupState === "found_no_date" ? (
+              <p className={s.helperNote}>
+                {detectedFirstName
+                  ? `¡Hola, ${detectedFirstName}! Hemos encontrado tu ficha.`
+                  : "Hemos encontrado tu ficha."}
+              </p>
+            ) : null}
+            <label className={s.field}>
+              ¿Qué día te vence tu cuota actual?
+              <input
+                type="date"
+                name="renewalDate"
+                value={renewalDate}
+                min={minDate}
+                max={maxDate}
+                onChange={(e) => setRenewalDate(e.target.value)}
+                required
+              />
+            </label>
+            <p className={s.dateHelp}>
+              Lo puedes ver en tu app o preguntarnos en recepción.
+            </p>
+          </div>
 
           <label className={s.field}>
             Teléfono
@@ -480,7 +438,21 @@ export function CardMigration({
           <section className={s.breakdown} aria-live="polite">
             <p className={s.breakdownTitle}>Resumen exacto de tus cobros</p>
 
-            {isMonthly && proration.isFirstOfMonth ? (
+            {!hasValidDate || !proration ? (
+              <ul className={s.breakdownList}>
+                <li>
+                  <div className={s.bRow}>
+                    <span className={s.bWhen}>Hoy</span>
+                    <strong className={s.bAmtZero}>0 €</strong>
+                  </div>
+                  <p className={s.bDesc}>
+                    Solo guardas tu tarjeta de forma segura. Elige arriba el día
+                    que te vence tu cuota actual para ver tus próximos cobros
+                    exactos al céntimo.
+                  </p>
+                </li>
+              </ul>
+            ) : isMonthly && proration.isFirstOfMonth ? (
               <ul className={s.breakdownList}>
                 <li>
                   <div className={s.bRow}>
@@ -565,7 +537,8 @@ export function CardMigration({
                     <strong className={s.bAmt}>{eur(plan.amountCents)}</strong>
                   </div>
                   <p className={s.bDesc}>
-                    Primer cobro de tu {plan.name.toLowerCase()} ({per(plan.months).replace("/", "cada ")}).
+                    Primer cobro de tu {plan.name.toLowerCase()} (
+                    {per(plan.months).replace("/", "cada ")}).
                   </p>
                 </li>
                 <li>

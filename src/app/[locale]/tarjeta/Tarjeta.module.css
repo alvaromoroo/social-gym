@@ -23,13 +23,9 @@
 .lookupBtn:disabled{opacity:.55;cursor:not-allowed}
 .detectedBox{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#ECFDF3;border:1px solid #A6F4C5;border-radius:12px;padding:12px 14px;color:#027A48;font-size:13px;line-height:1.45}
 .detectedBox p{margin:4px 0 0;color:#065F46}
-.linkBtn{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:700;color:#027A48;text-decoration:underline;cursor:pointer;white-space:nowrap}
-.dateBlock{display:flex;flex-direction:column;gap:8px;background:#F6F7F9;border:1px solid #E4E6EB;border-radius:12px;padding:12px}
-.fieldCaption{margin:0;font-size:13px;font-weight:600;color:#111318}
-.helperNote{margin:0;font-size:13px;line-height:1.4;color:#027A48;font-weight:500}
-.toggleRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.toggleBtn{font:inherit;font-size:13px;font-weight:600;color:#3a3d45;background:#fff;border:1.5px solid #D9DCE2;border-radius:10px;padding:10px 10px;cursor:pointer;text-align:center}
-.toggleOn{border-color:#6E4BF0;color:#111318;box-shadow:0 0 0 3px rgba(110,75,240,.12)}
+.dateBlock{display:flex;flex-direction:column;gap:6px;background:#F6F7F9;border:1px solid #E4E6EB;border-radius:12px;padding:12px}
+.helperNote{margin:0;font-size:13px;line-height:1.4;color:#027A48;font-weight:600}
+.dateHelp{margin:0;font-size:12px;line-height:1.4;color:#5b5f69}
 .invoiceBox{background:#F6F7F9;border:1px solid #E4E6EB;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .checkboxRow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#111318;cursor:pointer}
 .checkboxRow input{width:18px;height:18px;accent-color:#6E4BF0;margin:0;cursor:pointer}
@@ -59,7 +55,7 @@
 .steps li::before{content:counter(st);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:#6E4BF0;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 
 @media (max-width:440px){
-  .plans,.toggleRow,.twoCols{grid-template-columns:1fr}
+  .plans,.twoCols{grid-template-columns:1fr}
   .emailRow{flex-direction:column}
   .lookupBtn{padding:10px}
 }

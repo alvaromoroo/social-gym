@@ -233,7 +233,8 @@ export function NavOverlay({ children }: NavOverlayProps): ReactElement {
       });
 
       const compact = window.matchMedia("(max-width: 47.9375rem)");
-      const MOBILE_SPEED = 1.75;
+      const MOBILE_SPEED = 1.15;
+      const CLOSE_SPEED = 1.6;
 
       let timeline = buildTimeline();
 
@@ -244,38 +245,45 @@ export function NavOverlay({ children }: NavOverlayProps): ReactElement {
         });
         tl.timeScale(compact.matches ? MOBILE_SPEED : 1);
 
-        if (menuBg !== null) tl.to(menuBg, { opacity: 1, duration: 0.75 }, 0);
+        if (menuBg !== null) {
+          tl.to(menuBg, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0);
+        }
 
         parts.forEach(
           (
             { indexWord, firstChar, trailingChars, trailingCharBox, divider },
             i,
           ) => {
-            const startTime = 0.5 + i * 0.15;
+            const startTime = 0.04 + i * 0.032;
 
             tl.to(
               [indexWord, firstChar],
-              { yPercent: 0, duration: 0.75 },
+              { yPercent: 0, duration: 0.26, ease: "expo.out" },
               startTime,
             )
               .to(
                 divider,
-                { scaleY: 1, duration: 1, ease: "power3.out" },
-                startTime + 0.05,
+                { scaleY: 1, duration: 0.28, ease: "power3.out" },
+                startTime + 0.02,
               )
               .to(
                 trailingCharBox,
                 {
                   width: trailingCharBox.scrollWidth,
-                  duration: 1,
-                  ease: "power4.inOut",
+                  duration: 0.3,
+                  ease: "power3.out",
                 },
-                startTime + 0.25,
+                startTime + 0.04,
               )
               .to(
                 trailingChars,
-                { xPercent: 0, duration: 0.75, stagger: 0.05 },
-                startTime + 0.5,
+                {
+                  xPercent: 0,
+                  duration: 0.24,
+                  stagger: 0.012,
+                  ease: "power3.out",
+                },
+                startTime + 0.06,
               );
           },
         );
@@ -322,17 +330,20 @@ export function NavOverlay({ children }: NavOverlayProps): ReactElement {
           { opacity: 0 },
           {
             opacity: 1,
-            duration: 0.05,
-            ease: "power2.inOut",
+            duration: 0.03,
+            ease: "power2.out",
             overwrite: true,
-            stagger: { amount: 0.3, from: "random" },
+            stagger: { amount: 0.14, from: "random" },
           },
         );
       };
 
       play = (open) => {
-        if (open) timeline.play();
-        else timeline.reverse();
+        if (open) {
+          timeline.timeScale(compact.matches ? MOBILE_SPEED : 1).play();
+        } else {
+          timeline.timeScale(CLOSE_SPEED).reverse();
+        }
       };
 
       window.addEventListener("resize", onResize);

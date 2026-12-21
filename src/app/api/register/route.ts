@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { upsertVirtuagymMember } from "@/lib/virtuagym";
+import {
+  sendWelcomeEmail,
+  WELCOME_GIFT_FILE_PATH,
+  WELCOME_GIFT_PAGE_PATH,
+} from "@/lib/welcome-email";
 
 export const runtime = "nodejs";
 
@@ -130,11 +135,29 @@ export async function POST(request: Request): Promise<NextResponse> {
       externalId: `web-alta-${dni}`,
     });
 
+    const raffleEntered = socialHandle !== undefined;
+    let welcomeEmailSent = false;
+    try {
+      const origin = request.headers.get("origin") ?? undefined;
+      const emailResult = await sendWelcomeEmail({
+        to: email,
+        firstName,
+        raffleEntered,
+        baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? origin,
+      });
+      welcomeEmailSent = emailResult.sent;
+    } catch (emailError) {
+      console.error("Non-blocking welcome email error", emailError);
+    }
+
     return NextResponse.json({
       ok: true,
       mode: result.skipped ? "demo" : "live",
       memberId: result.memberId,
-      raffleEntered: socialHandle !== undefined,
+      raffleEntered,
+      welcomeEmailSent,
+      giftUrl: WELCOME_GIFT_PAGE_PATH,
+      giftDownloadUrl: WELCOME_GIFT_FILE_PATH,
       member: {
         firstName,
         lastName,

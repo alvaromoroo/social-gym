@@ -7,12 +7,13 @@ import { usePathname } from "@/i18n/navigation";
 const LANDING = new Set([
   "/pase-prueba",
   "/oferta-7-dias",
+  "/navidad",
   "/hyrox-programas",
   "/gracias",
   "/coach",
 ]);
 
-const LIGHT = new Set(["/membresias", "/empezar", "/alta"]);
+const LIGHT = new Set(["/membresias", "/empezar", "/alta", "/bienvenida"]);
 
 export function ConversionChrome({
   header,

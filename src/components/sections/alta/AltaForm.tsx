@@ -23,6 +23,9 @@ interface FormState {
 interface RegisterSuccess {
   mode: "live" | "demo";
   raffleEntered: boolean;
+  welcomeEmailSent: boolean;
+  giftUrl: string;
+  giftDownloadUrl: string;
   member: {
     firstName: string;
     lastName: string;
@@ -124,6 +127,9 @@ export function AltaForm(): ReactElement {
         ok?: boolean;
         mode?: "live" | "demo";
         raffleEntered?: boolean;
+        welcomeEmailSent?: boolean;
+        giftUrl?: string;
+        giftDownloadUrl?: string;
         member?: RegisterSuccess["member"];
         error?: string;
         errors?: Record<string, string>;
@@ -154,6 +160,10 @@ export function AltaForm(): ReactElement {
       setDone({
         mode: data.mode ?? "live",
         raffleEntered: Boolean(data.raffleEntered),
+        welcomeEmailSent: Boolean(data.welcomeEmailSent),
+        giftUrl: data.giftUrl ?? "/bienvenida",
+        giftDownloadUrl:
+          data.giftDownloadUrl ?? "/regalos/guia-inicio-social-gym-14-dias.pdf",
         member: data.member,
       });
     } catch {
@@ -198,6 +208,30 @@ export function AltaForm(): ReactElement {
             pre-rellenarán al elegir tu cuota o bono.
           </p>
         ) : null}
+
+        <div className={styles.giftSuccessBox}>
+          <span className={styles.giftPill}>Tu regalo de bienvenida</span>
+          <h3 className={styles.giftSuccessTitle}>
+            Guía de Inicio Social Gym · Tus Primeros 14 Días
+          </h3>
+          <p className={styles.giftSuccessCopy}>
+            {done.welcomeEmailSent
+              ? `Te la hemos enviado también a ${done.member.email}. Ya puedes abrirla o guardarla en tu móvil:`
+              : "Ya tienes desbloqueadas las 3 rutinas para sala (incluido Mini-HYROX) y la guía práctica de alimentación:"}
+          </p>
+          <div className={styles.giftSuccessActions}>
+            <Link className={styles.giftPrimaryBtn} href="/bienvenida">
+              Abrir mi guía gratis
+            </Link>
+            <a
+              className={styles.giftSecondaryBtn}
+              href={done.giftDownloadUrl}
+              download="Guia-Inicio-Social-Gym-14-Dias.pdf"
+            >
+              Guardar en tu móvil
+            </a>
+          </div>
+        </div>
 
         <Link className={styles.nextBtn} href={{ pathname: "/empezar", query }}>
           Elegir mi cuota o bono

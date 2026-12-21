@@ -24,6 +24,14 @@ export const pageSeo = {
       "centro de entrenamiento calahorra",
     ],
   },
+  "/bienvenida": {
+    title: "Tu Guía de Inicio · Primeros 14 Días | Social Gym Calahorra",
+    description:
+      "Descarga gratis tu Guía de Inicio Social Gym: plan semanal de 14 días, 3 rutinas en sala con Mini-HYROX y guía práctica de alimentación real.",
+    path: "/bienvenida",
+    primaryKeyword: "guia inicio gimnasio calahorra",
+    secondaryKeywords: ["rutinas gimnasio principiantes", "guia social gym"],
+  },
   "/alta": {
     title: "Alta de nuevo socio en 1 minuto | Social Gym Calahorra",
     description:
@@ -66,6 +74,17 @@ export const pageSeo = {
     path: "/oferta-7-dias",
     primaryKeyword: "bono 7 dias gimnasio calahorra",
     secondaryKeywords: ["oferta gimnasio calahorra"],
+  },
+  "/navidad": {
+    title: "Bono Navidad 10 días por 29 € | Social Gym Calahorra",
+    description:
+      "¿Vuelves a Calahorra por Navidad? Entrena 10 días en Social Gym por 29 € con sala de musculación, todas las clases dirigidas y zona oficial HYROX.",
+    path: "/navidad",
+    primaryKeyword: "bono navidad gimnasio calahorra",
+    secondaryKeywords: [
+      "gimnasio calahorra navidad",
+      "bono 10 dias gimnasio calahorra",
+    ],
   },
   "/hyrox-programas": {
     title: "Programas HYROX oficiales | Social Gym Training Club",

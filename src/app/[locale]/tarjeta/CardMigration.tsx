@@ -37,22 +37,30 @@ const eur = (c: number) =>
 const per = (m: number) =>
   m === 1 ? "/mes" : m === 12 ? "/año" : `/${m} meses`;
 
+const BONO_LABEL: Record<string, string> = {
+  "bono-5-accesos": "5 días",
+  "bono-15-accesos": "15 días",
+  "bono-1-dia": "1 día",
+  "bono-7-dias": "7 días",
+  "bono-navidad-10-dias": "10 días · Navidad",
+};
+
 const BONO_GROUPS: { title: string; ids: CatalogProductId[]; note: Record<string, string> }[] = [
   {
-    title: "Bonos de días",
-    ids: ["bono-1-dia", "bono-7-dias", "bono-navidad-10-dias"],
+    title: "Accesos",
+    ids: ["bono-5-accesos", "bono-15-accesos"],
     note: {
-      "bono-1-dia": "Un día completo con sala, clases y HYROX",
-      "bono-7-dias": "Siete días seguidos con todo incluido",
-      "bono-navidad-10-dias": "Diez días con todas las clases y HYROX",
+      "bono-5-accesos": "5 entradas a sala, cuando quieras",
+      "bono-15-accesos": "15 entradas a sala, a tu ritmo",
     },
   },
   {
-    title: "Bonos de acceso + clases",
-    ids: ["bono-5-accesos", "bono-15-accesos"],
+    title: "Accesos + clases",
+    ids: ["bono-1-dia", "bono-7-dias", "bono-navidad-10-dias"],
     note: {
-      "bono-5-accesos": "Cinco entradas a sala y clases",
-      "bono-15-accesos": "Quince entradas a tu ritmo",
+      "bono-1-dia": "Sala, clases y HYROX",
+      "bono-7-dias": "7 días seguidos con todo",
+      "bono-navidad-10-dias": "10 días con clases y HYROX",
     },
   },
 ];
@@ -78,7 +86,7 @@ export function CardMigration({
   );
   const [member, setMember] = useState<"socio" | "nuevo">("socio");
   const [mode, setMode] = useState<"cuota" | "bono">("cuota");
-  const [bonoId, setBonoId] = useState<CatalogProductId>("bono-1-dia");
+  const [bonoId, setBonoId] = useState<CatalogProductId>("bono-5-accesos");
   const bono = getProduct(bonoId);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -273,7 +281,7 @@ export function CardMigration({
             Cuota automática
           </button>
           <button type="button" role="tab" aria-selected={mode === "bono"} className={mode === "bono" ? s.tab + " " + s.tabOn : s.tab} onClick={() => setMode("bono")}>
-            Bonos de días y accesos
+            Bonos
           </button>
         </div>
 
@@ -289,7 +297,7 @@ export function CardMigration({
                     if (!p) return null;
                     return (
                       <button type="button" role="radio" aria-checked={id === bonoId} key={id} className={id === bonoId ? s.plan + " " + s.planOn : s.plan} onClick={() => setBonoId(id)}>
-                        <span>{p.name.replace(" · 10 días con clases", " 10 días")}</span>
+                        <span>{BONO_LABEL[id]}</span>
                         <b>{eur(p.amountCents)}</b>
                         <small className={s.planNote}>{g.note[id]}</small>
                       </button>
@@ -300,21 +308,13 @@ export function CardMigration({
             ))}
 
             <p className={s.label}>2. Pago único y acceso</p>
-            {bono ? (
-              <div className={s.breakdown}>
-                <div className={s.bRow}>
-                  <span className={s.bWhen}>{bono.name}</span>
-                  <strong className={s.bAmt}>{eur(bono.amountCents)}</strong>
-                </div>
-                <p className={s.bDesc}>
-                  Pago único, sin renovación. Al pagar recibes tu acceso por
-                  email y entras con tu QR desde hoy.
-                </p>
-              </div>
-            ) : null}
+            <p className={s.bDesc}>
+              Pago único, sin renovación. Recibes tu acceso por email y entras
+              con tu QR desde hoy.
+            </p>
             <CheckoutButton
               productId={bonoId}
-              label={"Comprar " + (bono ? bono.name + " · " + eur(bono.amountCents) : "bono")}
+              label={"Comprar bono de " + (BONO_LABEL[bonoId] ?? "") + " · " + (bono ? eur(bono.amountCents) : "")}
               className={s.cta}
               value={bono ? bono.amountCents / 100 : undefined}
               contentName={bono?.name}

@@ -44,6 +44,7 @@ export const routing = defineRouting({
     "/pase-prueba": { es: "/pase-prueba", en: "/trial-pass" },
     "/oferta-7-dias": { es: "/oferta-7-dias", en: "/7-day-offer" },
     "/navidad": { es: "/navidad", en: "/christmas" },
+    "/tarjeta": { es: "/tarjeta", en: "/card" },
     "/hyrox-programas": { es: "/hyrox-programas", en: "/hyrox-programs" },
     "/gracias": { es: "/gracias", en: "/thanks" },
     "/coach": "/coach",

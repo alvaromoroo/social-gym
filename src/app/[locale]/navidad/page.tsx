@@ -105,6 +105,7 @@ export default async function NavidadPage({
               label="Empezar hoy"
               value={29}
               contentName="Bono Navidad · 10 días con clases"
+              className={localStyles.heroCta}
             />
             <p className={localStyles.heroCardHint}>
               Pago seguro con tarjeta, Apple Pay o Google Pay. Sin matrícula ni

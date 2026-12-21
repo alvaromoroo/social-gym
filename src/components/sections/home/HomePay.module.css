@@ -130,22 +130,73 @@
   color: var(--pay-muted);
 }
 
+@keyframes cardCtaSheen {
+  0%,
+  58% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
 .cardCta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   min-height: 48px;
   margin-top: auto;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--pay-accent);
+  background: linear-gradient(135deg, #6e4bf0 0%, #8362ff 100%);
   color: #ffffff;
   font-family: var(--font-nav);
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 8px 22px rgba(110, 75, 240, 0.34);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.cardCta::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -30%;
+  width: 46%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: cardCtaSheen 3.5s ease-in-out infinite;
+}
+
+.cardCta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(110, 75, 240, 0.46);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardCta::after {
+    animation: none;
+    display: none;
+  }
 }
 
 .more {

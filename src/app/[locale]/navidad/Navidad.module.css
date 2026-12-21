@@ -193,26 +193,133 @@
   color: #5c6170;
 }
 
+@keyframes ctaSheen {
+  0%,
+  58% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.heroCta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6e4bf0 0%, #8362ff 100%);
+  color: #ffffff;
+  font-family: var(--font-nav);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(110, 75, 240, 0.44),
+    0 0 0 1px rgba(131, 98, 255, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.heroCta::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -30%;
+  width: 46%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: ctaSheen 3.5s ease-in-out infinite;
+}
+
+.heroCta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 34px rgba(110, 75, 240, 0.54),
+    0 0 0 1px rgba(131, 98, 255, 0.4);
+}
+
+.heroCta:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .secondaryCta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 12px 18px;
-  border: 1px solid rgba(17, 19, 24, 0.16);
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 0;
   border-radius: 999px;
-  background: #ffffff;
-  color: #111318;
+  background: linear-gradient(135deg, #6e4bf0 0%, #8362ff 100%);
+  color: #ffffff;
+  font-family: var(--font-nav);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  box-shadow: 0 8px 22px rgba(110, 75, 240, 0.34);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.secondaryCta::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -30%;
+  width: 46%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: ctaSheen 3.5s ease-in-out infinite;
 }
 
 .secondaryCta:hover {
-  border-color: #6e4bf0;
-  color: #6e4bf0;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(110, 75, 240, 0.46);
+}
+
+.secondaryCta:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCta::after,
+  .secondaryCta::after {
+    animation: none;
+    display: none;
+  }
 }
 
 .altaStrip {

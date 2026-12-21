@@ -1,3 +1,4 @@
+import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import type { ReactElement } from "react";
 
 import { HyroxWordmark } from "@/components/brand/HyroxWordmark";
@@ -113,7 +114,7 @@ export function HomePay(): ReactElement {
           {copy.trust.map((row) => (
             <li key={row.join("-")} className={styles.trustRow}>
               {row.map((item) => (
-                <span key={item}>{item}</span>
+                item.includes("★") ? <GoogleRatingBadge key={item} size="sm" /> : <span key={item}>{item}</span>
               ))}
             </li>
           ))}

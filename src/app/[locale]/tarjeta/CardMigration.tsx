@@ -1,4 +1,5 @@
 "use client";
+import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 
 import { useState, type FormEvent } from "react";
 
@@ -6,7 +7,6 @@ import s from "./Tarjeta.module.css";
 
 export interface PlanOption { id: string; name: string; amountCents: number; months: number }
 
-const GYM_PRICE_JAN = 55;
 const eur = (c: number) => (c / 100).toLocaleString("es-ES", { minimumFractionDigits: c % 100 ? 2 : 0 }) + " €";
 const per = (m: number) => (m === 1 ? "/mes" : m === 12 ? "/año" : `/${m} meses`);
 
@@ -22,7 +22,6 @@ export function CardMigration({ plans, ok, initialPlan, locale }: { plans: PlanO
   const [error, setError] = useState("");
   const plan = plans.find((p) => p.id === planId) ?? plans[0]!;
   const monthly = plan.amountCents / 100 / plan.months;
-  const yearlySaving = Math.round((GYM_PRICE_JAN - monthly) * 12);
   const first = firstChargeLabel();
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -58,19 +57,14 @@ export function CardMigration({ plans, ok, initialPlan, locale }: { plans: PlanO
   return (
     <main className={s.page}><div className={s.wrap}>
       <p className={s.brand}>SOCIAL GYM · CALAHORRA</p>
-      <span className={s.badge}>Solo pagando con tarjeta en la web</span>
-      <h1 className={s.h1}>Mantén tu cuota en 50 €/mes</h1>
-      <p className={s.sub}>En enero la cuota en recepción pasa a 55 €/mes. Actualiza tu cuota a tarjeta automática y sigue pagando 50 €.</p>
+      <span className={s.badge}>Pago mensual automático</span>
+      <h1 className={s.h1}>Activa tu pago mensual con tarjeta</h1>
+      <p className={s.sub}>Mantén tu cuota habitual de 50 €/mes (o elige trimestral, semestral o anual) y olvídate del recibo bancario. Tarjeta, Apple Pay o Google Pay.</p>
       <p className={s.zero}>0 € hoy · Tu primer cobro con tarjeta será el día 1 del próximo mes para que no pagues doble.</p>
 
-      <div className={s.compare}>
-        <div className={s.cmpBox}><span>Pago en el gym (enero)</span><strong className={s.strike}>55 €/mes</strong></div>
-        <div className={`${s.cmpBox} ${s.cmpWin}`}><span>Suscripción con tarjeta en la web</span><strong>50 €/mes</strong><em>Ahorras 60 €/año</em></div>
-      </div>
-
       <div className={s.card}>
-        <p className={s.label}>Por qué sube en recepción</p>
-        <p className={s.small}>Ampliamos el gimnasio: <b>nueva zona de máquinas</b>, <b>nueva zona de cardio</b>, zona HYROX funcional y zona Club de Lucha.</p>
+        <p className={s.label}>Seguimos mejorando Social Gym</p>
+        <p className={s.small}><b>Ampliación de la zona de máquinas y cardio</b>, zona HYROX funcional y zona Club de Lucha.</p>
       </div>
 
       <form className={s.card} onSubmit={submit}>
@@ -88,7 +82,6 @@ export function CardMigration({ plans, ok, initialPlan, locale }: { plans: PlanO
           <div><span>{plan.name}</span><b>{eur(plan.amountCents)}{per(plan.months)}</b></div>
           <div><span>Hoy pagas</span><b>0 €</b></div>
           <div><span>Primer cobro</span><b>{first}</b></div>
-          {yearlySaving > 0 ? <div><span>Frente a 55 €/mes en recepción</span><b className={s.save}>Ahorras {yearlySaving} €/año</b></div> : null}
         </div>
         <label className={s.field}>Nombre y apellidos<input name="name" required minLength={3} autoComplete="name" /></label>
         <label className={s.field}>Email (con el que estás dado de alta)<input name="email" type="email" required autoComplete="email" /></label>
@@ -97,7 +90,7 @@ export function CardMigration({ plans, ok, initialPlan, locale }: { plans: PlanO
         <button className={s.cta} disabled={loading}>{loading ? "Abriendo pago seguro…" : "Activar pago con tarjeta"}</button>
         <p className={s.trust}>Pago seguro con Stripe (tarjeta, Apple Pay o Google Pay) · Sin ataduras · Al activarlo te damos de baja automáticamente de la remesa bancaria del mes que viene.</p>
       </form>
-      <p className={s.reviews}>4,9 ★ · Reseñas verificadas en Google</p>
+      <div className={s.reviews}><GoogleRatingBadge /></div>
     </div></main>
   );
 }

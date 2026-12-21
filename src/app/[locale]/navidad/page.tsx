@@ -1,3 +1,4 @@
+import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 
@@ -131,10 +132,16 @@ export default async function NavidadPage({
 
         <ul className={styles.proof}>
           {getProofItems(locale).map((item) => (
+            item.value.includes("★") ? (
+              <li key={item.label} className={styles.proofItem}>
+                <GoogleRatingBadge size="sm" locale={item.value.includes(".") ? "en" : "es"} />
+              </li>
+            ) : (
             <li key={item.label} className={styles.proofItem}>
               <span className={styles.proofValue}>{item.value}</span>
               <span className={styles.proofLabel}>{item.label}</span>
             </li>
+            )
           ))}
         </ul>
       </section>

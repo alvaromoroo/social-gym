@@ -1,3 +1,4 @@
+import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 
@@ -53,10 +54,16 @@ export default async function OfertaSieteDiasPage({
         </ul>
         <ul className={styles.proof}>
           {copy.proof.map((item) => (
+            item.value.includes("★") ? (
+              <li key={item.label} className={styles.proofItem}>
+                <GoogleRatingBadge size="sm" locale={item.value.includes(".") ? "en" : "es"} />
+              </li>
+            ) : (
             <li key={item.label} className={styles.proofItem}>
               <span className={styles.proofValue}>{item.value}</span>
               <span className={styles.proofLabel}>{item.label}</span>
             </li>
+            )
           ))}
         </ul>
       </section>

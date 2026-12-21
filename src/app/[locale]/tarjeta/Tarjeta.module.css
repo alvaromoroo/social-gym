@@ -30,5 +30,5 @@
 .cta:disabled{opacity:.7}
 .trust{margin:0;font-size:12px;line-height:1.5;color:#5b5f69;text-align:center;text-wrap:pretty}
 .error{margin:0;color:#B42318;font-size:14px}
-.reviews{text-align:center;font-size:13px;font-weight:600;margin:4px 0 0}
+.reviews{display:flex;justify-content:center;margin:8px 0 0}
 .check{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;background:linear-gradient(135deg,#6E4BF0 0%,#8362FF 100%)}

@@ -23,7 +23,6 @@ export function GoogleRatingBadge({ variant = "light", size = "md", locale = "es
   const dark = variant === "dark";
   const g = size === "sm" ? 16 : 18;
   const st = size === "sm" ? 13 : 14;
-  const label = locale === "en" ? "Verified Google reviews" : "Reseñas verificadas en Google";
   const base = dark
     ? "bg-white/[0.08] border border-white/15 backdrop-blur-sm text-white"
     : "bg-white border border-black/[0.08] shadow-[0_2px_10px_rgba(17,19,24,0.06)] text-[#111318]";
@@ -31,18 +30,13 @@ export function GoogleRatingBadge({ variant = "light", size = "md", locale = "es
     <div
       className={"inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 leading-none " + (size === "sm" ? "text-[12px] " : "text-[13px] ") + base + " " + className}
       role="img"
-      aria-label={locale === "en" ? "4.9 out of 5 stars, verified Google reviews" : "4,9 de 5 estrellas, reseñas verificadas en Google"}
+      aria-label={locale === "en" ? "Google rating 4.9 out of 5" : "Valoración en Google 4,9 de 5"}
     >
       <GoogleG s={g} />
       <span className="inline-flex items-center gap-0.5 !bg-transparent !m-0 !border-0 !p-0 !rounded-none !shadow-none !whitespace-nowrap">
         {[0, 1, 2, 3, 4].map((i) => <Star key={i} s={st} />)}
       </span>
-      <span className={"font-semibold tabular-nums !bg-transparent !m-0 !border-0 !p-0 !rounded-none !shadow-none !whitespace-nowrap " + (dark ? "text-white" : "text-[#111318]")}>{locale === "en" ? "4.9" : "4,9"}</span>
-      <span className={"block h-3.5 w-px shrink-0 !m-0 !border-0 !p-0 !rounded-none !shadow-none !whitespace-nowrap " + (dark ? "bg-white/20" : "bg-black/10")} />
-      <span className={"inline-flex items-center gap-1 font-medium !bg-transparent !m-0 !border-0 !p-0 !rounded-none !shadow-none !whitespace-nowrap " + (dark ? "text-white/85" : "text-[#3b3f47]")}>
-        {label}
-        <svg width="12" height="12" viewBox="0 0 20 20" aria-hidden><circle cx="10" cy="10" r="9" fill="#1A73E8"/><path d="M6 10.3l2.6 2.5L14 7.6" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-      </span>
+      <span className={"font-bold tabular-nums !bg-transparent !m-0 !border-0 !p-0 !rounded-none !shadow-none !whitespace-nowrap " + (dark ? "text-white" : "text-[#111318]")}>{locale === "en" ? "4.9/5" : "4,9/5"}</span>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const conversion = {
     lead: "Elige un bono, paga con tarjeta, Apple Pay o Google Pay y entra hoy con el QR.",
     trust: [
       ["Pago seguro Stripe", "Tarjeta, Apple Pay y Google Pay", "Alta al instante"],
-      ["4,9 ★ · Reseñas verificadas en Google"],
+      ["Google ★★★★★ 4,9/5"],
     ],
     passesTitle: "Prueba el club sin cuota",
     more: "Ver cuotas y planes completos →",
@@ -35,7 +35,7 @@ export const conversion = {
     price: "9 €",
     priceNote: "Bono 1 día · acceso completo",
     proof: [
-      { value: "4,9 ★", label: "Reseñas verificadas en Google" },
+      { value: "4,9/5", label: "★★★★★ en Google" },
       { value: "365", label: "días abierto al año" },
       { value: "6:00–1:00", label: "horario de lunes a viernes" },
     ],
@@ -80,7 +80,7 @@ export const conversion = {
     price: "25 €",
     priceNote: "Bono 7 días · 3,57 € al día",
     proof: [
-      { value: "4,9 ★", label: "Reseñas verificadas en Google" },
+      { value: "4,9/5", label: "★★★★★ en Google" },
       { value: "HYROX", label: "Centro Oficial en La Rioja" },
       { value: "365", label: "días abierto" },
     ],

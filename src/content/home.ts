@@ -64,7 +64,7 @@ export const home = {
     reviewsLabel: "Reseñas",
     reviewsScore: site.reviews.rating.toLocaleString("es-ES"),
     reviewsOutOf: "sobre 5",
-    reviewsText: "Reseñas verificadas en Google",
+    reviewsText: "★★★★★ 4,9/5 en Google",
     scheduleAction: "Horario de clases",
     membershipsAction: "Ver membresías y precios",
     since: `Desde ${String(site.foundingYear)}`,

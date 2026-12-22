@@ -78,7 +78,7 @@ export default async function NavidadPage({
           <span className={styles.titleAccent}>No pierdas tu entreno.</span>
         </h1>
         <p className={styles.lead}>
-          Diez días completos en Social Gym con sala, todas las clases dirigidas
+          Diez días completos consecutivos en Social Gym con sala, todas las clases dirigidas
           y zona oficial HYROX. Pago en 30 segundos y acceso desde tu móvil.
         </p>
 

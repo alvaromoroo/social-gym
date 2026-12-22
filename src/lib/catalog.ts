@@ -152,7 +152,7 @@ export const catalog = [
     id: "bono-navidad-10-dias",
     name: "Bono Navidad · 10 días con clases",
     description:
-      "Diez días completos en Social Gym Calahorra: sala de entrenamiento, todas las clases dirigidas y zona oficial HYROX.",
+      "Diez días completos consecutivos en Social Gym Calahorra: sala de entrenamiento, todas las clases dirigidas y zona oficial HYROX.",
     amountCents: 2900,
     currency: "eur",
     type: "gym_pass",

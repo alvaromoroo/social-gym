@@ -10,6 +10,7 @@ import {
 } from "@/lib/attribution";
 import { getProduct, type CatalogProductId } from "@/lib/catalog";
 
+import { AgeGate, AGE_GATE_ERROR } from "./AgeGate";
 import styles from "./Conversion.module.css";
 import {
   QuickCheckoutModal,
@@ -129,6 +130,9 @@ export function CheckoutButton({
   const [notice, setNotice] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [prefillHint, setPrefillHint] = useState<MemberPrefill>({});
+  const [directMode, setDirectMode] = useState(false);
+  const [isAdult, setIsAdult] = useState(false);
+  const [ageError, setAgeError] = useState(false);
 
   const product = getProduct(productId);
   const isGymProduct =
@@ -192,6 +196,13 @@ export function CheckoutButton({
       return;
     }
 
+    if (isGymProduct && !isAdult) {
+      setDirectMode(true);
+      setAgeError(directMode);
+      setNotice(directMode ? AGE_GATE_ERROR : "");
+      return;
+    }
+
     setBusy(true);
     setNotice("");
     const err = await runCheckout(readMemberPrefill());
@@ -203,6 +214,19 @@ export function CheckoutButton({
 
   return (
     <div>
+      {isGymProduct && directMode ? (
+        <AgeGate
+          checked={isAdult}
+          error={ageError}
+          onChange={(v) => {
+            setIsAdult(v);
+            if (v) {
+              setAgeError(false);
+              setNotice("");
+            }
+          }}
+        />
+      ) : null}
       <button
         className={className ?? styles.cta}
         type="button"

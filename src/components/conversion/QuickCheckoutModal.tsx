@@ -1,5 +1,6 @@
 "use client";
 
+import { AgeGate, AGE_GATE_ERROR } from "./AgeGate";
 import { useEffect, useState, type FormEvent, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 
@@ -63,6 +64,8 @@ export function QuickCheckoutModal({
   const [city, setCity] = useState("Calahorra");
   const [socialHandle, setSocialHandle] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [isAdult, setIsAdult] = useState(false);
+  const [ageError, setAgeError] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -89,6 +92,11 @@ export function QuickCheckoutModal({
 
   async function handleExistingSubmit(e: FormEvent): Promise<void> {
     e.preventDefault();
+    if (!isAdult) {
+      setAgeError(true);
+      setErrorMsg(AGE_GATE_ERROR);
+      return;
+    }
     const trimmedEmail = existingEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
       setFieldErrors({ existingEmail: "Introduce un correo electrónico válido." });
@@ -112,6 +120,11 @@ export function QuickCheckoutModal({
 
   async function handleNewSubmit(e: FormEvent): Promise<void> {
     e.preventDefault();
+    if (!isAdult) {
+      setAgeError(true);
+      setErrorMsg(AGE_GATE_ERROR);
+      return;
+    }
     setFieldErrors({});
     setErrorMsg("");
     setBusy(true);
@@ -275,6 +288,18 @@ export function QuickCheckoutModal({
                 />
               </div>
             ) : null}
+
+            <AgeGate
+              checked={isAdult}
+              error={ageError}
+              onChange={(v) => {
+                setIsAdult(v);
+                if (v) {
+                  setAgeError(false);
+                  setErrorMsg("");
+                }
+              }}
+            />
 
             {errorMsg !== "" ? <p className={styles.errorBanner}>{errorMsg}</p> : null}
 
@@ -453,6 +478,18 @@ export function QuickCheckoutModal({
             {fieldErrors.acceptTerms ? (
               <p className={styles.fieldError}>{fieldErrors.acceptTerms}</p>
             ) : null}
+
+            <AgeGate
+              checked={isAdult}
+              error={ageError}
+              onChange={(v) => {
+                setIsAdult(v);
+                if (v) {
+                  setAgeError(false);
+                  setErrorMsg("");
+                }
+              }}
+            />
 
             {errorMsg !== "" ? <p className={styles.errorBanner}>{errorMsg}</p> : null}
 

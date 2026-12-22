@@ -1,5 +1,6 @@
 "use client";
 
+import { AgeGate, AGE_GATE_ERROR } from "@/components/conversion/AgeGate";
 import {
   useEffect,
   useRef,
@@ -243,9 +244,17 @@ export function PrimeraVisitaClient({
     };
   }, [ok, sessionId]);
 
+  const [isAdult, setIsAdult] = useState(false);
+  const [ageError, setAgeError] = useState(false);
+
   async function handleSubmit(e: FormEvent): Promise<void> {
     e.preventDefault();
     setError("");
+    if (!isAdult) {
+      setAgeError(true);
+      setError(AGE_GATE_ERROR);
+      return;
+    }
     const cleanName = name.trim();
     const cleanEmail = email.trim();
     const cleanPhone = phone.trim();
@@ -629,6 +638,18 @@ export function PrimeraVisitaClient({
               </div>
               <span className={s.summaryPrice}>2,99 €</span>
             </div>
+
+            <AgeGate
+              checked={isAdult}
+              error={ageError}
+              onChange={(v) => {
+                setIsAdult(v);
+                if (v) {
+                  setAgeError(false);
+                  setError("");
+                }
+              }}
+            />
 
             {error ? <p className={s.error}>{error}</p> : null}
 

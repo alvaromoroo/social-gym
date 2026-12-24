@@ -43,7 +43,7 @@ function getProofItems(locale: string) {
 
 const faqs = [
   {
-    q: "¿Cuándo empiezan a contar los 10 días?",
+    q: "¿Cuándo empiezan a contar los 10 días?",
     a: "Desde el momento en que activas tu bono tras el pago. Puedes venir a entrenar hoy mismo.",
   },
   {
@@ -72,14 +72,14 @@ export default async function NavidadPage({
 
       <section className={`${styles.shell} ${styles.hero}`}>
         <p className={styles.eyebrow}>Promo Navidad · Calahorra</p>
-        <p className={styles.kicker}>C/ Viacampo 12 · Abierto todos los días</p>
-        <h1 className={styles.title}>
-          ¿Vuelves a Calahorra por Navidad?{" "}
-          <span className={styles.titleAccent}>No pierdas tu entreno.</span>
+        <p className={styles.kicker}>C/ Viacampo 12 · Abierto todos los días</p>
+        <h1 className={`${styles.title} ${localStyles.balanced}`}>
+          ¿Vuelves a Calahorra por Navidad?{" "}
+          <span className={styles.titleAccent}>No pierdas tu entreno.</span>
         </h1>
-        <p className={styles.lead}>
+        <p className={`${styles.lead} ${localStyles.pretty}`}>
           Diez días completos consecutivos en Social Gym con sala, todas las clases dirigidas
-          y zona oficial HYROX. Pago en 30 segundos y acceso desde tu móvil.
+          y zona oficial HYROX. Pago en 30 segundos y acceso desde tu móvil.
         </p>
 
         <article
@@ -88,9 +88,9 @@ export default async function NavidadPage({
         >
           <div className={localStyles.heroCardTop}>
             <div>
-              <p className={localStyles.heroCardBadge}>Todo incluido · 10 días</p>
+              <p className={localStyles.heroCardBadge}>Todo incluido · <span className={localStyles.keep}>10 días</span></p>
               <h2 className={localStyles.heroCardTitle} id="bono-navidad-titulo">
-                Bono Navidad · 10 días
+                Bono Navidad<span className={localStyles.titleSep}> · </span><span className={localStyles.keep}>10 días</span>
               </h2>
             </div>
             <div className={localStyles.heroCardPriceWrap}>
@@ -151,12 +151,12 @@ export default async function NavidadPage({
 
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <div className={styles.shell}>
-          <h2 className={styles.sectionTitle}>¿Vienes menos días?</h2>
+          <h2 className={`${styles.sectionTitle} ${localStyles.balanced}`}>¿Vienes menos días?</h2>
           <div className={localStyles.secondaryGrid}>
             <article className={localStyles.secondaryCard}>
               <div>
                 <div className={localStyles.secondaryHead}>
-                  <h3 className={localStyles.secondaryTitle}>Bono 1 día</h3>
+                  <h3 className={localStyles.secondaryTitle}>Bono 1 día</h3>
                   <span className={localStyles.secondaryPrice}>9&nbsp;€</span>
                 </div>
                 <p className={localStyles.secondaryDesc}>
@@ -175,7 +175,7 @@ export default async function NavidadPage({
             <article className={localStyles.secondaryCard}>
               <div>
                 <div className={localStyles.secondaryHead}>
-                  <h3 className={localStyles.secondaryTitle}>Bono 5 accesos</h3>
+                  <h3 className={localStyles.secondaryTitle}>Bono 5 accesos</h3>
                   <span className={localStyles.secondaryPrice}>25&nbsp;€</span>
                 </div>
                 <p className={localStyles.secondaryDesc}>

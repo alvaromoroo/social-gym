@@ -37,6 +37,7 @@
 
 .heroCardTitle {
   margin: 0;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-size: clamp(1.45rem, 3vw, 1.95rem);
   line-height: 1.05;
@@ -171,6 +172,7 @@
 
 .secondaryTitle {
   margin: 0;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-size: 1.15rem;
   letter-spacing: -0.02em;
@@ -357,4 +359,36 @@
 
 .altaLink:hover {
   text-decoration: underline;
+}
+
+/* Saltos de línea estéticos: nunca separar cifras de su unidad ni dejar palabras sueltas */
+.keep {
+  white-space: nowrap;
+}
+
+.heroCardBadge {
+  white-space: nowrap;
+}
+
+.heroCardPrice {
+  white-space: nowrap;
+}
+
+.balanced {
+  text-wrap: balance;
+}
+
+.pretty {
+  text-wrap: pretty;
+}
+
+/* En móvil el título pasa a dos líneas limpias: «BONO NAVIDAD» / «10 DÍAS» */
+@media (max-width: 413px) {
+  .titleSep {
+    display: none;
+  }
+
+  .heroCardTitle .keep {
+    display: block;
+  }
 }

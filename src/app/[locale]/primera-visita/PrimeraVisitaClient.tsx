@@ -93,7 +93,7 @@ const GOALS: readonly [GoalConfig, ...GoalConfig[]] = [
     firstDaySuggestion:
       "Sesión combinada de fuerza + zona metabólica adaptada a tu nivel actual.",
     secondWeekGift:
-      "Clase dirigida a elegir de Spinning, HIIT o Entrenamiento Funcional.",
+      "Clase dirigida a elegir de HIIT, Core o Entrenamiento Funcional.",
     accent: "#0F766E",
     ring: "rgba(15, 118, 110, 0.14)",
     border: "rgba(15, 118, 110, 0.28)",
@@ -375,7 +375,7 @@ export function PrimeraVisitaClient({
               <p className={s.giftCopy}>
                 En la app de Social Gym te espera{" "}
                 <strong>1 día extra de sala o 1 clase dirigida gratis</strong>{" "}
-                (HYROX, Boxeo, BJJ, Pilates, Spinning o ATHX) para volver la
+                (HYROX, Boxeo, BJJ, Pilates, Core o ATHX) para volver la
                 próxima semana.
                 {confirmed?.memberGoal
                   ? " Para tu objetivo (" +
@@ -545,7 +545,7 @@ export function PrimeraVisitaClient({
               </span>
               <p className={s.stepDesc}>
                 En tu app se desbloquea 1 día extra de sala o 1 clase dirigida a
-                elegir: HYROX, Boxeo, BJJ, Pilates, Spinning o ATHX.
+                elegir: HYROX, Boxeo, BJJ, Pilates, Core o ATHX.
               </p>
             </li>
           </ol>

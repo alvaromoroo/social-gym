@@ -57,12 +57,11 @@ export const classTypes = [
     disciplineSlug: "core",
   },
   {
-    slug: "spinning",
-    code: "SPIN",
-    name: "Spinning",
-    tier: "dirigida",
+    slug: "social-hybrid",
+    code: "HYB",
+    name: "Social Hybrid",
+    tier: "fuerza",
     durationMin: 60,
-    disciplineSlug: "spinning",
   },
   {
     slug: "hiit",
@@ -100,7 +99,7 @@ export const classTypes = [
   {
     slug: "deportes-contacto",
     code: "DC",
-    name: "Deportes de Contacto", // TODO: confirm — nombre truncado en el horario del club
+    name: "Sparring",
     tier: "contacto",
     durationMin: 90,
   },

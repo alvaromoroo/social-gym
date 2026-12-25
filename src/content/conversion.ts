@@ -42,9 +42,9 @@ export const conversion = {
     includesTitle: "Lo que te llevas hoy",
     includes: [
       "Sala de fuerza y máquinas sin límite durante el día",
-      "Clases dirigidas: HYROX, funcional, pilates, spinning y más",
+      "Clases dirigidas: HYROX, funcional, pilates, core y más",
       "Centro Oficial HYROX Training Club, con material de competición",
-      "Alta automática y QR de acceso en la app Virtuagym",
+      "Alta automática y QR de acceso en nuestra app",
     ],
     reverseTitle: "Si te quedas, no pagas el día dos veces",
     reverseBody:
@@ -149,9 +149,9 @@ export const conversion = {
       "No hemos podido verificar el pago. Escríbenos por WhatsApp y lo miramos.",
     gymTitle: "Pago confirmado. Ya puedes entrar.",
     gymLead:
-      "Te hemos dado de alta en Virtuagym. Revisa el correo: ahí llega la invitación a la app. El acceso a la sala se hace con el QR del torno.",
+      "Te hemos dado de alta. Revisa el correo: ahí llega la invitación a nuestra app. El acceso a la sala se hace con el QR del torno.",
     gymSteps: [
-      "Abre el correo de Virtuagym y activa tu cuenta.",
+      "Abre el correo de activación y crea tu contraseña en nuestra app.",
       "Descarga la app Social Gym (iOS o Android).",
       "En recepción o en el torno, muestra el QR de acceso.",
     ],

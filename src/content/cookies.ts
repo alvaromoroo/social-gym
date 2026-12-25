@@ -77,11 +77,11 @@ export const cookies = {
         },
         {
           kind: "text",
-          body: "Virtuagym es la plataforma donde se contratan los abonos. Sus cookies se instalan al abrir la tienda dentro de la página de membresías:",
+          body: "Nuestra app es la plataforma donde se contratan los abonos. Sus cookies se instalan al abrir la tienda dentro de la página de membresías:",
         },
         {
           kind: "table",
-          caption: "Cookies de Virtuagym, categoría «contenido externo»",
+          caption: "Cookies de nuestra app, categoría «contenido externo»",
           columns: ["Nombre", "Dominio", "Finalidad", "Duración"],
           rows: [
             [

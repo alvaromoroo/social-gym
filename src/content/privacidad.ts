@@ -71,7 +71,7 @@ export const privacidad = {
         },
         {
           kind: "text",
-          body: "Tras un pago de gimnasio damos de alta o actualizamos tu ficha en Virtuagym para que puedas usar la app y el QR de acceso. La reserva de clases sigue ocurriendo en esa plataforma.",
+          body: "Tras un pago de gimnasio damos de alta o actualizamos tu ficha para que puedas usar nuestra app y el QR de acceso. La reserva de clases también se hace desde nuestra app.",
         },
       ],
     },
@@ -175,7 +175,7 @@ export const privacidad = {
               body: "Sirve las páginas y guarda los registros técnicos descritos arriba.",
             },
             {
-              term: "Virtuagym",
+              term: "Nuestra app",
               body: "Plataforma de gestión, reservas y venta de abonos. Instala sus propias cookies cuando abres la tienda dentro de la web, y solo entonces.",
             },
             {

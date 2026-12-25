@@ -22,7 +22,7 @@ export const home = {
     eyebrow: "01 · El centro",
     headingSolid: "Tu gimnasio",
     headingOutlined: "en Calahorra",
-    lead: `Social Gym es un centro de entrenamiento en Calahorra, La Rioja, abierto los 365 días del año. Somos centro oficial Hyrox y bajo el mismo techo tienes ${String(count)} disciplinas, de boxeo y jiu-jitsu a pilates o spinning, todas incluidas en la misma cuota. Empieces desde cero o lleves años, aquí entrenas a tu ritmo, sin miradas y sin egos. Vienen a entrenar desde ${towns}.`,
+    lead: `Social Gym es un centro de entrenamiento en Calahorra, La Rioja, abierto los 365 días del año. Somos centro oficial Hyrox y bajo el mismo techo tienes ${String(count)} disciplinas, de boxeo y jiu-jitsu a pilates o core, todas incluidas en la misma cuota. Empieces desde cero o lleves años, aquí entrenas a tu ritmo, sin miradas y sin egos. Vienen a entrenar desde ${towns}.`,
     facts: [
       { value: "365", count: 365, label: "días al año abiertos" },
       { value: String(count), count, label: "disciplinas incluidas" },
@@ -38,8 +38,8 @@ export const home = {
         height: 1350,
       },
       fallback: {
-        src: "/disciplinas/spinning.jpg",
-        alt: "Sala de spinning de Social Gym iluminada con neón rosa",
+        src: "/disciplinas/sala-neon.jpg",
+        alt: "Sala de Social Gym iluminada con neón rosa",
         width: 2560,
         height: 1440,
       },

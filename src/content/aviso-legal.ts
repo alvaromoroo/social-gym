@@ -58,7 +58,7 @@ export const avisoLegal = {
         },
         {
           kind: "text",
-          body: "La contratación de cualquier abono no se realiza en esta web: se hace a través de la plataforma Virtuagym, que abrimos desde la página de membresías y que se rige por sus propias condiciones. Al acceder a este sitio aceptas este aviso legal en la versión publicada en ese momento.",
+          body: "La contratación de cualquier abono no se realiza en esta web: se hace a través de la plataforma de nuestra app, que abrimos desde la página de membresías y que se rige por sus propias condiciones. Al acceder a este sitio aceptas este aviso legal en la versión publicada en ese momento.",
         },
         {
           kind: "text",
@@ -118,7 +118,7 @@ export const avisoLegal = {
       blocks: [
         {
           kind: "text",
-          body: "Este sitio contiene enlaces y contenidos incrustados de terceros, en concreto la tienda de Virtuagym, el mapa de Google Maps, el perfil de Instagram y las fichas de las tiendas de aplicaciones.",
+          body: "Este sitio contiene enlaces y contenidos incrustados de terceros, en concreto la tienda de nuestra app, el mapa de Google Maps, el perfil de Instagram y las fichas de las tiendas de aplicaciones.",
         },
         {
           kind: "text",

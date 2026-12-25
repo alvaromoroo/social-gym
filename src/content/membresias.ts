@@ -57,7 +57,7 @@ export const membresias = {
   howHeadlineSolid: "De la web",
   howHeadlineOutlined: "a la sala",
   howLead:
-    "Pagas en Stripe, te damos de alta en Virtuagym y recibes la invitación a la app. El mismo día puedes entrar con el QR del torno.",
+    "Pagas en Stripe, te damos de alta y recibes la invitación a nuestra app. El mismo día puedes entrar con el QR del torno.",
   howSteps: [
     {
       title: "Elige tu plan",
@@ -76,7 +76,7 @@ export const membresias = {
   storeEyebrow: "Tienda online",
   storeHeading: "Completa tu alta",
   storeLead:
-    "Elige un plan arriba y aquí abajo se abre su ficha para pagar. El proceso lo gestiona Virtuagym, nuestro sistema de reservas.",
+    "Elige un plan arriba y aquí abajo se abre su ficha para pagar. El proceso se completa en nuestra app, nuestro sistema de reservas.",
   storeNewTab: "Abrir en una pestaña nueva",
   storeAllPlans: "Ver los cuatro planes",
   ctaHeadlineSolid: "Todo se gestiona",

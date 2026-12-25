@@ -16,7 +16,9 @@ export const legacyPaths: Readonly<Record<string, string>> = {
   "/actividades": "/disciplinas",
   "/quienes-somos": "/contacto",
   "/disciplinas/defensa-personal": "/disciplinas",
-  "/disciplinas/power-cycling": "/disciplinas/spinning",
+  "/disciplinas/power-cycling": "/disciplinas",
+  "/disciplinas/spinning": "/disciplinas",
+  "/en/disciplines/spinning": "/en/disciplines",
   "/disciplinas/cross-combat": "/disciplinas",
   "/disciplinas/mma-grappling": "/disciplinas/bjj",
 };

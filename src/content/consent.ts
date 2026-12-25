@@ -25,11 +25,11 @@ export const consent = {
     },
     external: {
       name: "Contenido externo",
-      body: "La tienda de Virtuagym y el mapa de Google. Sin esto verás un enlace en su lugar.",
+      body: "La tienda de nuestra app y el mapa de Google. Sin esto verás un enlace en su lugar.",
     },
   },
   frameBlockedTitle: "Contenido externo bloqueado",
   frameBlockedBody:
-    "La tienda se carga desde Virtuagym, que instala sus propias cookies. Acéptalas para verla aquí, o ábrela en una pestaña nueva.",
+    "La tienda se carga desde nuestra app, que instala sus propias cookies. Acéptalas para verla aquí, o ábrela en una pestaña nueva.",
   frameBlockedAccept: "Aceptar y cargar la tienda",
 } satisfies ConsentContent;

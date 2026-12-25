@@ -62,6 +62,7 @@ export const classTypes = [
     name: "Social Hybrid",
     tier: "fuerza",
     durationMin: 60,
+    disciplineSlug: "social-hybrid",
   },
   {
     slug: "hiit",

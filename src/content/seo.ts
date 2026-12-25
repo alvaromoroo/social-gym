@@ -125,7 +125,7 @@ export const pageSeo = {
   "/disciplinas": {
     title: "Clases dirigidas en Calahorra | Social Gym Calahorra",
     description:
-      "Nueve clases dirigidas en un mismo centro de Calahorra: Hyrox, ATHX, boxeo, jiu-jitsu, pilates, core y fuerza. Elige la tuya y empieza hoy mismo.",
+      "Diez clases dirigidas en un mismo centro de Calahorra: Hyrox, ATHX, Social Hybrid, boxeo, jiu-jitsu, pilates, core y fuerza. Elige la tuya y empieza hoy.",
     path: "/disciplinas",
     primaryKeyword: "clases dirigidas calahorra",
     secondaryKeywords: ["actividades gimnasio calahorra"],
@@ -205,6 +205,14 @@ export const pageSeo = {
     path: "/disciplinas/bjj",
     primaryKeyword: "jiu jitsu calahorra",
     secondaryKeywords: ["brazilian jiu jitsu la rioja"],
+  },
+  "/disciplinas/social-hybrid": {
+    title: "Social Hybrid, entreno híbrido en Calahorra | Social Gym",
+    description:
+      "Social Hybrid en Calahorra: la sesión híbrida de los viernes a las 18:00. Fuerza funcional, ergómetros y trabajo metabólico en grupo, a tu nivel.",
+    path: "/disciplinas/social-hybrid",
+    primaryKeyword: "entrenamiento híbrido calahorra",
+    secondaryKeywords: ["clases de entrenamiento híbrido calahorra"],
   },
   "/horarios": {
     title: "Horarios de clases y gimnasio | Social Gym Calahorra",

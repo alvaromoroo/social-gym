@@ -86,6 +86,10 @@ export const routing = defineRouting({
       es: "/disciplinas/bjj",
       en: "/disciplines/brazilian-jiu-jitsu",
     },
+    "/disciplinas/social-hybrid": {
+      es: "/disciplinas/social-hybrid",
+      en: "/disciplines/social-hybrid",
+    },
     "/horarios": { es: "/horarios", en: "/schedule" },
     "/contacto": { es: "/contacto", en: "/contact" },
     "/aviso-legal": { es: "/aviso-legal", en: "/legal-notice" },

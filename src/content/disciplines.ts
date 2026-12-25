@@ -1322,4 +1322,119 @@ export const disciplines = [
     faq: [], // TODO: copy
     seo: pageSeo["/disciplinas/bjj"],
   },
+  {
+    slug: "social-hybrid",
+    enSlug: "social-hybrid",
+    name: "Social Hybrid",
+    code: "[HYB]",
+    order: 6,
+    badge: "Híbrido",
+    shortDescription:
+      "La sesión híbrida del club: fuerza funcional, ergómetros y trabajo metabólico en grupo. Viernes a las 18:00.",
+    tagline:
+      "Una hora para cerrar la semana entrenando fuerte en grupo. Fuerza funcional, cardio y trabajo metabólico, adaptados a tu nivel.",
+    headline: { solid: "Fuerza y cardio", outlined: "en grupo" },
+    longDescription:
+      "Social Hybrid es la sesión híbrida de Social Gym, los viernes a las 18:00. En 60\u00A0minutos combina bloques de fuerza funcional, ergómetros y trabajo metabólico en un formato dinámico y de comunidad, adaptable a todos los niveles.",
+    paragraphs: [
+      "La sesión alterna fuerza funcional con cardio. El remo, la bici o el SkiErg se mezclan con movimientos con carga y trabajo metabólico, así que el cuerpo trabaja completo y la clase cambia de ritmo una y otra vez.",
+      "Es un entrenamiento de grupo: cada persona trabaja a su nivel, con la carga y el ritmo ajustados. Si empiezas, bajas la intensidad; si ya tienes base, subes. El esfuerzo lo marcas tú.",
+      "Y es la forma perfecta de cerrar la semana: entrenas fuerte, acompañado y con la energía del grupo, y sales con la sensación de haberlo dado todo.",
+    ],
+    meta: [
+      { label: "Duración", value: "60 min" },
+      { label: "Objetivo", value: "Fuerza y resistencia" },
+      { label: "Material", value: "Cargas y ergómetros" },
+      { label: "Nivel", value: "Todos" },
+    ],
+    forWho: "", // TODO: copy
+    sessionLooksLike: [], // TODO: copy
+    // Reparto de minutos orientativo, redactado a partir del formato híbrido.
+    session: [
+      {
+        time: "00–10 min",
+        title: "Activación",
+        body: "Movilidad y entrada en calor progresiva con ergómetro y movimientos dinámicos.",
+      },
+      {
+        time: "10–25 min",
+        title: "Fuerza funcional",
+        body: "Bloques de fuerza con cargas, kettlebell o discos, con la carga ajustada a tu nivel.",
+      },
+      {
+        time: "25–50 min",
+        title: "Ergómetros y metabólico",
+        body: "Remo, bici o SkiErg combinados con ejercicios funcionales en formato dinámico, para subir pulsaciones en grupo.",
+      },
+      {
+        time: "50–60 min",
+        title: "Vuelta a la calma",
+        body: "Bajada de pulsaciones, movilidad y estiramiento guiado para cerrar la semana.",
+      },
+    ],
+    cta: {
+      heading: "Cierra la semana fuerte",
+      body: "Elige tu membresía y reserva tu plaza en Social Hybrid desde la app. La carga y el ritmo se ajustan a tu nivel.",
+    },
+    // Perfil orientativo, no medido.
+    metrics: [
+      { label: "Fuerza", value: 75 },
+      { label: "Resistencia", value: 85 },
+      { label: "Agilidad", value: 70 },
+      { label: "Velocidad", value: 60 },
+      { label: "Flexibilidad", value: 45 },
+    ],
+    level: "todos",
+    image: {
+      src: "/disciplinas/social-hybrid.jpg",
+      alt: "Socia empujando un trineo con discos y kettlebell en Social Gym",
+      width: 1200,
+      height: 1600,
+    },
+    gallery: [
+      {
+        caption: "Empuje de trineo",
+        span: 2,
+        image: {
+          src: "/disciplinas/social-hybrid/01.jpg",
+          alt: "Socia empujando un trineo cargado con discos en Social Gym",
+          width: 1200,
+          height: 1600,
+        },
+      },
+      {
+        caption: "Trineo y kettlebell",
+        span: 3,
+        image: {
+          src: "/disciplinas/social-hybrid/02.jpg",
+          alt: "Socia preparando el trineo con una kettlebell encima en Social Gym",
+          width: 1200,
+          height: 1600,
+        },
+      },
+      {
+        caption: "Bici de aire",
+        span: 1,
+        image: {
+          src: "/disciplinas/social-hybrid/03.jpg",
+          alt: "Bicis de aire en la sala de Social Gym",
+          width: 1200,
+          height: 1600,
+        },
+      },
+      {
+        caption: "Carga y trineo",
+        span: 2,
+        image: {
+          src: "/disciplinas/social-hybrid/04.jpg",
+          alt: "Socio empujando un trineo con una kettlebell en Social Gym",
+          width: 1200,
+          height: 1600,
+        },
+      },
+    ],
+    coachSlugs: [], // Sin coach asignado en el horario vigente.
+    faq: [], // TODO: copy
+    seo: pageSeo["/disciplinas/social-hybrid"],
+  },
 ] satisfies Discipline[];

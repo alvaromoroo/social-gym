@@ -32,6 +32,7 @@ export function DisciplinaHero({
             className={styles.heroImage}
             src={photo}
             alt=""
+            data-cover-focus={discipline.slug === "social-hybrid" ? "top" : undefined}
             fill
             priority
             sizes="100vw"

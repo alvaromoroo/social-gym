@@ -36,6 +36,7 @@ export function DisciplineCard({
             className={styles.cardImage}
             src={photo}
             alt=""
+            data-cover-focus={discipline.slug === "social-hybrid" ? "top" : undefined}
             fill
             sizes="(min-width: 48rem) 68vw, 100vw"
           />

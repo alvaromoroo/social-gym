@@ -29,11 +29,11 @@ export const conversion = {
     kicker: "Pase de prueba",
     headline: "Entrena hoy por 9 €.",
     headlineAccent: "Pagas y entras.",
-    lead: "Un día completo: sala, zona HYROX y clases. Abierto 365 días, de 6:00 a 1:00. Pagas online, te llega el alta y entras con el QR. Si en 7 días pasas a la mensual, te descontamos estos 9 €.",
+    lead: "Un día completo con acceso a todo el gimnasio y 1 clase dirigida incluida: sala de fuerza, zona oficial HYROX, funcional, pilates, boxeo y más. Abierto 365 días, de 6:00 a 1:00. Si en 7 días pasas a la Cuota Mensual o al Bono de 15 accesos, te descontamos estos 9 €.",
     cta: "Empezar hoy",
     ctaHint: "Stripe · Apple Pay, Google Pay o tarjeta · alta al instante",
     price: "9 €",
-    priceNote: "Bono 1 día · acceso completo",
+    priceNote: "Bono 1 día · todo el club + clase dirigida",
     proof: [
       { value: "4,9/5", label: "★★★★★ en Google" },
       { value: "365", label: "días abierto al año" },
@@ -48,7 +48,7 @@ export const conversion = {
     ],
     reverseTitle: "Si te quedas, no pagas el día dos veces",
     reverseBody:
-      "Prueba el club con calma. Si en los 7 días siguientes contratas la Cuota Mensual de 50 €, descontamos los 9 € del bono. El primer mes te sale a 41 €.",
+      "Prueba el club con calma. Si en los 7 días siguientes pasas a la Cuota Mensual de 50 € o al Bono de 15 accesos (solo sala), descontamos los 9 € del bono. El primer mes te sale a 41 €.",
     areaTitle: "Ven desde Calahorra y alrededores",
     areaBody:
       "Estamos en C. Viacampo, 12 bis. Llega gente de Rincón de Soto, Autol, Alfaro, Arnedo, Pradejón y Aldeanueva de Ebro.",
@@ -65,7 +65,7 @@ export const conversion = {
       },
       {
         q: "¿Y si luego me hago socio?",
-        a: "Si contratas la Cuota Mensual en 7 días, te descontamos los 9 €. Te lo proponemos justo después del pago.",
+        a: "Si en los 7 días siguientes pasas a la Cuota Mensual o al Bono de 15 accesos (solo sala), te descontamos los 9 € del pase.",
       },
     ],
   },
@@ -181,9 +181,9 @@ export const conversion = {
 export const dayPasses = [
   {
     id: "bono-1-dia" as const,
-    name: "Bono 1 día",
-    price: "9 €",
-    note: "Un día completo",
+    name: "Bono 1 día",
+    price: "9 €",
+    note: "Todo el gimnasio + 1 clase dirigida · 9 € descontables en cuota o bono 15",
   },
   {
     id: "bono-7-dias" as const,
@@ -199,8 +199,8 @@ export const dayPasses = [
   },
   {
     id: "bono-15-accesos" as const,
-    name: "Bono 15 accesos",
-    price: "65 €",
-    note: "Quince entradas",
+    name: "Bono 15 accesos",
+    price: "65 €",
+    note: "Quince entradas · solo sala",
   },
 ];

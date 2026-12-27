@@ -119,20 +119,20 @@ export const catalog = [
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_PASE_PRIMERA_VISITA",
-    virtuagymMembershipId: 383489,
+    virtuagymMembershipId: 425750,
     collectPhone: true,
   },
   {
     id: "bono-1-dia",
     name: "Bono 1 día",
     description:
-      "Un día completo en Social Gym Calahorra: sala, clases y zona HYROX.",
+      "Un día completo con acceso a todo el gimnasio + 1 clase dirigida incluida (sala, HYROX y clases). Si en 7 días pasas a Cuota Mensual o Bono de 15 accesos, te descontamos los 9 €.",
     amountCents: 900,
     currency: "eur",
     type: "gym_pass",
     mode: "payment",
     priceEnv: "STRIPE_PRICE_BONO_1_DIA",
-    virtuagymMembershipId: 383489,
+    virtuagymMembershipId: 425750,
     collectPhone: true,
   },
   {

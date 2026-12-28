@@ -28,7 +28,7 @@
 
 .title {
   margin: 0 auto;
-  max-width: 22ch;
+  max-width: 26ch;
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 5.2vw, 3rem);
   line-height: 0.92;
@@ -119,6 +119,7 @@
   font-size: 1.15rem;
   letter-spacing: -0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .cardPrice {
@@ -126,6 +127,7 @@
   font-family: var(--font-display);
   font-size: 2.2rem;
   letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
 .cardNote {
@@ -856,7 +858,9 @@
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--pay-ink);
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .coachGoals input:checked + span {
@@ -1032,7 +1036,9 @@
   font-size: 0.92rem;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
 }
 
 .altaBannerBtn:hover {
@@ -1111,5 +1117,7 @@
 }
 
 @media (max-width: 639px) {
-  .trustRow { flex-wrap: wrap; }
+  .trustRow {
+    flex-wrap: wrap;
+  }
 }

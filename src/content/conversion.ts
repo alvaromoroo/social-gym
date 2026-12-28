@@ -6,9 +6,14 @@
 export const conversion = {
   home: {
     kicker: "Pagos online · Calahorra",
-    lead: "Elige un bono, paga con tarjeta, Apple Pay o Google Pay y entra hoy con el QR.",
+    title: "Elige tu bono o tu cuota",
+    lead: "Elige un bono o una membresía, paga con tarjeta, Apple Pay o Google Pay y entra hoy con el QR.",
     trust: [
-      ["Pago seguro Stripe", "Tarjeta, Apple Pay y Google Pay", "Alta al instante"],
+      [
+        "Pago seguro Stripe",
+        "Tarjeta, Apple Pay y Google Pay",
+        "Alta al instante",
+      ],
       ["Google ★★★★★ 4,9/5"],
     ],
     passesTitle: "Prueba el club sin cuota",
@@ -183,18 +188,18 @@ export const dayPasses = [
     id: "bono-1-dia" as const,
     name: "Bono 1 día",
     price: "9 €",
-    note: "Todo el gimnasio + 1 clase dirigida · 9 € descontables en cuota o bono 15",
+    note: "Todo el gimnasio + 1 clase dirigida · 9\u00a0€ descontables en cuota o bono\u00a015",
   },
   {
     id: "bono-7-dias" as const,
-    name: "Bono 7 días",
-    price: "25 €",
+    name: "Bono 7\u00a0días",
+    price: "25\u00a0€",
     note: "Una semana seguida",
   },
   {
     id: "bono-5-accesos" as const,
-    name: "Bono 5 accesos",
-    price: "25 €",
+    name: "Bono 5\u00a0accesos",
+    price: "25\u00a0€",
     note: "Cinco entradas",
   },
   {

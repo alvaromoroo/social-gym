@@ -7,7 +7,7 @@ export const faq = [
   {
     question: "¿Puedo probar el gimnasio sin hacerme socio?",
     answer:
-      "Sí. Tienes bono de 1 día (9 €), 7 días (25 €), 5 accesos (25 €) y 15 accesos (65 €). Si pasas a la cuota mensual en 7 días, te descontamos lo pagado del bono.",
+      "Sí. Tienes bono de 1\u00a0día (9\u00a0€), 7\u00a0días (25\u00a0€), 5\u00a0accesos (25\u00a0€) y 15\u00a0accesos (65\u00a0€). Si pasas a la cuota mensual en 7\u00a0días, te descontamos lo pagado del bono.",
   },
   {
     question: "¿Puedo cancelar cuando quiera?",

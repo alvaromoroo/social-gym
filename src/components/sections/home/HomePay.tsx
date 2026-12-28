@@ -1,5 +1,4 @@
 import { PackIncludes } from "@/components/ui/PackIncludes";
-import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import type { ReactElement } from "react";
 
 import { HyroxWordmark } from "@/components/brand/HyroxWordmark";
@@ -108,45 +107,6 @@ export function HomePay(): ReactElement {
             ? "Elige cómo quieres entrenar"
             : copy.title}
         </h1>
-        <p className={styles.lead}>
-          {DIGITAL_PROGRAMS_ENABLED
-            ? COACH_ONLINE_ENABLED
-              ? "Entrena con tu coach personal o prueba el club con un bono. Pago seguro con tarjeta, Apple Pay o Google Pay."
-              : "Elige tu cuota mensual, prueba el club con un bono o empieza tu plan de entrenamiento. Pago seguro con tarjeta, Apple Pay o Google Pay."
-            : copy.lead}
-        </p>
-        <p style={{ marginTop: 12, fontSize: 14, color: "#3a3d45" }}>
-          ¿Primera vez en Social Gym Fitness Club?{" "}
-          <Link
-            href="/primera-visita"
-            style={{
-              color: "#6E4BF0",
-              fontWeight: 700,
-              textDecoration: "underline",
-            }}
-          >
-            Prueba tu{" "}
-            <span style={{ whiteSpace: "nowrap" }}>{"1ª\u00a0visita"}</span> por{" "}
-            <span style={{ whiteSpace: "nowrap" }}>{"2,99\u00a0€"}</span> (solo
-            online) +{" "}
-            <span style={{ whiteSpace: "nowrap" }}>{"2º\u00a0día"}</span> o
-            clase gratis
-          </Link>
-        </p>
-
-        <ul className={styles.trust}>
-          {copy.trust.map((row) => (
-            <li key={row.join("-")} className={styles.trustRow}>
-              {row.map((item) =>
-                item.includes("★") ? (
-                  <GoogleRatingBadge key={item} size="sm" />
-                ) : (
-                  <span key={item}>{item}</span>
-                ),
-              )}
-            </li>
-          ))}
-        </ul>
 
         <div className={styles.altaBanner}>
           <div className={styles.altaBannerCopy}>

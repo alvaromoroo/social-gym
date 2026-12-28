@@ -19,12 +19,12 @@ export const plans = [
     price: 50,
     period: "mes",
     months: 1,
-    durationLabel: "1 mes",
+    durationLabel: "1\u00a0mes",
     periodLabel: "al mes",
     badge: "",
     pitch:
       "Pagas con tarjeta, se renueva sola y entras con el QR. Sin colas y sin renovar a mano.",
-    monthlyLabel: "50,00 € al mes",
+    monthlyLabel: "50,00\u00a0€ al mes",
     savingLabel: "",
     description:
       "Acceso ilimitado al gimnasio durante 1 mes desde la fecha de activación.",
@@ -42,13 +42,13 @@ export const plans = [
     price: 140,
     period: "trimestre",
     months: 3,
-    durationLabel: "3 meses",
+    durationLabel: "3\u00a0meses",
     periodLabel: "cada 3 meses",
     badge: "Recomendada",
     pitch:
       "El tiempo justo para que entrenar deje de costarte y empiece a apetecerte.",
-    monthlyLabel: "46,67 € al mes",
-    savingLabel: "Ahorras 10 €",
+    monthlyLabel: "46,67\u00a0€ al mes",
+    savingLabel: "Ahorras 10\u00a0€",
     description:
       "Acceso ilimitado al gimnasio durante 3 meses desde la fecha de activación.",
     features: [
@@ -65,12 +65,12 @@ export const plans = [
     price: 270,
     period: "semestre",
     months: 6,
-    durationLabel: "6 meses",
+    durationLabel: "6\u00a0meses",
     periodLabel: "cada 6 meses",
     badge: "Ahorras un 10 %",
-    pitch: "Medio año da para cambiar de verdad. Sale a 45 € al mes.",
-    monthlyLabel: "45,00 € al mes",
-    savingLabel: "Ahorras 30 €",
+    pitch: "Medio año da para cambiar de verdad. Sale a 45\u00a0€ al mes.",
+    monthlyLabel: "45,00\u00a0€ al mes",
+    savingLabel: "Ahorras 30\u00a0€",
     description:
       "Acceso ilimitado al gimnasio durante 6 meses desde la fecha de activación.",
     features: [
@@ -87,13 +87,13 @@ export const plans = [
     price: 500,
     period: "año",
     months: 12,
-    durationLabel: "12 meses",
+    durationLabel: "12\u00a0meses",
     periodLabel: "cada año",
     badge: "Ahorras un 17 %",
     pitch:
-      "Si ya lo tienes claro. Sale a 41,67 € al mes y te olvidas del tema hasta el año que viene.",
-    monthlyLabel: "41,67 € al mes",
-    savingLabel: "Ahorras 100 €",
+      "Si ya lo tienes claro. Sale a 41,67\u00a0€ al mes y te olvidas del tema hasta el año que viene.",
+    monthlyLabel: "41,67\u00a0€ al mes",
+    savingLabel: "Ahorras 100\u00a0€",
     description:
       "Acceso ilimitado al gimnasio durante 1 año desde la fecha de activación.",
     features: [

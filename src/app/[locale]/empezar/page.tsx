@@ -12,6 +12,7 @@ import { faq } from "@/content/faq";
 import { pageSeo } from "@/content/seo";
 import { site } from "@/content/site";
 import { checkoutMode } from "@/lib/checkout-mode";
+import { DIGITAL_PROGRAMS_ENABLED } from "@/lib/features";
 import {
   buildBreadcrumbs,
   buildFaqPage,
@@ -20,13 +21,21 @@ import {
 } from "@/lib/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
 
-const seo = pageSeo["/empezar"];
+const seo = DIGITAL_PROGRAMS_ENABLED
+  ? {
+      ...pageSeo["/empezar"],
+      title: "Pagar online · bonos y HYROX | Social Gym Calahorra",
+      description:
+        "Paga online en Social Gym Calahorra: bono 1 día 9 €, bono 7 días 25 €, 5 accesos y programas HYROX. Stripe, alta al instante y acceso con QR.",
+    }
+  : pageSeo["/empezar"];
 
 export const metadata: Metadata = buildMetadata(seo);
 
 /**
- * The club's single online payment page: day passes, monthly card
- * subscriptions, the HYROX digital store and the Stripe customer portal.
+ * The club's single online payment page: day passes, memberships and the
+ * Stripe customer portal. Digital programs stay in the catalog and can be
+ * shown again with NEXT_PUBLIC_DIGITAL_PROGRAMS_ENABLED=1.
  * /membresias redirects here.
  */
 export default async function PagarPage({

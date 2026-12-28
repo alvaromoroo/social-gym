@@ -7,7 +7,7 @@ import { CheckoutButton } from "@/components/conversion/CheckoutButton";
 import { conversion, dayPasses } from "@/content/conversion";
 import { Link } from "@/i18n/navigation";
 import { catalog } from "@/lib/catalog";
-import { COACH_ONLINE_ENABLED } from "@/lib/features";
+import { COACH_ONLINE_ENABLED, DIGITAL_PROGRAMS_ENABLED } from "@/lib/features";
 
 import { CoachStickyBar } from "./CoachStickyBar";
 import { PlanSelector, type PlanOption } from "./PlanSelector";
@@ -55,9 +55,10 @@ const planOptions: PlanOption[] = [
       ];
 });
 
-const coachProduct = COACH_ONLINE_ENABLED
-  ? catalog.find((product) => product.id === "coach-online")
-  : undefined;
+const coachProduct =
+  DIGITAL_PROGRAMS_ENABLED && COACH_ONLINE_ENABLED
+    ? catalog.find((product) => product.id === "coach-online")
+    : undefined;
 
 const coachGoals = ["Perder peso", "Ganar fuerza", "Ponerte en forma"];
 
@@ -103,29 +104,43 @@ export function HomePay(): ReactElement {
       <div className={styles.shell}>
         <p className={styles.kicker}>{copy.kicker}</p>
         <h1 className={styles.title} id="pagos-titulo">
-          Elige cómo quieres entrenar
+          {DIGITAL_PROGRAMS_ENABLED
+            ? "Elige cómo quieres entrenar"
+            : copy.title}
         </h1>
         <p className={styles.lead}>
-          {COACH_ONLINE_ENABLED
-            ? "Entrena con tu coach personal o prueba el club con un bono. Pago seguro con tarjeta, Apple Pay o Google Pay."
-            : "Elige tu cuota mensual, prueba el club con un bono o empieza tu plan de entrenamiento. Pago seguro con tarjeta, Apple Pay o Google Pay."}
+          {DIGITAL_PROGRAMS_ENABLED
+            ? COACH_ONLINE_ENABLED
+              ? "Entrena con tu coach personal o prueba el club con un bono. Pago seguro con tarjeta, Apple Pay o Google Pay."
+              : "Elige tu cuota mensual, prueba el club con un bono o empieza tu plan de entrenamiento. Pago seguro con tarjeta, Apple Pay o Google Pay."
+            : copy.lead}
         </p>
         <p style={{ marginTop: 12, fontSize: 14, color: "#3a3d45" }}>
           ¿Primera vez en Social Gym Fitness Club?{" "}
-          <a
+          <Link
             href="/primera-visita"
-            style={{ color: "#6E4BF0", fontWeight: 700, textDecoration: "underline" }}
+            style={{
+              color: "#6E4BF0",
+              fontWeight: 700,
+              textDecoration: "underline",
+            }}
           >
-            Prueba tu 1ª visita por 2,99 € (solo online) + 2º día o clase gratis
-          </a>
+            Prueba tu 1ª visita por{" "}
+            <span style={{ whiteSpace: "nowrap" }}>{"2,99\u00a0€"}</span> (solo
+            online) + 2º día o clase gratis
+          </Link>
         </p>
 
         <ul className={styles.trust}>
           {copy.trust.map((row) => (
             <li key={row.join("-")} className={styles.trustRow}>
-              {row.map((item) => (
-                item.includes("★") ? <GoogleRatingBadge key={item} size="sm" /> : <span key={item}>{item}</span>
-              ))}
+              {row.map((item) =>
+                item.includes("★") ? (
+                  <GoogleRatingBadge key={item} size="sm" />
+                ) : (
+                  <span key={item}>{item}</span>
+                ),
+              )}
             </li>
           ))}
         </ul>
@@ -272,7 +287,6 @@ export function HomePay(): ReactElement {
           </div>
         ) : null}
 
-
         <h2 className={styles.passesTitle}>{copy.passesTitle}</h2>
         <div className={`${styles.grid} ${styles.gridFour}`}>
           {homePasses.map((pass) => (
@@ -290,77 +304,89 @@ export function HomePay(): ReactElement {
           ))}
         </div>
 
-        <div className={styles.hyrox} id="hyrox-programas">
-          <div className={styles.hyroxHead}>
-            <div>
-              <p className={styles.hyroxKicker}>{copy.hyroxKicker}</p>
-              <p className={styles.hyroxMeta}>{copy.hyroxMeta}</p>
-              <h2>{copy.hyroxTitle}</h2>
-              <p className={styles.hyroxLead}>{copy.hyroxLead}</p>
+        {DIGITAL_PROGRAMS_ENABLED ? (
+          <div className={styles.hyrox} id="hyrox-programas">
+            <div className={styles.hyroxHead}>
+              <div>
+                <p className={styles.hyroxKicker}>{copy.hyroxKicker}</p>
+                <p className={styles.hyroxMeta}>{copy.hyroxMeta}</p>
+                <h2>{copy.hyroxTitle}</h2>
+                <p className={styles.hyroxLead}>{copy.hyroxLead}</p>
+              </div>
+              <HyroxWordmark className={styles.hyroxLogo} />
             </div>
-            <HyroxWordmark className={styles.hyroxLogo} />
-          </div>
 
-          <div className={styles.hyroxGrid}>
-            {hyroxProducts.map((product) => {
-              const euros = product.amountCents / 100;
-              return (
-                <article key={product.id} className={styles.hyroxCard}>
-                  <p className={styles.hyroxIndex}>HYROX // DIGITAL</p>
-                  <h3>{product.name}</h3>
-                  <p className={styles.hyroxDesc}>{product.description}</p>
-                  <p className={styles.hyroxPrice}>{`${String(euros)} €`}</p>
+            <div className={styles.hyroxGrid}>
+              {hyroxProducts.map((product) => {
+                const euros = product.amountCents / 100;
+                return (
+                  <article key={product.id} className={styles.hyroxCard}>
+                    <p className={styles.hyroxIndex}>HYROX // DIGITAL</p>
+                    <h3>{product.name}</h3>
+                    <p className={styles.hyroxDesc}>{product.description}</p>
+                    <p
+                      className={styles.hyroxPrice}
+                    >{`${String(euros)}\u00a0€`}</p>
+                    <CheckoutButton
+                      productId={product.id}
+                      label="Empezar hoy"
+                      className={styles.hyroxCta}
+                      value={euros}
+                      contentName={product.name}
+                    />
+                  </article>
+                );
+              })}
+            </div>
+
+            <Link className={styles.hyroxMore} href="/hyrox-programas">
+              {copy.hyroxMore}
+            </Link>
+          </div>
+        ) : null}
+
+        {DIGITAL_PROGRAMS_ENABLED ? (
+          <div className={styles.online} id="programas-online">
+            <p className={styles.kicker}>{copy.onlineKicker}</p>
+            <h2 className={styles.onlineTitle}>{copy.onlineTitle}</h2>
+            <p className={styles.onlineLead}>
+              {COACH_ONLINE_ENABLED
+                ? copy.onlineLead
+                : "Planes estructurados para empezar hoy mismo desde cualquier punto de España."}
+            </p>
+
+            <div className={styles.onlineGrid}>
+              <PlanSelector options={planOptions} />
+              {packProduct !== undefined ? (
+                <article
+                  className={`${styles.onlineCard} ${styles.onlineCardFeatured}`}
+                >
+                  <p className={styles.onlineBadge}>
+                    Todos los planes · Mejor precio
+                  </p>
+                  <h3>{packProduct.name}</h3>
+                  <p className={styles.onlinePrice}>
+                    {`${String(packProduct.amountCents / 100)}\u00a0€`}
+                  </p>
+                  {packProduct.includes ? (
+                    <PackIncludes items={packProduct.includes} />
+                  ) : (
+                    <p className={styles.onlineDesc}>
+                      {packProduct.description}
+                    </p>
+                  )}
                   <CheckoutButton
-                    productId={product.id}
+                    productId={packProduct.id}
                     label="Empezar hoy"
-                    className={styles.hyroxCta}
-                    value={euros}
-                    contentName={product.name}
+                    className={styles.cardCta}
+                    value={packProduct.amountCents / 100}
+                    contentName={packProduct.name}
                   />
                 </article>
-              );
-            })}
+              ) : null}
+            </div>
           </div>
-
-          <Link className={styles.hyroxMore} href="/hyrox-programas">
-            {copy.hyroxMore}
-          </Link>
-        </div>
-
-        <div className={styles.online} id="programas-online">
-          <p className={styles.kicker}>{copy.onlineKicker}</p>
-          <h2 className={styles.onlineTitle}>{copy.onlineTitle}</h2>
-          <p className={styles.onlineLead}>
-            {COACH_ONLINE_ENABLED
-              ? copy.onlineLead
-              : "Planes estructurados para empezar hoy mismo desde cualquier punto de España."}
-          </p>
-
-          <div className={styles.onlineGrid}>
-            <PlanSelector options={planOptions} />
-            {packProduct !== undefined ? (
-              <article
-                className={`${styles.onlineCard} ${styles.onlineCardFeatured}`}
-              >
-                <p className={styles.onlineBadge}>
-                  Todos los planes · Mejor precio
-                </p>
-                <h3>{packProduct.name}</h3>
-                <p className={styles.onlinePrice}>
-                  {`${String(packProduct.amountCents / 100)}\u00a0€`}
-                </p>
-                {packProduct.includes ? <PackIncludes items={packProduct.includes} /> : <p className={styles.onlineDesc}>{packProduct.description}</p>}
-                <CheckoutButton
-                  productId={packProduct.id}
-                  label="Empezar hoy"
-                  className={styles.cardCta}
-                  value={packProduct.amountCents / 100}
-                  contentName={packProduct.name}
-                />
-              </article>
-            ) : null}
-          </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

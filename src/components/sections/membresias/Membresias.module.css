@@ -468,6 +468,7 @@
   letter-spacing: -0.03em;
   text-transform: uppercase;
   color: var(--color-ink);
+  white-space: nowrap;
 }
 
 .planBadge {
@@ -507,6 +508,7 @@
   letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
   color: var(--color-accent-soft);
+  white-space: nowrap;
 }
 
 .planRates {
@@ -523,6 +525,7 @@
   letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
   color: var(--color-accent-soft);
+  white-space: nowrap;
 }
 
 .planSaving {
@@ -1423,7 +1426,6 @@
   }
 }
 
-
 /* --------------------------------------------------------- customer portal */
 
 .portalCard {
@@ -1468,7 +1470,9 @@
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 0.95rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .portalInput::placeholder {
@@ -1499,7 +1503,10 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(110, 75, 240, 0.28);
-  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .portalButton:hover:not(:disabled) {

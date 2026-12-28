@@ -125,9 +125,12 @@ export function HomePay(): ReactElement {
               textDecoration: "underline",
             }}
           >
-            Prueba tu 1ª visita por{" "}
+            Prueba tu{" "}
+            <span style={{ whiteSpace: "nowrap" }}>{"1ª\u00a0visita"}</span> por{" "}
             <span style={{ whiteSpace: "nowrap" }}>{"2,99\u00a0€"}</span> (solo
-            online) + 2º día o clase gratis
+            online) +{" "}
+            <span style={{ whiteSpace: "nowrap" }}>{"2º\u00a0día"}</span> o
+            clase gratis
           </Link>
         </p>
 

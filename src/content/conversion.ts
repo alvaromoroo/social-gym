@@ -7,15 +7,6 @@ export const conversion = {
   home: {
     kicker: "Pagos online · Calahorra",
     title: "Elige tu bono o tu cuota",
-    lead: "Elige un bono o una membresía, paga con tarjeta, Apple Pay o Google Pay y entra hoy con el QR.",
-    trust: [
-      [
-        "Pago seguro Stripe",
-        "Tarjeta, Apple Pay y Google Pay",
-        "Alta al instante",
-      ],
-      ["Google ★★★★★ 4,9/5"],
-    ],
     passesTitle: "Prueba el club sin cuota",
     more: "Ver cuotas y planes completos →",
     hyroxKicker: "Official HYROX Training Club",

@@ -313,11 +313,11 @@ export const privacidad = {
           items: [
             {
               term: "Tu ficha",
-              body: "Nombre y apellidos, correo, teléfono, DNI, número de socio y las notas que recepción necesite para\u00A0atenderte.",
+              body: "Nombre y apellidos, correo, teléfono, DNI, NIE o pasaporte, fecha de nacimiento, número de socio y las notas que recepción necesite para\u00A0atenderte.",
             },
             {
               term: "Tu acceso",
-              body: "Los códigos que te mandamos por correo para entrar en la app y las sesiones que tienes\u00A0abiertas.",
+              body: "Tu contraseña, guardada de forma que nadie puede leerla, los códigos que te mandamos por correo y las sesiones que tienes\u00A0abiertas.",
             },
             {
               term: "Tu cuota y tus compras",
@@ -333,11 +333,19 @@ export const privacidad = {
             },
             {
               term: "Lo que tú añades",
-              body: "Tu foto, tus objetivos, tus marcas y las fotos con las que las pruebas, los retos a los que te apuntas, los entrenos que apuntas (ejercicio, series, kilos, tiempo o metros) y cómo te encuentras cuando lo marcas en «¿Qué entrenas\u00A0hoy?».",
+              body: "Tu foto, tus objetivos, tus marcas y las fotos con las que las pruebas, los retos a los que te apuntas, los entrenos que apuntas (ejercicio, series, kilos, tiempo o metros), los «Me gusta» que das a las publicaciones del club, cómo te encuentras cuando lo marcas en «¿Qué entrenas hoy?» y, si los apuntas, tu peso y tus medidas, que solo ves\u00A0tú.",
+            },
+            {
+              term: "Lo que te prepara el equipo",
+              body: "Tu plan de entreno y tu plan de nutrición, si los\u00A0pides.",
             },
             {
               term: "Tus invitaciones y regalos",
-              body: "Qué socio invitó a quién y los regalos que has\u00A0recibido.",
+              body: "Qué socio invitó a quién, y los regalos y descuentos que has recibido. Quien te invitó ve en su app tu nombre de pila y si ya entrenas\u00A0aquí.",
+            },
+            {
+              term: "Los avisos al móvil",
+              body: "Si los activas, la dirección que tu móvil o tu navegador nos da para poder\u00A0avisarte.",
             },
             {
               term: "Las secciones que abres",
@@ -362,7 +370,7 @@ export const privacidad = {
           items: [
             {
               term: "Tu contrato con el club (art. 6.1.b\u00A0RGPD)",
-              body: "Abrirte la puerta, llevar tu cuota, tus compras y tus clases, y darte los regalos e\u00A0invitaciones.",
+              body: "Llevar tu ficha de socio, abrirte la puerta, llevar tu cuota, tus compras, tus clases y tus planes, y darte los regalos, descuentos e\u00A0invitaciones.",
             },
             {
               term: "Obligación legal (art. 6.1.c\u00A0RGPD)",
@@ -375,6 +383,14 @@ export const privacidad = {
             {
               term: "Interés legítimo en dar vida al club e informar a sus socios (art. 6.1.f\u00A0RGPD)",
               body: "Mostrarte en los rankings y en la lista de las clases con tu foto, tu nombre y la inicial de tu apellido, darte sugerencias y mandarte ofertas por correo. Cada cosa se apaga cuando quieras en la app, en\u00A0Cuenta.",
+            },
+            {
+              term: "Tu permiso, al empezar a apuntarlos (arts. 6.1.a y 9.2.a\u00A0RGPD)",
+              body: "Guardar tu peso y tus medidas. Lo retiras cuando quieras borrándolos en la\u00A0app.",
+            },
+            {
+              term: "Tu permiso, al activar los avisos (art. 6.1.a\u00A0RGPD)",
+              body: "Avisarte en el móvil de tus clases, de las novedades del club y de sus promociones. Los apagas cuando quieras en\u00A0Cuenta.",
             },
             {
               term: "Tu permiso, al aceptar las normas del club (art. 6.1.a\u00A0RGPD)",
@@ -401,6 +417,10 @@ export const privacidad = {
             {
               term: "Sender (Lituania)",
               body: "Envía los códigos de acceso y los avisos por\u00A0correo.",
+            },
+            {
+              term: "Apple, Google, Mozilla o Microsoft (Estados\u00A0Unidos)",
+              body: "Entregan los avisos al móvil, según tu dispositivo y tu navegador, y solo si los activas. Reciben el texto del aviso, sin tu nombre ni tu\u00A0correo.",
             },
             {
               term: "Google (Estados\u00A0Unidos)",

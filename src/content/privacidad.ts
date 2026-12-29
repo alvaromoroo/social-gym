@@ -176,7 +176,7 @@ export const privacidad = {
             },
             {
               term: "Nuestra app",
-              body: "Plataforma de gestión, reservas y venta de abonos. Instala sus propias cookies cuando abres la tienda dentro de la web, y solo entonces. Los proveedores de la app Social Gym Club se detallan en su propio apartado.",
+              body: "Plataforma de gestión, reservas y venta de abonos. Instala sus propias cookies cuando abres la tienda dentro de la web, y solo entonces. Los proveedores de la app Social Gym Club se detallan en su propio\u00A0apartado.",
             },
             {
               term: "Google",
@@ -301,110 +301,110 @@ export const privacidad = {
     },
     {
       id: "app",
-      heading: "La app Social Gym Club",
+      heading: "La app Social Gym\u00A0Club",
       blocks: [
         {
           kind: "text",
-          body: "Este apartado explica qué hace la app con tus datos. El responsable, los plazos, las garantías fuera de Europa y tus derechos son los de los apartados anteriores.",
+          body: "Este apartado explica qué hace la app con tus datos. El responsable, los plazos, las garantías fuera de Europa y tus derechos son los de los apartados\u00A0anteriores.",
         },
-        { kind: "text", body: "Qué datos trata la app:" },
+        { kind: "text", body: "Qué datos trata la\u00A0app:" },
         {
           kind: "terms",
           items: [
             {
               term: "Tu ficha",
-              body: "Nombre y apellidos, correo, teléfono, DNI, número de socio y las notas que recepción necesite para atenderte.",
+              body: "Nombre y apellidos, correo, teléfono, DNI, número de socio y las notas que recepción necesite para\u00A0atenderte.",
             },
             {
               term: "Tu acceso",
-              body: "Los códigos que te mandamos por correo para entrar en la app y las sesiones que tienes abiertas.",
+              body: "Los códigos que te mandamos por correo para entrar en la app y las sesiones que tienes\u00A0abiertas.",
             },
             {
               term: "Tu cuota y tus compras",
-              body: "El plan, las fechas, los importes y la forma de pago, tanto en la app como en recepción. El número de tu tarjeta solo lo trata Stripe.",
+              body: "El plan, las fechas, los importes y la forma de pago, tanto en la app como en recepción. El número de tu tarjeta solo lo trata\u00A0Stripe.",
             },
             {
-              term: "Tus entradas y salidas del gimnasio",
-              body: "Día, hora y torno.",
+              term: "Tus entradas y salidas del\u00A0gimnasio",
+              body: "Día, hora y\u00A0torno.",
             },
             {
               term: "Tus clases",
-              body: "Reservas, lista de espera y asistencia. Si vienes a una clase como invitado, tu nombre, tu teléfono y, si nos lo das, tu correo.",
+              body: "Reservas, lista de espera y asistencia. Si vienes a una clase como invitado, tu nombre, tu teléfono y, si nos lo das, tu\u00A0correo.",
             },
             {
               term: "Lo que tú añades",
-              body: "Tu foto, tus objetivos, tus marcas y las fotos con las que las pruebas, los retos a los que te apuntas, los entrenos que apuntas (ejercicio, series, kilos, tiempo o metros) y cómo te encuentras cuando lo marcas en «¿Qué entrenas hoy?».",
+              body: "Tu foto, tus objetivos, tus marcas y las fotos con las que las pruebas, los retos a los que te apuntas, los entrenos que apuntas (ejercicio, series, kilos, tiempo o metros) y cómo te encuentras cuando lo marcas en «¿Qué entrenas\u00A0hoy?».",
             },
             {
               term: "Tus invitaciones y regalos",
-              body: "Qué socio invitó a quién y los regalos que has recibido.",
+              body: "Qué socio invitó a quién y los regalos que has\u00A0recibido.",
             },
             {
               term: "Las secciones que abres",
-              body: "Solo si tienes activadas las «Sugerencias a mi medida».",
+              body: "Solo si tienes activadas las «Sugerencias a mi\u00A0medida».",
             },
             {
               term: "Las normas del club",
-              body: "Cuándo las aceptaste y qué texto aceptaste. Si eres menor, cuándo firmó tu padre, tu madre o tu tutor.",
+              body: "Cuándo las aceptaste y qué texto aceptaste. Si eres menor, cuándo firmó tu padre, tu madre o tu\u00A0tutor.",
             },
             {
               term: "Tu imagen",
-              body: "En las fotos y vídeos que hacemos en el gimnasio y en sus actividades.",
+              body: "En las fotos y vídeos que hacemos en el gimnasio y en sus\u00A0actividades.",
             },
           ],
         },
         {
           kind: "text",
-          body: "Para qué los usamos en la app y con qué base legal:",
+          body: "Para qué los usamos en la app y con qué base\u00A0legal:",
         },
         {
           kind: "terms",
           items: [
             {
-              term: "Tu contrato con el club (art. 6.1.b RGPD)",
-              body: "Abrirte la puerta, llevar tu cuota, tus compras y tus clases, y darte los regalos e invitaciones.",
+              term: "Tu contrato con el club (art. 6.1.b\u00A0RGPD)",
+              body: "Abrirte la puerta, llevar tu cuota, tus compras y tus clases, y darte los regalos e\u00A0invitaciones.",
             },
             {
-              term: "Obligación legal (art. 6.1.c RGPD)",
-              body: "Facturar y llevar la contabilidad.",
+              term: "Obligación legal (art. 6.1.c\u00A0RGPD)",
+              body: "Facturar y llevar la\u00A0contabilidad.",
             },
             {
-              term: "Interés legítimo en la seguridad (art. 6.1.f RGPD)",
-              body: "Controlar quién entra en el gimnasio y poder demostrar que aceptaste las normas.",
+              term: "Interés legítimo en la seguridad (art. 6.1.f\u00A0RGPD)",
+              body: "Controlar quién entra en el gimnasio y poder demostrar que aceptaste las\u00A0normas.",
             },
             {
-              term: "Interés legítimo en dar vida al club e informar a sus socios (art. 6.1.f RGPD)",
-              body: "Mostrarte en los rankings y en la lista de las clases con tu foto, tu nombre y la inicial de tu apellido, darte sugerencias y mandarte ofertas por correo. Cada cosa se apaga cuando quieras en la app, en Cuenta.",
+              term: "Interés legítimo en dar vida al club e informar a sus socios (art. 6.1.f\u00A0RGPD)",
+              body: "Mostrarte en los rankings y en la lista de las clases con tu foto, tu nombre y la inicial de tu apellido, darte sugerencias y mandarte ofertas por correo. Cada cosa se apaga cuando quieras en la app, en\u00A0Cuenta.",
             },
             {
-              term: "Tu permiso, al aceptar las normas del club (art. 6.1.a RGPD)",
-              body: "Publicar en nuestras redes, nuestra web y nuestra publicidad las fotos y vídeos en los que sales.",
+              term: "Tu permiso, al aceptar las normas del club (art. 6.1.a\u00A0RGPD)",
+              body: "Publicar en nuestras redes, nuestra web y nuestra publicidad las fotos y vídeos en los que\u00A0sales.",
             },
           ],
         },
         {
           kind: "text",
-          body: `Para retirar el permiso de las fotos y vídeos, escribe a ${site.email}. Desde ese momento no publicaremos nada nuevo en lo que salgas y, si nos lo pides, quitaremos de nuestros perfiles lo que ya esté publicado.`,
+          body: `Para retirar el permiso de las fotos y vídeos, escribe a ${site.email}. Desde ese momento no publicaremos nada nuevo en lo que salgas y, si nos lo pides, quitaremos de nuestros perfiles lo que ya esté\u00A0publicado.`,
         },
-        { kind: "text", body: "Quién más accede a los datos de la app:" },
+        { kind: "text", body: "Quién más accede a los datos de la\u00A0app:" },
         {
           kind: "terms",
           items: [
             {
-              term: "Netlify (Estados Unidos)",
-              body: "Aloja la app y su base de datos.",
+              term: "Netlify (Estados\u00A0Unidos)",
+              body: "Aloja la app y su base de\u00A0datos.",
             },
             {
-              term: "Stripe (Irlanda y Estados Unidos)",
-              body: "Cobra los pagos con tarjeta.",
+              term: "Stripe (Irlanda y Estados\u00A0Unidos)",
+              body: "Cobra los pagos con\u00A0tarjeta.",
             },
             {
               term: "Sender (Lituania)",
-              body: "Envía los códigos de acceso y los avisos por correo.",
+              body: "Envía los códigos de acceso y los avisos por\u00A0correo.",
             },
             {
-              term: "Google (Estados Unidos)",
-              body: "Escribe el consejo de «¿Qué entrenas hoy?» a partir del tipo de entreno y de cómo te encuentras, sin recibir tu nombre ni tu correo; guarda la hoja de caja de recepción, donde se anota cada venta con el nombre del cliente; y sirve los tipos de letra de la app, para lo que recibe la dirección IP de tu dispositivo.",
+              term: "Google (Estados\u00A0Unidos)",
+              body: "Escribe el consejo de «¿Qué entrenas hoy?» a partir del tipo de entreno y de cómo te encuentras, sin recibir tu nombre ni tu correo; guarda la hoja de caja de recepción, donde se anota cada venta con el nombre del cliente; y sirve los tipos de letra de la app, para lo que recibe la dirección IP de tu\u00A0dispositivo.",
             },
           ],
         },
@@ -412,11 +412,11 @@ export const privacidad = {
     },
     {
       id: "borrar-cuenta",
-      heading: "Cómo borrar tu cuenta de la app",
+      heading: "Cómo borrar tu cuenta de la\u00A0app",
       blocks: [
         {
           kind: "text",
-          body: `En la app, en Cuenta, pulsa «Borrar mi cuenta». También puedes pedirlo en ${site.email} o en recepción. Conservaremos bloqueado solo lo que la ley nos obliga a guardar, como las facturas.`,
+          body: `En la app, en Cuenta, pulsa «Borrar mi cuenta». También puedes pedirlo en ${site.email} o en recepción. Conservaremos bloqueado solo lo que la ley nos obliga a guardar, como las\u00A0facturas.`,
         },
       ],
     },

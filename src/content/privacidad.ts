@@ -13,7 +13,7 @@ export const privacidad = {
   eyebrow: "Legal",
   title: "Política de privacidad",
   lead: "Qué datos tratamos, por qué, durante cuánto tiempo y cómo puedes controlarlos, incluido el pago de bonos, cuotas y programas digitales.",
-  updated: "2026-12-19",
+  updated: "2026-12-29",
   indexLabel: "En esta página",
   sections: [
     {
@@ -128,7 +128,7 @@ export const privacidad = {
         },
         {
           kind: "text",
-          body: "No enviamos comunicaciones comerciales por correo electrónico desde esta web, porque no recogemos direcciones a través de ella. No tomamos decisiones automatizadas ni elaboramos perfiles que produzcan efectos jurídicos sobre ti.",
+          body: "No enviamos comunicaciones comerciales por correo electrónico desde esta web, porque no recogemos direcciones a través de ella. Las ofertas por correo a socios se explican en el apartado de la app. No tomamos decisiones automatizadas ni elaboramos perfiles que produzcan efectos jurídicos sobre ti.",
         },
       ],
     },
@@ -176,7 +176,7 @@ export const privacidad = {
             },
             {
               term: "Nuestra app",
-              body: "Plataforma de gestión, reservas y venta de abonos. Instala sus propias cookies cuando abres la tienda dentro de la web, y solo entonces.",
+              body: "Plataforma de gestión, reservas y venta de abonos. Instala sus propias cookies cuando abres la tienda dentro de la web, y solo entonces. Los proveedores de la app Social Gym Club se detallan en su propio apartado.",
             },
             {
               term: "Google",
@@ -296,6 +296,127 @@ export const privacidad = {
         {
           kind: "text",
           body: "Esta web no está dirigida a menores de 14 años ni recoge datos de forma consciente de ellos. El acceso al centro por parte de menores requiere la autorización de quien ostente su patria potestad o tutela, que se gestiona presencialmente y no a través de este sitio.",
+        },
+      ],
+    },
+    {
+      id: "app",
+      heading: "La app Social Gym Club",
+      blocks: [
+        {
+          kind: "text",
+          body: "Este apartado explica qué hace la app con tus datos. El responsable, los plazos, las garantías fuera de Europa y tus derechos son los de los apartados anteriores.",
+        },
+        { kind: "text", body: "Qué datos trata la app:" },
+        {
+          kind: "terms",
+          items: [
+            {
+              term: "Tu ficha",
+              body: "Nombre y apellidos, correo, teléfono, DNI, número de socio y las notas que recepción necesite para atenderte.",
+            },
+            {
+              term: "Tu acceso",
+              body: "Los códigos que te mandamos por correo para entrar en la app y las sesiones que tienes abiertas.",
+            },
+            {
+              term: "Tu cuota y tus compras",
+              body: "El plan, las fechas, los importes y la forma de pago, tanto en la app como en recepción. El número de tu tarjeta solo lo trata Stripe.",
+            },
+            {
+              term: "Tus entradas y salidas del gimnasio",
+              body: "Día, hora y torno.",
+            },
+            {
+              term: "Tus clases",
+              body: "Reservas, lista de espera y asistencia. Si vienes a una clase como invitado, tu nombre, tu teléfono y, si nos lo das, tu correo.",
+            },
+            {
+              term: "Lo que tú añades",
+              body: "Tu foto, tus objetivos, tus marcas y las fotos con las que las pruebas, los retos a los que te apuntas, los entrenos que apuntas (ejercicio, series, kilos, tiempo o metros) y cómo te encuentras cuando lo marcas en «¿Qué entrenas hoy?».",
+            },
+            {
+              term: "Tus invitaciones y regalos",
+              body: "Qué socio invitó a quién y los regalos que has recibido.",
+            },
+            {
+              term: "Las secciones que abres",
+              body: "Solo si tienes activadas las «Sugerencias a mi medida».",
+            },
+            {
+              term: "Las normas del club",
+              body: "Cuándo las aceptaste y qué texto aceptaste. Si eres menor, cuándo firmó tu padre, tu madre o tu tutor.",
+            },
+            {
+              term: "Tu imagen",
+              body: "En las fotos y vídeos que hacemos en el gimnasio y en sus actividades.",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          body: "Para qué los usamos en la app y con qué base legal:",
+        },
+        {
+          kind: "terms",
+          items: [
+            {
+              term: "Tu contrato con el club (art. 6.1.b RGPD)",
+              body: "Abrirte la puerta, llevar tu cuota, tus compras y tus clases, y darte los regalos e invitaciones.",
+            },
+            {
+              term: "Obligación legal (art. 6.1.c RGPD)",
+              body: "Facturar y llevar la contabilidad.",
+            },
+            {
+              term: "Interés legítimo en la seguridad (art. 6.1.f RGPD)",
+              body: "Controlar quién entra en el gimnasio y poder demostrar que aceptaste las normas.",
+            },
+            {
+              term: "Interés legítimo en dar vida al club e informar a sus socios (art. 6.1.f RGPD)",
+              body: "Mostrarte en los rankings y en la lista de las clases con tu foto, tu nombre y la inicial de tu apellido, darte sugerencias y mandarte ofertas por correo. Cada cosa se apaga cuando quieras en la app, en Cuenta.",
+            },
+            {
+              term: "Tu permiso, al aceptar las normas del club (art. 6.1.a RGPD)",
+              body: "Publicar en nuestras redes, nuestra web y nuestra publicidad las fotos y vídeos en los que sales.",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          body: `Para retirar el permiso de las fotos y vídeos, escribe a ${site.email}. Desde ese momento no publicaremos nada nuevo en lo que salgas y, si nos lo pides, quitaremos de nuestros perfiles lo que ya esté publicado.`,
+        },
+        { kind: "text", body: "Quién más accede a los datos de la app:" },
+        {
+          kind: "terms",
+          items: [
+            {
+              term: "Netlify (Estados Unidos)",
+              body: "Aloja la app y su base de datos.",
+            },
+            {
+              term: "Stripe (Irlanda y Estados Unidos)",
+              body: "Cobra los pagos con tarjeta.",
+            },
+            {
+              term: "Sender (Lituania)",
+              body: "Envía los códigos de acceso y los avisos por correo.",
+            },
+            {
+              term: "Google (Estados Unidos)",
+              body: "Escribe el consejo de «¿Qué entrenas hoy?» a partir del tipo de entreno y de cómo te encuentras, sin recibir tu nombre ni tu correo; guarda la hoja de caja de recepción, donde se anota cada venta con el nombre del cliente; y sirve los tipos de letra de la app, para lo que recibe la dirección IP de tu dispositivo.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "borrar-cuenta",
+      heading: "Cómo borrar tu cuenta de la app",
+      blocks: [
+        {
+          kind: "text",
+          body: `En la app, en Cuenta, pulsa «Borrar mi cuenta». También puedes pedirlo en ${site.email} o en recepción. Conservaremos bloqueado solo lo que la ley nos obliga a guardar, como las facturas.`,
         },
       ],
     },

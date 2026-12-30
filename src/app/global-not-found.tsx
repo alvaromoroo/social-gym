@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Archivo_Black } from "next/font/google";
 import localFont from "next/font/local";
 
+import { NextIntlClientProvider } from "next-intl";
+
+import { CookieBanner } from "@/components/consent/CookieBanner";
+import { Typography } from "@/components/layout/Typography";
+
 import "./globals.css";
 import styles from "./global-not-found.module.css";
 
@@ -33,7 +38,9 @@ export default function GlobalNotFound() {
   return (
     <html
       lang="es"
-      className={archivoBlack.variable + " " + satoshi.variable + " h-full antialiased"}
+      className={
+        archivoBlack.variable + " " + satoshi.variable + " h-full antialiased"
+      }
     >
       <body className={styles.body}>
         <main className={styles.main}>
@@ -56,6 +63,14 @@ export default function GlobalNotFound() {
             </a>
           </div>
         </main>
+        <NextIntlClientProvider
+          locale="es"
+          messages={{}}
+          timeZone="Europe/Madrid"
+        >
+          <CookieBanner />
+        </NextIntlClientProvider>
+        <Typography />
       </body>
     </html>
   );

@@ -25,7 +25,7 @@ export const conversion = {
     kicker: "Pase de prueba",
     headline: "Entrena hoy por 9 €.",
     headlineAccent: "Pagas y entras.",
-    lead: "Un día completo con acceso a todo el gimnasio y 1 clase dirigida incluida: sala de fuerza, zona oficial HYROX, funcional, pilates, boxeo y más. Abierto los 365 días, de lunes a viernes de 6:00 a 1:00. Si en 7 días pasas a la Cuota Mensual o al Bono de 15 accesos, te descontamos estos 9 €.",
+    lead: "Un día completo con acceso a todo el gimnasio y 1 clase dirigida incluida: sala de fuerza, zona oficial HYROX, funcional, pilates, boxeo y más. Abierto los 365 días. Si en 7 días pasas a la Cuota Mensual o al Bono de 15 accesos, te descontamos estos 9 €.",
     cta: "Empezar hoy",
     ctaHint: "Stripe · Apple Pay, Google Pay o tarjeta · alta al instante",
     price: "9 €",

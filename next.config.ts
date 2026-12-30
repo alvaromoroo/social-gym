@@ -18,6 +18,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
+  // Netlify define SITE_ENV durante la compilación. Se fija aquí para que las
+  // páginas dinámicas, como /primera-visita, mantengan la misma indexación.
+  env: {
+    SITE_ENV: process.env.SITE_ENV ?? "",
+  },
   experimental: {
     globalNotFound: true,
   },

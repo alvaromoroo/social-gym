@@ -16,6 +16,7 @@ import { ConversionChrome } from "@/components/layout/ConversionChrome";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { Typography } from "@/components/layout/Typography";
 import { AttributionCapture } from "@/components/tracking/AttributionCapture";
 import { MetaPixel } from "@/components/tracking/MetaPixel";
 import { WhatsAppButton } from "@/components/tracking/WhatsAppButton";
@@ -104,6 +105,7 @@ export default async function LocaleLayout({
           </a>
 
           <SmoothScroll />
+          <Typography />
 
           <ConversionChrome header={<SiteHeader />} footer={<SiteFooter />}>
             {children}

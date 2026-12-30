@@ -38,7 +38,7 @@ export default async function BienvenidaPage({
               Regalo de bienvenida · Social Gym Calahorra
             </p>
             <h1 className={styles.title} id="bienvenida-titulo">
-              Guía de Inicio · Tus Primeros 14 Días
+              Guía de Inicio · Tus Primeros 14 Días
             </h1>
             <p className={styles.lead}>
               Guarda tu guía en el móvil para entrenar con cabeza desde el día

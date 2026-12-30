@@ -82,4 +82,4 @@ export const classSchedule = [
  * ISO date of the last timetable review. Rendered on /horarios so visitors can
  * see how current it is. Update it whenever `classSchedule` changes.
  */
-export const classScheduleLastUpdated = "2026-12-25";
+export const classScheduleLastUpdated = "25/12/2026";

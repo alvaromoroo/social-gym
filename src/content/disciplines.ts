@@ -1438,3 +1438,13 @@ export const disciplines = [
     seo: pageSeo["/disciplinas/social-hybrid"],
   },
 ] satisfies Discipline[];
+
+/**
+ * Las mismas disciplinas ordenadas por order. La portada ya ordenaba asi,
+ * pero /disciplinas y cada pagina numeraban por posicion en el array, y
+ * Social Hybrid (order 6, al final del array) salia 06 en portada y 10 en su
+ * pagina. Toda numeracion visible usa esta lista.
+ */
+export const disciplinesByOrder = disciplines
+  .slice()
+  .sort((a, b) => a.order - b.order);

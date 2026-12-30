@@ -98,7 +98,8 @@ export function CookieBanner(): ReactElement | null {
             {copy.title}
           </h2>
           <p className={styles.body} id={bodyId}>
-            {copy.body}
+            <span className={styles.bodyFull}>{copy.body}</span>
+            <span className={styles.bodyShort}>{copy.bodyShort}</span>
           </p>
         </div>
 

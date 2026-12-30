@@ -4,6 +4,8 @@ export const consent = {
   eyebrow: "Cookies",
   title: "Tú decides qué se carga",
   body: "Usamos cookies propias para que la web funcione. Si nos dejas, también de terceros para medir las visitas, atribuir campañas y mostrar la tienda y el mapa.",
+  bodyShort:
+    "Usamos cookies propias y, si nos dejas, de terceros para medir visitas y campañas.",
   accept: "Aceptar todas",
   reject: "Rechazar",
   configure: "Configurar",

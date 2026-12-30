@@ -11,7 +11,7 @@ import { DisciplinaMotion } from "@/components/sections/disciplina/DisciplinaMot
 import { DisciplinaSchedule } from "@/components/sections/disciplina/DisciplinaSchedule";
 import { DisciplinaSession } from "@/components/sections/disciplina/DisciplinaSession";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { disciplines } from "@/content/disciplines";
+import { disciplines, disciplinesByOrder } from "@/content/disciplines";
 import { pageSeo } from "@/content/seo";
 import {
   buildBreadcrumbs,
@@ -46,9 +46,9 @@ export default async function DisciplinaPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const index = disciplines.findIndex((entry) => entry.slug === slug);
-  const discipline = disciplines[index];
-  if (discipline === undefined) {
+  const index = disciplinesByOrder.findIndex((entry) => entry.slug === slug);
+  const discipline = disciplines.find((entry) => entry.slug === slug);
+  if (discipline === undefined || index < 0) {
     notFound();
   }
 

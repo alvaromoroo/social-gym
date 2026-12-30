@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 
 import { disciplinas } from "@/content/disciplinas";
-import { disciplines } from "@/content/disciplines";
+import { disciplinesByOrder as disciplines } from "@/content/disciplines";
 import { Link } from "@/i18n/navigation";
 
 import { CarouselMotion } from "./CarouselMotion";

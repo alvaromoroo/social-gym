@@ -18,6 +18,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
+  experimental: {
+    globalNotFound: true,
+  },
   outputFileTracingIncludes: {
     "/api/downloads": ["./private/digital/**"],
   },

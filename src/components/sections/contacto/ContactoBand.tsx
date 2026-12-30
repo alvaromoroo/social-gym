@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 
 import { contacto } from "@/content/contacto";
+import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
 import { site } from "@/content/site";
 
 import styles from "./Contacto.module.css";
@@ -13,8 +14,6 @@ const EMBED_URL = `https://www.google.com/maps?q=${String(site.address.lat)},${S
 
 export async function ContactoBand(): Promise<ReactElement> {
   const t = await getTranslations("Contacto");
-  const rating = site.reviews.rating.toLocaleString("es-ES");
-
   return (
     <div className={styles.band}>
       {/*
@@ -24,14 +23,8 @@ export async function ContactoBand(): Promise<ReactElement> {
        */}
       <section aria-labelledby="resenas" data-rv>
         <h2 className={styles.reviewScore} id="resenas">
-          {contacto.reviewsHeadline.replace("{rating}", rating)}
-          <span className={styles.reviewStars} aria-hidden>
-            ★★★★★
-          </span>
+          <GoogleRatingBadge />
         </h2>
-        <p className={styles.reviewBody}>
-          {contacto.reviewsBody}
-        </p>
         <a
           className={`${styles.reviewAction} ${styles.line}`}
           href={MAPS_URL}

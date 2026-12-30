@@ -475,6 +475,7 @@ export interface ConsentContent {
   eyebrow: string;
   title: string;
   body: string;
+  bodyShort: string;
   accept: string;
   reject: string;
   configure: string;

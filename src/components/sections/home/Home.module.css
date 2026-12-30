@@ -1030,20 +1030,14 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-areas:
-    "label label"
-    "score stars"
-    "text text";
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 8px 14px;
+  display: inline-flex;
   margin: -64px clamp(14px, 4vw, 28px) 0;
   padding: clamp(16px, 2vw, 22px) clamp(18px, 2.2vw, 26px);
-  border: 1px solid var(--color-hairline-strong);
-  border-radius: var(--radius-md);
-  background: rgb(from var(--color-surface-raised) r g b / 0.94);
-  box-shadow: var(--shadow-card);
-  color: var(--color-ink);
+  /* Solo la pastilla del badge de Google: sin tarjeta alrededor. */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   text-decoration: none;
   transition: border-color 0.5s var(--ease-out);
 }
@@ -1131,8 +1125,8 @@
   .reviews {
     position: absolute;
     bottom: clamp(28px, 4vw, 56px);
-    left: clamp(-64px, -4vw, -32px);
-    min-width: 16rem;
+    left: clamp(16px, 2vw, 28px);
+    min-width: 0;
     margin: 0;
   }
 }

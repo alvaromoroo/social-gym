@@ -29,7 +29,7 @@ export function AgeGate({ checked, onChange, error }: AgeGateProps): ReactElemen
     >
       <p style={{ margin: "0 0 8px" }}>
         <strong>+18 · </strong>
-        Acceso exclusivo para mayores de 18 años. Es obligatorio acreditarlo con
+        Acceso exclusivo para mayores de 18 años. Es obligatorio acreditarlo con
         DNI o documento oficial en la entrada. No se permite el acceso a menores
         de edad.
       </p>

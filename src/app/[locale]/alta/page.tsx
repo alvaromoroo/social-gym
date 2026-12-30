@@ -35,7 +35,7 @@ export default async function AltaPage({
           <header className={styles.header}>
             <p className={styles.kicker}>Social Gym · Calahorra</p>
             <h1 className={styles.title} id="alta-titulo">
-              Date de alta en 1 minuto
+              Date de alta en 1 minuto
             </h1>
             <p className={styles.lead}>
               Crea tu ficha de socio online para activar tu acceso QR y elegir

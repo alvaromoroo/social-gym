@@ -63,7 +63,7 @@ export default async function BienvenidaPage({
           <section className={styles.section} aria-labelledby="plan-14-titulo">
             <p className={styles.sectionKicker}>01 · Hoja de ruta</p>
             <h2 className={styles.sectionTitle} id="plan-14-titulo">
-              Plan semanal de 14 días (3 días/semana)
+              Plan semanal de 14 días (3 días/semana)
             </h2>
             <p className={styles.sectionLead}>
               Semana 1 a esfuerzo cómodo-retador (RPE 7/10, guardando 3
@@ -164,7 +164,7 @@ export default async function BienvenidaPage({
               <div className={styles.mealRow}>
                 <div>
                   <h3 className={styles.mealName}>
-                    1. Bol proteico de yogur griego y frutos rojos (3 min)
+                    1. Bol proteico de yogur griego y frutos rojos (3 min)
                   </h3>
                   <p className={styles.mealDesc}>
                     250 g yogur griego 0 % + 30 g avena + frutos rojos + 15 g
@@ -212,7 +212,7 @@ export default async function BienvenidaPage({
               <div className={styles.mealRow}>
                 <div>
                   <h3 className={styles.mealName}>
-                    5. Tortilla jugosa con queso fresco y tomate (7 min)
+                    5. Tortilla jugosa con queso fresco y tomate (7 min)
                   </h3>
                   <p className={styles.mealDesc}>
                     2 huevos + 150 ml claras con espinacas + 50 g queso fresco

@@ -54,7 +54,7 @@ export default async function OfertaSieteDiasPage({
         </ul>
         <ul className={styles.proof}>
           {copy.proof.map((item) => (
-            item.value.includes("★") ? (
+            (item.value.includes("★") || item.label.includes("★") || item.value.startsWith("4,9") || item.value.startsWith("4.9")) ? (
               <li key={item.label} className={styles.proofItem}>
                 <GoogleRatingBadge size="sm" locale={item.value.includes(".") ? "en" : "es"} />
               </li>

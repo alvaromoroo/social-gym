@@ -71,6 +71,10 @@
   color: var(--color-ink);
 }
 
+.bodyShort {
+  display: none;
+}
+
 .body {
   margin: 0;
   font-size: var(--text-body-sm);
@@ -223,11 +227,71 @@
 
 /* ----------------------------------------------------------------- mobile */
 
-@media (max-width: 30rem) {
-  /* Three mono labels do not fit side by side under ~360px without the text
-     wrapping inside each button. */
+/* Letra blanca sobre el morado de «Aceptar todas»: en las páginas claras
+   --color-ink es oscuro y no se leía. */
+.accept,
+.accept:hover,
+.accept:focus-visible {
+  color: #ffffff;
+}
+
+@media (max-width: 40rem) {
+  /* Móvil: aviso bajo. Texto en dos líneas y los tres botones en una fila,
+     del mismo tamaño, para que rechazar sea igual de fácil que aceptar. */
+  .banner {
+    padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .panel {
+    padding: 12px 14px 10px;
+  }
+
+  .head {
+    gap: 4px;
+  }
+
+  .eyebrow,
+  .title {
+    display: none;
+  }
+
+  .body {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .bodyFull {
+    display: none;
+  }
+
+  .bodyShort {
+    display: inline;
+  }
+
   .actions {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .action {
+    min-height: 44px;
+    padding: 8px 2px;
+    font-size: 10px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .policy {
+    display: none;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .action {
+    font-size: 9px;
+    padding: 8px 1px;
   }
 }
 

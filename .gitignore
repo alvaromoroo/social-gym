@@ -48,3 +48,6 @@ next-env.d.ts
 # public/ would be committed, served publicly, and bundled into the Netlify
 # function, which has a 250 MB ceiling.
 *.mov
+
+# Local Netlify folder
+.netlify

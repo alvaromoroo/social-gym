@@ -131,6 +131,16 @@
   letter-spacing: var(--tracking-label);
   color: var(--color-base);
   background-color: var(--color-accent-soft);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .eyebrow {
+    max-width: calc(100% - 24px);
+    padding-inline: 10px;
+    font-size: min(15px, 4vw);
+    letter-spacing: 0.015em;
+  }
 }
 
 .caption {

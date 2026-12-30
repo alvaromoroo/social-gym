@@ -506,10 +506,12 @@
 
 .planPeriod {
   font-family: var(--font-mono);
-  font-size: var(--text-mono-sm);
+  font-size: max(12px, var(--text-mono-sm));
+  line-height: 1.3;
   letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
-  color: var(--color-accent-soft);
+  color: #3d4150;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -526,7 +528,8 @@
   font-size: var(--text-mono-sm);
   letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
-  color: var(--color-accent-soft);
+  color: #3d4150;
+  font-weight: 600;
   white-space: nowrap;
 }
 

@@ -32,7 +32,9 @@ export function DisciplinaHero({
             className={styles.heroImage}
             src={photo}
             alt=""
-            data-cover-focus={discipline.slug === "social-hybrid" ? "top" : undefined}
+            data-cover-focus={
+              discipline.slug === "social-hybrid" ? "top" : undefined
+            }
             fill
             priority
             sizes="100vw"
@@ -57,7 +59,9 @@ export function DisciplinaHero({
         </nav>
 
         <h1 className={styles.heroTitle}>
-          <span className={styles.heroWord}>{discipline.name}</span>
+          <span className={styles.heroWord} data-fit-line>
+            {discipline.name}
+          </span>
           <span className={styles.heroPlace}>
             {`en ${site.address.locality}, ${site.address.region}`}
           </span>

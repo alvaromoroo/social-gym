@@ -72,6 +72,7 @@
 .hero {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 100svh;
   margin-top: calc(-1 * var(--header-height));
@@ -121,6 +122,8 @@
 
 .heroCopy {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   flex-direction: column;
   align-items: center;
   gap: clamp(18px, 3vh, 34px);
@@ -131,6 +134,10 @@
 .crumbs {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+  max-width: 100%;
   gap: 0.75em;
   font-family: var(--font-mono);
   font-size: var(--text-mono-sm);
@@ -158,6 +165,7 @@
 .heroTitle {
   display: flex;
   flex-direction: column;
+  max-width: 100%;
   align-items: center;
   gap: clamp(10px, 1.6vh, 20px);
   margin: 0;

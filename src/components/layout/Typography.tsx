@@ -188,6 +188,47 @@ export function Typography(): null {
       }
 
       document
+        .querySelectorAll<HTMLElement>("[data-fit-line]")
+        .forEach((element) => {
+          const parent = element.parentElement;
+          if (!parent) return;
+          const available =
+            Math.min(parent.clientWidth, document.documentElement.clientWidth) -
+            4;
+          if (available <= 0) return;
+          for (let step = 0; step < 4; step++) {
+            let widest = 0;
+            const w = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            let n: Node | null;
+            while ((n = w.nextNode())) {
+              const text = n as Text;
+              const re = /[^ \t\r\n]+/gu;
+              let match: RegExpExecArray | null;
+              while ((match = re.exec(text.data))) {
+                const range = document.createRange();
+                range.setStart(text, match.index);
+                range.setEnd(text, match.index + match[0].length);
+                widest = Math.max(widest, range.getBoundingClientRect().width);
+              }
+            }
+            const rect = parent.getBoundingClientRect();
+            const scale = parent.offsetWidth
+              ? rect.width / parent.offsetWidth || 1
+              : 1;
+            widest /= scale;
+            if (widest <= available + 0.5) break;
+            const fontSize = Number.parseFloat(
+              getComputedStyle(element).fontSize,
+            );
+            if (!element.dataset.typoBase)
+              element.dataset.typoBase = String(fontSize);
+            element.style.fontSize =
+              Math.floor(fontSize * ((available - 2) / widest) * 10) / 10 +
+              "px";
+          }
+        });
+
+      document
         .querySelectorAll<HTMLElement>("h1,h2,h3,h4")
         .forEach((heading) => {
           if (heading.textContent?.includes(NB)) fitHeading(heading);

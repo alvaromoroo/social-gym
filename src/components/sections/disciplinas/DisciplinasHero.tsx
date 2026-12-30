@@ -32,7 +32,7 @@ export function DisciplinasHero(): ReactElement {
       <h1 id={TITLE_ID} className={styles.heroTitle}>
         <span className={styles.heroEyebrow}>{disciplinas.eyebrow}</span>
         <span className={styles.heroSolid}>{disciplinas.headlineSolid}</span>
-        <span className={styles.heroOutlined}>
+        <span className={styles.heroOutlined} data-fit-line>
           {disciplinas.headlineOutlined}
         </span>
       </h1>

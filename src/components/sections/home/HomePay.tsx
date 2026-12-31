@@ -163,10 +163,10 @@ export function HomePay(): ReactElement {
                   </fieldset>
                   <div className={styles.coachService}>
                     <p className={styles.coachServiceTitle}>
-                      Seguimiento diario 24/7 por WhatsApp
+                      Seguimiento diario 24/7 por Telegram
                     </p>
                     <p className={styles.coachServiceText}>
-                      Marcos te acompaña cada día y resuelve tus dudas
+                      Marcos te acompaña cada día y resuelve tus dudas
                     </p>
                   </div>
                   <p className={styles.coachListTitle}>Qué incluye</p>
@@ -212,7 +212,7 @@ export function HomePay(): ReactElement {
                   </p>
                   <div className={styles.coachService}>
                     <p className={styles.coachServiceTitle}>
-                      Seguimiento diario 24/7 por WhatsApp
+                      Seguimiento diario 24/7 por Telegram
                     </p>
                     <p className={styles.coachServiceText}>
                       Marcos revisa tus marcas y ajusta el plan

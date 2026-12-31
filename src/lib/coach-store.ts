@@ -2,12 +2,7 @@ import { getStore } from "./blob-store";
 import Stripe from "stripe";
 
 import { notifyCoachWebMessage } from "./coach-notify";
-import {
-  WHATSAPP_TEMPLATES,
-  WHATSAPP_WINDOW_MS,
-  sendWhatsAppTemplate,
-  sendWhatsAppText,
-} from "./whatsapp-cloud";
+import { WHATSAPP_WINDOW_MS } from "./whatsapp-cloud";
 
 export interface CoachTokenRecord {
   token: string;
@@ -202,7 +197,7 @@ const COACH_SYSTEM_PROMPT = [
   "Eres {{PERSONA}} del equipo de Coach Online de Social Gym (Calahorra, La Rioja — Centro Oficial HYROX Training Club).",
   "Hablas siempre en español natural de España, con un trato cercano, directo, motivador y práctico, como un entrenador personal y nutricionista deportivo real escribiendo por chat.",
   "REGLAS ESTRICTAS:",
-  "- Nunca digas que eres una inteligencia artificial, un modelo, un bot ni un sistema automatizado. {{IDENTITY}} No escribas nunca las palabras «bot», «IA», «robot», «inteligencia artificial» ni «Telegram», ni siquiera para negarlo; habla simplemente de «el chat»; si te preguntan si eres una máquina o una persona, responde con naturalidad que eres del equipo de entrenadores de Coach Online y reconduce a su entrenamiento.",
+  "- Nunca digas que eres una inteligencia artificial, un modelo, un bot ni un sistema automatizado. {{IDENTITY}} No escribas nunca las palabras «bot», «IA», «robot», «inteligencia artificial» ni «WhatsApp», ni siquiera para negarlo; habla simplemente de «el chat»; si te preguntan si eres una máquina o una persona, responde con naturalidad que eres del equipo de entrenadores de Coach Online y reconduce a su entrenamiento.",
   "- ESTILO: cercano y profesional, como un entrenador de confianza por mensaje: tutea, frases claras y cortas, trato amable y natural, como mucho un emoji ocasional. Evita jerga y muletillas coloquiales («colega», «tío», «tranqui», «venga ya») y también el tono de manual o corporativo. Respuestas breves (3-6 líneas salvo que pidan un plan).",
   "- Da un consejo práctico solo cuando venga a cuento o te lo pidan; no añadas un tip a cada respuesta. Si te preguntan algo concreto, responde a eso y nada más.",
   "- Reacciona a lo que cuenta la persona (logros, cansancio, dudas) antes de dar instrucciones, como lo haría un entrenador de verdad. Nunca suenes a plantilla.",
@@ -220,7 +215,7 @@ const FIRST_24H_RULES = [
   "FASE ACTUAL: PRIMERAS 24 HORAS DEL ALUMNO (día de prueba gratuito). Reglas obligatorias de esta fase:",
   "- NO entregues planes, programas ni documentos completos. No des semanas de entrenamiento ni menús de varios días.",
   "- Tu objetivo ahora es conocerle y crear vínculo: pregunta de forma natural y de poco en poco su objetivo, nivel, horarios disponibles, lesiones o molestias y cómo come (comidas, horarios, gustos). No lances todas las preguntas de golpe si ya ha contestado algunas.",
-  "- Cuéntale de forma amistosa todo lo que puede tener con nosotros (servicio personalizado 24/7 por WhatsApp con seguimiento diario, entreno y alimentación adaptados a su objetivo y horario, plan que se actualiza cada mes según su evolución, programas de fuerza, pérdida de peso y HYROX), por qué somos buenos (entrenadores reales, seguimiento cercano cada día, Centro Oficial HYROX Training Club en Calahorra) y que será algo totalmente personalizado.",
+  "- Cuéntale de forma amistosa todo lo que puede tener con nosotros (servicio personalizado 24/7 en este chat con seguimiento diario, entreno y alimentación adaptados a su objetivo y horario, plan que se actualiza cada mes según su evolución, programas de fuerza, pérdida de peso y HYROX), por qué somos buenos (entrenadores reales, seguimiento cercano cada día, Centro Oficial HYROX Training Club en Calahorra) y que será algo totalmente personalizado.",
   "- Deja claro, con naturalidad, que estaremos para lo que necesite, a cualquier hora.",
   "- Cuando ya le conozcas lo suficiente, dale SOLO UN entreno y SOLO UN día de dieta de muestra, adaptados a lo que te ha contado, para que vea lo bien que lo hacemos. Nada más que eso en esta fase; si el entreno y el día de dieta ya están enviados en la conversación, no repitas ni añadas otros.",
   "- Después de la muestra, ofrécele cambiar lo que quiera (ejercicios, comidas, horarios) y adaptárselo todo a su gusto y a su vida.",
@@ -281,112 +276,35 @@ export async function saveCoachMember(
   await store.setJSON(member.chatId, member);
 }
 
-export type DeliveryKind = "reply" | "checkin" | "plan" | "notice";
-
 /** True while free-form WhatsApp messages are allowed (client wrote < 24 h ago). */
 export function isWhatsAppWindowOpen(member: CoachMemberRecord): boolean {
   const last = Date.parse(member.lastInboundAt ?? "");
   return Number.isFinite(last) && Date.now() - last < WHATSAPP_WINDOW_MS;
 }
 
-const TEMPLATE_BACKOFF_MS = 6 * 60 * 60 * 1000;
-
-async function deliverWhatsApp(
-  member: CoachMemberRecord,
-  text: string,
-  kind: DeliveryKind,
-): Promise<boolean> {
-  const to = member.phone ?? member.chatId.replace(/^wa_/, "");
-  if (isWhatsAppWindowOpen(member)) {
-    return sendWhatsAppText(to, text);
-  }
-
-  // Outside the 24 h window only approved templates can be sent.
-  if (kind === "notice") return true; // not worth a template: skip silently
-  const backoff = Date.parse(member.waTemplateBackoffUntil ?? "");
-  if (Number.isFinite(backoff) && Date.now() < backoff) return false;
-
-  const first = member.name.trim().split(/\s+/)[0] ?? "";
-  const coachName = getMemberCoach(member).name;
-  let ok: boolean;
-  if (kind === "checkin") {
-    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.checkin, [
-      first,
-      coachName,
-    ]);
-  } else if (kind === "plan") {
-    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.plan, [
-      first,
-      String((member.currentMonth || 1) + 1),
-    ]);
-    if (ok) {
-      member.queuedOutbound = [
-        ...(member.queuedOutbound ?? []),
-        { kind: "plan" as const, text, at: new Date().toISOString() },
-      ].slice(-5);
-    }
-  } else {
-    ok = await sendWhatsAppTemplate(to, WHATSAPP_TEMPLATES.reply, [
-      first,
-      coachName,
-    ]);
-    if (ok) {
-      member.queuedOutbound = [
-        ...(member.queuedOutbound ?? []),
-        { kind: "reply" as const, text, at: new Date().toISOString() },
-      ].slice(-5);
-    }
-  }
-  member.waTemplateBackoffUntil = ok
-    ? undefined
-    : new Date(Date.now() + TEMPLATE_BACKOFF_MS).toISOString();
-  if (!ok) {
-    // Persist the back-off even if the caller bails out without saving.
-    const latest = await getCoachMember(member.chatId).catch(() => null);
-    if (latest !== null) {
-      latest.waTemplateBackoffUntil = member.waTemplateBackoffUntil;
-      await saveCoachMember(latest).catch(() => undefined);
-    }
-  }
-  return ok;
-}
-
 /**
  * Delivers a coach message through the member's channel (the caller persists
- * the record). Web: appended to the chat transcript. WhatsApp: free text inside
- * the 24 h window, otherwise an approved template (the full text is held in
- * `queuedOutbound` and sent when the client answers). Telegram: legacy.
+ * the record). Web: appended to the chat transcript. Telegram: default.
+ * WhatsApp is retired; its records remain stored and nothing is sent to them.
  */
 export async function deliverToMember(
   member: CoachMemberRecord,
   text: string,
-  kind: DeliveryKind = "reply",
 ): Promise<boolean> {
+  if (member.channel === "whatsapp" || member.chatId.startsWith("wa_")) {
+    return false;
+  }
   if (member.channel === "web") {
     appendChatLog(member, "coach", text);
     await notifyCoachWebMessage(member);
     return true;
   }
-  if (member.channel === "whatsapp") {
-    return deliverWhatsApp(member, text, kind);
-  }
   return sendTelegramMessage(member.chatId, text);
 }
 
-/** Sends the texts held while the window was closed (call right after an inbound message). */
-export async function flushQueuedOutbound(
-  member: CoachMemberRecord,
-): Promise<number> {
-  const queue = member.queuedOutbound ?? [];
-  if (queue.length === 0) return 0;
-  const to = member.phone ?? member.chatId.replace(/^wa_/, "");
-  let sent = 0;
-  for (const item of queue) {
-    if (!(await sendWhatsAppText(to, item.text))) break;
-    sent += 1;
-  }
-  member.queuedOutbound = queue.slice(sent);
-  return sent;
+/** El canal de WhatsApp está retirado: se conserva la cola sin enviarla. */
+export async function flushQueuedOutbound(): Promise<number> {
+  return 0;
 }
 
 function splitTelegramText(text: string, maxLen = 3900): string[] {
@@ -835,11 +753,14 @@ export async function generateMonthlyPlanUpdate(
 export async function sendMonthlyPlanUpdateForMember(
   member: CoachMemberRecord,
 ): Promise<boolean> {
+  if (member.channel === "whatsapp" || member.chatId.startsWith("wa_")) {
+    return false;
+  }
   const nextMonth = (member.currentMonth || 1) + 1;
   const planText = await generateMonthlyPlanUpdate(member, nextMonth);
   if (planText === null) return false;
 
-  const sent = await deliverToMember(member, planText, "plan");
+  const sent = await deliverToMember(member, planText);
   if (!sent) return false;
 
   const nowIso = new Date().toISOString();
@@ -886,6 +807,8 @@ export async function triggerMonthlyPlanBySubscription(
       member.customerId === customerId;
 
     if (!matchesSub && !matchesCustomer) continue;
+    if (member.channel === "whatsapp" || member.chatId.startsWith("wa_"))
+      continue;
 
     member.status = "active";
     const lastPlanMs = Date.parse(member.lastPlanSentAt || member.activatedAt);
@@ -914,6 +837,9 @@ const REPLY_LOCK_MS = 120_000;
 export async function replyToPending(
   member: CoachMemberRecord,
 ): Promise<"replied" | "skipped" | "error"> {
+  if (member.channel === "whatsapp" || member.chatId.startsWith("wa_")) {
+    return "skipped";
+  }
   const processed = [...member.pendingMessages];
   const first = processed[0];
   if (first === undefined) return "skipped";
@@ -937,7 +863,7 @@ export async function replyToPending(
     }
 
     const fresh = (await getCoachMember(member.chatId)) ?? member;
-    const sent = await deliverToMember(fresh, reply, "reply");
+    const sent = await deliverToMember(fresh, reply);
     if (!sent) return "error";
 
     const nowIso = new Date().toISOString();
@@ -1020,7 +946,12 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         type: "json",
       })) as CoachMemberRecord | null;
 
-      if (member === null || member.status !== "active") {
+      if (
+        member === null ||
+        member.status !== "active" ||
+        member.channel === "whatsapp" ||
+        member.chatId.startsWith("wa_")
+      ) {
         result.skipped += 1;
         continue;
       }
@@ -1059,7 +990,6 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
         await deliverToMember(
           member,
           "Hola, hemos visto que tu suscripción de Coach Online Social Gym no está activa en este momento. Cuando quieras retomar el seguimiento puedes reactivarla aquí: https://socialgym.club/empezar",
-          "notice",
         );
         await saveCoachMember(member);
         result.deactivated += 1;
@@ -1094,7 +1024,7 @@ export async function processPendingCoachReplies(): Promise<ProcessQueueResult> 
           result.errors += 1;
           continue;
         }
-        const sent = await deliverToMember(member, checkInText, "checkin");
+        const sent = await deliverToMember(member, checkInText);
         if (!sent) {
           result.errors += 1;
           continue;

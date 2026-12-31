@@ -11,12 +11,13 @@ import {
   type CoachMemberRecord,
 } from "./coach-store";
 import {
+  COACH_WHATSAPP_ENABLED,
   sendWhatsAppText,
   type InboundWhatsAppMessage,
 } from "./whatsapp-cloud";
 
 /**
- * WhatsApp channel for the Coach Online. The client is linked to their
+ * Retired WhatsApp channel for the Coach Online. The client is linked to their
  * payment through the code in the wa.me link shown on /gracias (the signed
  * token of coach-token.ts): the first message «… Mi código: sg_…» activates
  * the conversation for that phone number.
@@ -37,15 +38,6 @@ export function waChatId(phone: string): string {
 
 export function findLinkCode(text: string): string | null {
   return CODE_PATTERN.exec(text)?.[0] ?? null;
-}
-
-/** The wa.me link shown after payment (code prefilled). */
-export function coachWhatsAppLink(token: string): string {
-  const number = (
-    process.env.NEXT_PUBLIC_WHATSAPP_COACH_NUMBER ?? "34699914131"
-  ).replace(/\D/g, "");
-  const text = `Hola Marcos, ya soy alumno de Coach Online. Mi código: ${token}`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
 async function linkCodeStore(): Promise<{
@@ -139,6 +131,8 @@ async function linkMember(
 export async function handleInboundMessage(
   message: InboundWhatsAppMessage,
 ): Promise<(() => Promise<void>) | null> {
+  // Canal retirado desde el 31/12/2026. Se conservan los datos anteriores.
+  if (!COACH_WHATSAPP_ENABLED) return null;
   try {
     const code =
       message.kind === "text" ? findLinkCode(message.text) : null;
@@ -162,7 +156,7 @@ export async function handleInboundMessage(
     );
 
     // The client answered: deliver anything held while the window was closed.
-    const flushed = await flushQueuedOutbound(member);
+    const flushed = await flushQueuedOutbound();
 
     if (message.kind === "unsupported") {
       await saveCoachMember(member);

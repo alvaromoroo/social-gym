@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import {
   buildGreeting,
   getCoachMember,
   getCoachToken,
   isSubscriptionActive,
+  replyToPending,
   saveCoachMember,
   sendTelegramMessage,
   type CoachMemberRecord,
@@ -89,7 +90,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       if (tokenRecord === null || !stripeConfigured()) {
         await sendTelegramMessage(
           chatId,
-          "No hemos podido localizar tu suscripción todavía. Espera unos segundos y vuelve a pulsar el enlace desde la página de confirmación, o escríbenos por WhatsApp.",
+          "No hemos podido localizar tu suscripción todavía. Espera unos segundos y vuelve a pulsar el enlace desde la página de confirmación, o escríbenos a info@socialgym.club.",
         );
         return NextResponse.json({ ok: true });
       }
@@ -122,6 +123,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       const record: CoachMemberRecord = {
         ...(existing ?? {}),
         chatId,
+        channel: "telegram",
         sessionId: session.id,
         customerId:
           typeof session.customer === "string"
@@ -174,6 +176,38 @@ export async function POST(request: Request): Promise<NextResponse> {
     ].slice(-10);
 
     await saveCoachMember(member);
+
+    // Sin cron: se responde solo cuando escribe el alumno, después de
+    // confirmar la recepción a Telegram para evitar reintentos.
+    after(async () => {
+      try {
+        const current = await getCoachMember(chatId);
+        if (current === null || current.status !== "active") return;
+        const active =
+          current.isTest === true ||
+          (await isSubscriptionActive(current.subscriptionId));
+        if (!active) {
+          current.status = "inactive";
+          await saveCoachMember(current);
+          await sendTelegramMessage(chatId, INACTIVE_MESSAGE);
+          return;
+        }
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          const latest = await getCoachMember(chatId);
+          if (
+            latest === null ||
+            latest.status !== "active" ||
+            latest.pendingMessages.length === 0
+          ) {
+            break;
+          }
+          const outcome = await replyToPending(latest);
+          if (outcome !== "replied") break;
+        }
+      } catch (error) {
+        console.error("Telegram reply failed", error);
+      }
+    });
   } catch (error) {
     console.error("Telegram message queueing failed", error);
   }

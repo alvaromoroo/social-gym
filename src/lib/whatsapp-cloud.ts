@@ -9,6 +9,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * (used by local mocks).
  */
 
+/** Desde el 31/12/2026 el Coach Online de Social Gym usa solo Telegram. */
+export const COACH_WHATSAPP_ENABLED: boolean = false;
+
 const DEFAULT_GRAPH_BASE = "https://graph.facebook.com/v21.0";
 const MAX_TEXT = 4000;
 
@@ -32,6 +35,7 @@ function graphUrl(): string | null {
 }
 
 async function postGraph(payload: Record<string, unknown>): Promise<boolean> {
+  if (!COACH_WHATSAPP_ENABLED) return false;
   const token = process.env.WHATSAPP_ACCESS_TOKEN ?? "";
   const url = graphUrl();
   if (token === "" || url === null) {

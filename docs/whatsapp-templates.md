@@ -1,5 +1,7 @@
 # Plantillas de WhatsApp · Coach Online (Marcos)
 
+> **Retiradas desde el 31/12/2026.** Social Gym ya no envía mensajes del coach por WhatsApp. No crear ni enviar estas plantillas. Documentación histórica.
+
 El coach puede escribir primero (check-in diario, plan mensual, respuesta tardía) **solo con plantillas aprobadas** cuando han pasado más de 24 h desde el último mensaje del cliente. Dentro de la ventana de 24 h se envía texto libre generado por el motor.
 
 Idioma: `es` · Categoría: **UTILITY** (seguimiento de un servicio ya contratado). Sin mención a bot, IA ni Telegram. El nombre de cada plantilla es configurable con `WHATSAPP_TEMPLATE_CHECKIN`, `WHATSAPP_TEMPLATE_PLAN` y `WHATSAPP_TEMPLATE_REPLY`; el orden y número de variables **debe coincidir** con lo de abajo.

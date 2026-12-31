@@ -511,12 +511,14 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--pay-ink);
+  text-wrap: balance;
 }
 
 .coachServiceText {
   margin: 4px 0 0;
   font-size: 0.95rem;
   color: var(--pay-muted);
+  text-wrap: balance;
 }
 
 .coachListTitle {

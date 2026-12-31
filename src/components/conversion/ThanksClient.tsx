@@ -21,7 +21,7 @@ interface Order {
   upsellCredit: number;
   digitalUnlocked: boolean;
   downloads: Array<{ id: string; label: string; href: string }>;
-  coachWhatsAppUrl?: string;
+  coachTelegramUrl?: string;
 }
 
 export function ThanksClient({
@@ -117,16 +117,22 @@ export function ThanksClient({
       {coach ? (
         <>
           <div className={styles.thanksCard}>
-            {order.coachWhatsAppUrl ? (
+            {order.coachTelegramUrl ? (
               <a
                 className={styles.cta}
-                href={order.coachWhatsAppUrl}
+                href={order.coachTelegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {copy.coachCta}
               </a>
-            ) : null}
+            ) : (
+              <p className={styles.body}>
+                Actualiza esta página en unos segundos para abrir tu chat con
+                Marcos en Telegram. Si sigue sin aparecer, escríbenos a{" "}
+                <a href="mailto:info@socialgym.club">info@socialgym.club</a>.
+              </p>
+            )}
             <ol className={styles.list}>
               {copy.coachSteps.map((step) => (
                 <li key={step} className={styles.listItem}>

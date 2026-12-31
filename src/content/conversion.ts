@@ -156,10 +156,10 @@ export const conversion = {
       "Tus archivos están listos. Guárdalos en el móvil o en el ordenador. Si un enlace falla, escríbenos y te lo reenviamos.",
     coachTitle: "Listo. Activa tu Coach Online.",
     coachLead:
-      "Tu día gratis ya está activo: pasadas 24 h se cobra automáticamente 9,99 € el primer mes y después 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Abre WhatsApp y escribe a Marcos, tu entrenador, para empezar tu seguimiento privado.",
-    coachCta: "Escribir a Marcos por WhatsApp",
+      "Tu día gratis ya está activo: pasadas 24 h se cobra automáticamente 9,99 € el primer mes y después 29,99 €/mes. Cancela cuando quieras desde tu cuenta. Abre Telegram y escribe a Marcos, tu entrenador, para empezar tu seguimiento privado.",
+    coachCta: "Escribir a Marcos por Telegram",
     coachSteps: [
-      "Pulsa el botón superior: se abre tu chat con Marcos en WhatsApp con tu código ya escrito. Solo tienes que enviarlo.",
+      "Pulsa el botón superior para abrir tu chat con Marcos en Telegram y, después, pulsa «Iniciar» para activar tu seguimiento.",
       "Cuéntanos tu objetivo, días disponibles y peso/altura; recibirás tus primeras pautas personalizadas en unos 30 minutos.",
     ],
     upsellEyebrow: "Oferta 7 días",

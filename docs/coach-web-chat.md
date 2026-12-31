@@ -1,8 +1,8 @@
 # Coach Online · chat web
 
-> Estado: canal secundario inactivo. El canal principal es WhatsApp (ver docs/whatsapp-setup.md). Hay un único coach, Marcos.
+> Estado: canal secundario. Desde el 31/12/2026 el canal principal es Telegram (ver [Coach Online · Telegram](coach-telegram.md)). Hay un único coach, Marcos.
 
-Canal principal del Coach Online: chat propio en `/coach` (el coach aparece solo como Dani o Lucía, con su foto). El canal Telegram sigue en el código (`api/telegram/webhook`, `sendTelegramMessage`…) pero está **inactivo y fuera de todo texto visible**.
+El chat web conserva su implementación anterior. Las referencias históricas de este documento a Dani o Lucía no describen la oferta actual.
 
 ## Flujo
 
@@ -14,8 +14,8 @@ Canal principal del Coach Online: chat propio en `/coach` (el coach aparece solo
 ## Motor (reutilizado de `coach-store.ts`)
 
 - Ficha + progreso + resumen permanente, persona (nombre/género), tono, Gemini `gemini-3.5-flash-lite`.
-- `replyToPending`: respuesta con retardo `COACH_REPLY_DELAY_MINUTES` (5 por defecto, **0 = inmediata**). La responde el cron (`*/2`) o, con la pestaña abierta, el propio `GET` en cuanto vence el retardo.
-- Check-in diario y plan mensual: mismo cron, entregados con `deliverToMember` (web → transcripción del chat).
+- `replyToPending`: respuesta con retardo `COACH_REPLY_DELAY_MINUTES` (5 por defecto, **0 = inmediata**). El cron está desactivado. Con la pestaña abierta, responde la propia consulta del chat en cuanto vence el retardo.
+- Check-in diario y plan mensual periódicos: desactivados junto con el cron. La renovación de Stripe sigue pudiendo enviar el plan mensual.
 - Local sin Netlify Blobs: `COACH_LOCAL_STORE_DIR=/ruta` (solo desarrollo/tests).
 - Modo prueba (solo preview/local): `COACH_WEB_TEST_MODE=1` permite activar un token HMAC válido sin pago real. **No ponerlo en producción.**
 
